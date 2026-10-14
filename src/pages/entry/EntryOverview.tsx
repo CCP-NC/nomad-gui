@@ -12,7 +12,7 @@ import {
 import useApi from '../../api/useApi'
 import ErrorMessage from '../../components/app/ErrorMessage'
 import EditRedo from '../../components/archive/EditRedo'
-import EditSave from '../../components/archive/EditSave'
+import EditSave, {EditSaveProvider} from '../../components/archive/EditSave'
 import EditUndo from '../../components/archive/EditUndo'
 import PreviewButton, {
   PreviewMenuItem,
@@ -67,8 +67,7 @@ async function fetchEntryArchive(
       entryId
     ] as EntryResponse
     const rawArchiveResponse = rawEntryResponse?.archive as
-      | MSectionResponse
-      | undefined
+      MSectionResponse | undefined
     archive.startUpdate(archiveRequest)
     archive.commitUpdate(
       entryResponse.archive as MSectionResponse,
@@ -288,69 +287,71 @@ export default function EntryOverview() {
           }}
         >
           <Box sx={{flex: 1, minWidth: 0, width: '100%'}}>
-            <PageActions
-              sx={{minHeight: 48}}
-              icon={<FileIcon/>}
-              title='Entry overview'
-              xs={{
-                right: (
-                  <>
-                    {writable && (
-                      <>
-                        <EditUndo />
-                        <EditRedo />
-                        <EditSave />
-                      </>
-                    )}
-                    <Button
-                      variant='contained'
-                      component={Link}
-                      to={mainfileUrl}
-                      endIcon={<GoToIcon />}
-                    >
-                      Go to File
-                    </Button>
-                  </>
-                ),
-                menu: (
-                  <>
-                    <EntryLayoutMenuItems />
-                    <TechnicalViewMenuItem
-                      technicalView={technicalView}
-                      onToggle={onTechnicalViewToggle}
-                    />
-                    {writable && <PreviewMenuItem />}
-                  </>
-                ),
-              }}
-              md={{
-                right: (
-                  <>
-                    <EntryLayoutSelector />
-                    <TechnicalViewToggle
-                      technicalView={technicalView}
-                      onToggle={onTechnicalViewToggle}
-                    />
-                    {writable && (
-                      <>
-                        <PreviewButton />
-                        <EditUndo />
-                        <EditRedo />
-                        <EditSave />
-                      </>
-                    )}
-                    <Button
-                      variant='contained'
-                      component={Link}
-                      to={mainfileUrl}
-                      endIcon={<GoToIcon />}
-                    >
-                      Go to File
-                    </Button>
-                  </>
-                ),
-              }}
-            />
+            <EditSaveProvider enabled={writable}>
+              <PageActions
+                sx={{minHeight: 48}}
+                icon={<FileIcon />}
+                title='Entry overview'
+                xs={{
+                  right: (
+                    <>
+                      {writable && (
+                        <>
+                          <EditUndo />
+                          <EditRedo />
+                          <EditSave />
+                        </>
+                      )}
+                      <Button
+                        variant='contained'
+                        component={Link}
+                        to={mainfileUrl}
+                        endIcon={<GoToIcon />}
+                      >
+                        Go to File
+                      </Button>
+                    </>
+                  ),
+                  menu: (
+                    <>
+                      <EntryLayoutMenuItems />
+                      <TechnicalViewMenuItem
+                        technicalView={technicalView}
+                        onToggle={onTechnicalViewToggle}
+                      />
+                      {writable && <PreviewMenuItem />}
+                    </>
+                  ),
+                }}
+                md={{
+                  right: (
+                    <>
+                      <EntryLayoutSelector />
+                      <TechnicalViewToggle
+                        technicalView={technicalView}
+                        onToggle={onTechnicalViewToggle}
+                      />
+                      {writable && (
+                        <>
+                          <PreviewButton />
+                          <EditUndo />
+                          <EditRedo />
+                          <EditSave />
+                        </>
+                      )}
+                      <Button
+                        variant='contained'
+                        component={Link}
+                        to={mainfileUrl}
+                        endIcon={<GoToIcon />}
+                      >
+                        Go to File
+                      </Button>
+                    </>
+                  ),
+                }}
+              />
+            </EditSaveProvider>
             <Box id='entry-content' tabIndex={-1} sx={{outline: 'none'}}>
               {pageContent}
             </Box>

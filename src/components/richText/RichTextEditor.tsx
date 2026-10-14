@@ -106,6 +106,7 @@ function Editor({
   const [focus, setFocus] = useState(false)
   const exitRef = useRef<HTMLSpanElement | null>(null)
   const hasInitializedValueRef = useRef(false)
+  const lastEditorHtmlRef = useRef<string | undefined>(undefined)
   const [floatingAnchorElem, setFloatingAnchorElem] =
     useState<HTMLDivElement | null>(null)
   const onRef = (anchorElem: HTMLDivElement) => {
@@ -149,26 +150,33 @@ function Editor({
     )
   }, [editor])
 
-  // Initializes the editor with the value
+  // Keep Lexical in sync when the archive changes externally (Undo/Redo).
+  // Changes originating in Lexical already have this HTML and must not reset
+  // the selection on every keystroke.
   useEffect(() => {
-    if (!value || hasInitializedValueRef.current) return
+    if (hasInitializedValueRef.current && value === lastEditorHtmlRef.current)
+      return
+    if (!value && !hasInitializedValueRef.current) {
+      hasInitializedValueRef.current = true
+      return
+    }
+    const initializing = !hasInitializedValueRef.current
     hasInitializedValueRef.current = true
+    lastEditorHtmlRef.current = value
     editor.update(
       () => {
-        const parser = new DOMParser()
-        const dom = parser.parseFromString(value, 'text/html')
-        const nodes = $generateNodesFromDOM(editor, dom)
-
-        // Select the root
         $getRoot().clear()
-        $getRoot().select()
-        $insertNodes(nodes)
+        if (value) {
+          const parser = new DOMParser()
+          const dom = parser.parseFromString(value, 'text/html')
+          const nodes = $generateNodesFromDOM(editor, dom)
+          $getRoot().select()
+          $insertNodes(nodes)
+        }
         $setSelection(null)
       },
-      {tag: 'initializeValue'},
+      {tag: initializing ? 'initializeValue' : 'syncValue'},
     )
-    // TODO: The value is only read once when the editor is initialized: any later updates
-    // to the value prop are ignored.
   }, [editor, value])
 
   const handleClickDev = useCallback(() => {
@@ -181,14 +189,16 @@ function Editor({
         editor.focus(() => {}, {defaultSelection: 'rootEnd'})
         return
       }
+      if (tags.has('syncValue')) return
       // Check if the content is empty
       state.read(() => {
         const html = $generateHtmlFromNodes(editor)
         // TODO: Checking for an empty state is not trivial with Lexical, so for now we check
         // against a hardcoded value.
-        onChange?.(
-          html === '<p class="editor_paragraph"><br></p>' ? undefined : html,
-        )
+        const nextValue =
+          html === '<p class="editor_paragraph"><br></p>' ? undefined : html
+        lastEditorHtmlRef.current = nextValue || ''
+        onChange?.(nextValue)
       })
     },
     [onChange],

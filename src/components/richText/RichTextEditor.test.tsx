@@ -1,10 +1,16 @@
-import {fireEvent, render, screen, within} from '@testing-library/react'
+import {
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import {vi} from 'vitest'
 
+import useDebounce from '../../hooks/useDebounce'
 import * as useEditDebounce from '../../hooks/useEditDebounce'
 import RichTextEditor from './RichTextEditor'
-import useDebounce from '../../hooks/useDebounce'
 
 describe('RichTextEditor', async () => {
   vi.spyOn(useEditDebounce, 'default').mockImplementation((fn, deps) => {
@@ -61,6 +67,18 @@ describe('RichTextEditor', async () => {
     fireEvent.keyDown(editor, {key: 'Escape', code: 'Escape'})
     await userEvent.tab()
     expect(screen.getByRole('textbox', {name: 'Location'})).toHaveFocus()
+  })
+  it('updates visible text when the parent value changes after an archive undo', async () => {
+    const onChange = vi.fn()
+    const {rerender} = render(
+      <RichTextEditor editable value='<p>Original</p>' onChange={onChange} />,
+    )
+    expect(await screen.findByText('Original')).toBeInTheDocument()
+    rerender(
+      <RichTextEditor editable value='<p>Changed</p>' onChange={onChange} />,
+    )
+    await waitFor(() => expect(screen.getByText('Changed')).toBeInTheDocument())
+    expect(onChange).not.toHaveBeenCalled()
   })
   it.each([
     ['initial value', 'initial value'],

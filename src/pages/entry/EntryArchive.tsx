@@ -25,7 +25,7 @@ import {Suspense, useCallback, useMemo, useState} from 'react'
 import {getArchiveOptions, getSchemaPackageOptions} from '../../api/queries'
 import useApi from '../../api/useApi'
 import EditRedo from '../../components/archive/EditRedo'
-import EditSave from '../../components/archive/EditSave'
+import EditSave, {EditSaveProvider} from '../../components/archive/EditSave'
 import EditUndo from '../../components/archive/EditUndo'
 import PreviewButton, {
   PreviewMenuItem,
@@ -65,6 +65,193 @@ import useArchiveBasePath from './useArchiveBasePath'
 import useArchiveEditable from './useArchiveEditable'
 import useTechnicalViewToggle from './useTechnicalViewToggle'
 
+function EntryArchiveActions({
+  writable,
+  hasSchemaPackage,
+  technicalView,
+  onTechnicalViewToggle,
+  onBack,
+  disableBack,
+}: {
+  writable: boolean
+  hasSchemaPackage: boolean
+  technicalView: boolean
+  onTechnicalViewToggle: () => void
+  onBack: () => void
+  disableBack: boolean
+}) {
+  return (
+    <ArchiveTreeActionsRow>
+      <EditSaveProvider enabled={writable}>
+        <PageActions
+          sx={{minHeight: 48}}
+          xs={{
+            right: writable && (
+              <>
+                <EditUndo />
+                <EditRedo />
+                <EditSave />
+              </>
+            ),
+            menu: (
+              <>
+                {!hasSchemaPackage && (
+                  <TechnicalViewMenuItem
+                    technicalView={technicalView}
+                    onToggle={onTechnicalViewToggle}
+                  />
+                )}
+                {writable && <PreviewMenuItem />}
+                <MenuItem onClick={onBack} disabled={disableBack}>
+                  <ListItemIcon>
+                    <ArrowBackIcon fontSize='small' />
+                  </ListItemIcon>
+                  <ListItemText>Go to parent section</ListItemText>
+                </MenuItem>
+              </>
+            ),
+          }}
+          sm={{
+            right: (
+              <>
+                {!hasSchemaPackage && (
+                  <TechnicalViewToggle
+                    technicalView={technicalView}
+                    onToggle={onTechnicalViewToggle}
+                  />
+                )}
+                {writable && (
+                  <>
+                    <PreviewButton />
+                    <EditUndo />
+                    <EditRedo />
+                    <EditSave />
+                  </>
+                )}
+                <Tooltip title='Go to parent section'>
+                  <span>
+                    <Button
+                      variant='outlined'
+                      onClick={onBack}
+                      disabled={disableBack}
+                    >
+                      <ArrowBackIcon />
+                    </Button>
+                  </span>
+                </Tooltip>
+              </>
+            ),
+          }}
+        />
+      </EditSaveProvider>
+    </ArchiveTreeActionsRow>
+  )
+}
+
+function EntryArchiveHeader({
+  isSchemaPackage,
+  hasSchemaPackage,
+  definition,
+  schemaState,
+  onViewJson,
+}: {
+  isSchemaPackage: boolean
+  hasSchemaPackage: boolean
+  definition?: Section
+  schemaState: ReturnType<typeof useSubSectionSchema>
+  onViewJson: () => void
+}) {
+  const {
+    runtimeDefinition,
+    canSwitchSubtype,
+    isBrowsingSubtype,
+    setIsBrowsingSubtype,
+    handleSchemaMenuOpen,
+  } = schemaState
+  const schemaDrawer = useSchemaDrawer()
+  const confirmSchemaRef = useSchemaConfirmationFocus(isBrowsingSubtype)
+
+  return (
+    <CardHeader
+      title={
+        isSchemaPackage ? (
+          'Schema Package'
+        ) : (
+          <Box sx={{display: 'flex', alignItems: 'center', gap: 1.5}}>
+            <Typography variant='h3'>
+              {(runtimeDefinition && getSectionLabel(runtimeDefinition)) ||
+                (definition && getSectionLabel(definition)) ||
+                'Section'}
+            </Typography>
+            {canSwitchSubtype &&
+              (isBrowsingSubtype ? (
+                <Chip
+                  size='small'
+                  label='Browsing'
+                  color='info'
+                  variant='filled'
+                />
+              ) : null)}
+          </Box>
+        )
+      }
+      actions={
+        <Box
+          sx={{
+            display: 'flex',
+            alignItems: 'center',
+            gap: 1,
+            height: '100%',
+          }}
+        >
+          {!hasSchemaPackage && canSwitchSubtype && (
+            <ButtonGroup size='small' variant='outlined' sx={{mr: 1}}>
+              <Button
+                endIcon={<ArrowDropDownIcon />}
+                onClick={handleSchemaMenuOpen}
+              >
+                Change schema
+              </Button>
+              {isBrowsingSubtype && (
+                <Button
+                  color='primary'
+                  aria-label='Confirm schema'
+                  ref={confirmSchemaRef}
+                  onClick={() => setIsBrowsingSubtype(false)}
+                >
+                  <DoneIcon fontSize='small' />
+                </Button>
+              )}
+            </ButtonGroup>
+          )}
+          <Tooltip title='View JSON'>
+            <IconButton
+              size='small'
+              aria-label='View JSON'
+              tabIndex={0}
+              onClick={() => onViewJson()}
+            >
+              <CodeIcon />
+            </IconButton>
+          </Tooltip>
+          {!isSchemaPackage && runtimeDefinition && schemaDrawer && (
+            <Tooltip title='View section schema'>
+              <IconButton
+                size='small'
+                aria-label='View section schema'
+                tabIndex={0}
+                onClick={() => schemaDrawer.openSchemaDrawer(runtimeDefinition)}
+              >
+                <SchemaIcon fontSize='small' />
+              </IconButton>
+            </Tooltip>
+          )}
+        </Box>
+      }
+    />
+  )
+}
+
 function EntryArchiveInner() {
   const api = useApi()
   const navigate = useNavigate()
@@ -94,13 +281,19 @@ function EntryArchiveInner() {
         : 'No schema definitions to display.'}
     </Alert>
   )
-  const schemaDrawer = useSchemaDrawer()
   const [jsonDialogOpen, setJsonDialogOpen] = useState(false)
   const {technicalView, onTechnicalViewToggle} = useTechnicalViewToggle()
 
   // the rules are shared with the archive tree
   const editable = isEditable(archivePath)
 
+  const schemaState = useSubSectionSchema({
+    value,
+    getDefinition,
+    change,
+    canEditSchema: editable && writable && !preview,
+    archivePath,
+  })
   const {
     isBrowsingSubtype,
     setIsBrowsingSubtype,
@@ -109,24 +302,13 @@ function EntryArchiveInner() {
     setPendingDefinition,
     isPendingBrowsing,
     setIsPendingBrowsing,
-    runtimeDefinition,
     inheritingSectionChoices,
     selectedDefinitionRef,
-    canSwitchSubtype,
-    handleSchemaMenuOpen,
     handleSchemaMenuClose,
     handleSubtypeChoice,
     applySubtypeChange,
     confirmPendingBrowsing,
-  } = useSubSectionSchema({
-    value,
-    getDefinition,
-    change,
-    canEditSchema: editable && writable && !preview,
-    archivePath,
-  })
-
-  const confirmSchemaRef = useSchemaConfirmationFocus(isBrowsingSubtype)
+  } = schemaState
 
   const layout = useMemo<LayoutItem>(
     () => ({
@@ -148,148 +330,21 @@ function EntryArchiveInner() {
   return (
     <>
       <ErrorBoundary>
-        <ArchiveTreeActionsRow>
-          <PageActions
-            sx={{minHeight: 48}}
-            xs={{
-              right: writable && (
-                <>
-                  <EditUndo />
-                  <EditRedo />
-                  <EditSave />
-                </>
-              ),
-              menu: (
-                <>
-                  {!schemaPackage && (
-                    <TechnicalViewMenuItem
-                      technicalView={technicalView}
-                      onToggle={onTechnicalViewToggle}
-                    />
-                  )}
-                  {writable && <PreviewMenuItem />}
-                  <MenuItem onClick={handleBack} disabled={path === ''}>
-                    <ListItemIcon>
-                      <ArrowBackIcon fontSize='small' />
-                    </ListItemIcon>
-                    <ListItemText>Go to parent section</ListItemText>
-                  </MenuItem>
-                </>
-              ),
-            }}
-            sm={{
-              right: (
-                <>
-                  {!schemaPackage && (
-                    <TechnicalViewToggle
-                      technicalView={technicalView}
-                      onToggle={onTechnicalViewToggle}
-                    />
-                  )}
-                  {writable && (
-                    <>
-                      <PreviewButton />
-                      <EditUndo />
-                      <EditRedo />
-                      <EditSave />
-                    </>
-                  )}
-                  <Tooltip title='Go to parent section'>
-                    <span>
-                      <Button
-                        variant='outlined'
-                        onClick={handleBack}
-                        disabled={path === ''}
-                      >
-                        <ArrowBackIcon />
-                      </Button>
-                    </span>
-                  </Tooltip>
-                </>
-              ),
-            }}
-          />
-        </ArchiveTreeActionsRow>
+        <EntryArchiveActions
+          writable={writable}
+          hasSchemaPackage={!!schemaPackage}
+          technicalView={technicalView}
+          onTechnicalViewToggle={onTechnicalViewToggle}
+          onBack={handleBack}
+          disableBack={path === ''}
+        />
         <Card sx={{width: '100%'}}>
-          <CardHeader
-            title={
-              isSchemaPackage ? (
-                'Schema Package'
-              ) : (
-                <Box sx={{display: 'flex', alignItems: 'center', gap: 1.5}}>
-                  <Typography variant='h3'>
-                    {(runtimeDefinition &&
-                      getSectionLabel(runtimeDefinition)) ||
-                      (definition && getSectionLabel(definition)) ||
-                      'Section'}
-                  </Typography>
-                  {canSwitchSubtype &&
-                    (isBrowsingSubtype ? (
-                      <Chip
-                        size='small'
-                        label='Browsing'
-                        color='info'
-                        variant='filled'
-                      />
-                    ) : null)}
-                </Box>
-              )
-            }
-            actions={
-              <Box
-                sx={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: 1,
-                  height: '100%',
-                }}
-              >
-                {!schemaPackage && canSwitchSubtype && (
-                  <ButtonGroup size='small' variant='outlined' sx={{mr: 1}}>
-                    <Button
-                      endIcon={<ArrowDropDownIcon />}
-                      onClick={handleSchemaMenuOpen}
-                    >
-                      Change schema
-                    </Button>
-                    {isBrowsingSubtype && (
-                      <Button
-                        color='primary'
-                        aria-label='Confirm schema'
-                        ref={confirmSchemaRef}
-                        onClick={() => setIsBrowsingSubtype(false)}
-                      >
-                        <DoneIcon fontSize='small' />
-                      </Button>
-                    )}
-                  </ButtonGroup>
-                )}
-                <Tooltip title='View JSON'>
-                  <IconButton
-                    size='small'
-                    aria-label='View JSON'
-                    tabIndex={0}
-                    onClick={() => setJsonDialogOpen(true)}
-                  >
-                    <CodeIcon />
-                  </IconButton>
-                </Tooltip>
-                {!isSchemaPackage && runtimeDefinition && schemaDrawer && (
-                  <Tooltip title='View section schema'>
-                    <IconButton
-                      size='small'
-                      aria-label='View section schema'
-                      tabIndex={0}
-                      onClick={() =>
-                        schemaDrawer.openSchemaDrawer(runtimeDefinition)
-                      }
-                    >
-                      <SchemaIcon fontSize='small' />
-                    </IconButton>
-                  </Tooltip>
-                )}
-              </Box>
-            }
+          <EntryArchiveHeader
+            isSchemaPackage={isSchemaPackage}
+            hasSchemaPackage={!!schemaPackage}
+            definition={definition}
+            schemaState={schemaState}
+            onViewJson={() => setJsonDialogOpen(true)}
           />
           <CardContent sx={{display: 'flex', flexDirection: 'column', gap: 2}}>
             {isSchemaPackage ? (

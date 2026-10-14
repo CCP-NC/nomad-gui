@@ -1,9 +1,15 @@
-import {render, screen} from '@testing-library/react'
+import {
+  fireEvent,
+  render as renderComponent,
+  screen,
+  waitFor,
+} from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import {createElement} from 'react'
-import {describe, expect, it, vi} from 'vitest'
+import {ReactElement, createElement} from 'react'
+import {afterEach, describe, expect, it, vi} from 'vitest'
 
 import {MSectionResponse} from '../../models/graphResponseModels'
+import {ACTIONS, registerAction} from '../../shortcuts'
 import {
   Quantity,
   Section,
@@ -11,7 +17,14 @@ import {
   quantityMDef,
   subSectionMDef,
 } from '../../utils/metainfo'
-import EditSave, {getMissingRequiredQuantities} from './EditSave'
+import EditSave, {
+  EditSaveProvider,
+  getMissingRequiredQuantities,
+} from './EditSave'
+
+function render(component: ReactElement) {
+  return renderComponent(component, {wrapper: EditSaveProvider})
+}
 
 const mocks = vi.hoisted(() => ({
   currentSection: undefined as MSectionResponse | undefined,
@@ -29,6 +42,7 @@ vi.mock('../snackbar/useSnackbar', () => ({
   useSnackbar: () => ({showSnackbar: mocks.showSnackbar}),
 }))
 vi.mock('./useArchive', () => ({
+  default: () => ({changeStack: [{path: 'data/measurement/method'}]}),
   useArchiveProperty: () => ({
     value: mocks.currentSection,
     getDefinition: () => undefined,
@@ -38,6 +52,10 @@ vi.mock('./useArchive', () => ({
     clearChangeStack: vi.fn(),
   }),
 }))
+
+afterEach(() => {
+  registerAction(ACTIONS.SAVE)
+})
 
 function createRequiredQuantity(name = 'method'): Quantity {
   return {
@@ -175,5 +193,133 @@ describe('getMissingRequiredQuantities', () => {
       {variant: 'error'},
     )
     expect(mocks.saveChanges).not.toHaveBeenCalled()
+  })
+
+  it('shows shortcut hint in tooltip and triggers save on Mod+S', async () => {
+    mocks.currentSection = undefined
+    mocks.saveChanges.mockClear()
+
+    render(createElement(EditSave))
+
+    const button = screen.getByRole('button', {name: 'Save'})
+    expect(button).toBeInTheDocument()
+
+    // Hover to view tooltip
+    await userEvent.hover(button)
+    expect(
+      await screen.findByRole('tooltip', {name: /Save changes to archive \(/i}),
+    ).toBeInTheDocument()
+
+    // Press Mod+S hotkey
+    fireEvent.keyDown(document.body, {key: 's', code: 'KeyS', ctrlKey: true})
+    expect(mocks.saveChanges).toHaveBeenCalledTimes(1)
+  })
+
+  it('captures Mod+S in contenteditable and prevents browser Save Page As', async () => {
+    mocks.currentSection = undefined
+    mocks.saveChanges.mockClear()
+    render(
+      createElement(
+        'div',
+        null,
+        createElement(EditSave),
+        createElement('div', {
+          contentEditable: true,
+          'data-testid': 'editor',
+        }),
+      ),
+    )
+
+    const editor = screen.getByTestId('editor')
+    editor.focus()
+    const event = new KeyboardEvent('keydown', {
+      key: 's',
+      code: 'KeyS',
+      ctrlKey: true,
+      bubbles: true,
+      cancelable: true,
+    })
+    editor.dispatchEvent(event)
+
+    expect(event.defaultPrevented).toBe(true)
+    await waitFor(() => expect(mocks.saveChanges).toHaveBeenCalledTimes(1))
+  })
+
+  it('uses the registered Save shortcut for the contenteditable capture and hint', async () => {
+    registerAction({...ACTIONS.SAVE, defaultKeys: 'mod+shift+s'})
+    mocks.currentSection = undefined
+    mocks.saveChanges.mockClear()
+    render(
+      createElement(
+        'div',
+        null,
+        createElement(EditSave),
+        createElement('div', {
+          contentEditable: true,
+          'data-testid': 'editor',
+        }),
+      ),
+    )
+
+    const editor = screen.getByTestId('editor')
+    await userEvent.hover(screen.getByRole('button', {name: 'Save'}))
+    expect(
+      await screen.findByRole('tooltip', {name: /Ctrl\+Shift\+S/i}),
+    ).toBeInTheDocument()
+
+    editor.focus()
+    const oldShortcut = new KeyboardEvent('keydown', {
+      key: 's',
+      code: 'KeyS',
+      ctrlKey: true,
+      bubbles: true,
+      cancelable: true,
+    })
+    editor.dispatchEvent(oldShortcut)
+    expect(oldShortcut.defaultPrevented).toBe(false)
+    expect(mocks.saveChanges).not.toHaveBeenCalled()
+
+    const registeredShortcut = new KeyboardEvent('keydown', {
+      key: 's',
+      code: 'KeyS',
+      ctrlKey: true,
+      shiftKey: true,
+      bubbles: true,
+      cancelable: true,
+    })
+    editor.dispatchEvent(registeredShortcut)
+    expect(registeredShortcut.defaultPrevented).toBe(true)
+    await waitFor(() => expect(mocks.saveChanges).toHaveBeenCalledTimes(1))
+  })
+
+  it('respects the registered preventDefault setting in contenteditable', async () => {
+    registerAction({...ACTIONS.SAVE, preventDefault: false})
+    mocks.currentSection = undefined
+    mocks.saveChanges.mockClear()
+    render(
+      createElement(
+        'div',
+        null,
+        createElement(EditSave),
+        createElement('div', {
+          contentEditable: true,
+          'data-testid': 'editor',
+        }),
+      ),
+    )
+
+    const editor = screen.getByTestId('editor')
+    editor.focus()
+    const event = new KeyboardEvent('keydown', {
+      key: 's',
+      code: 'KeyS',
+      ctrlKey: true,
+      bubbles: true,
+      cancelable: true,
+    })
+    editor.dispatchEvent(event)
+
+    expect(event.defaultPrevented).toBe(false)
+    await waitFor(() => expect(mocks.saveChanges).toHaveBeenCalledTimes(1))
   })
 })
