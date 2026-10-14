@@ -41,6 +41,11 @@ export type PinButtonProps = {
    * this where the button sits inside a selectable list item or table row.
    */
   stopPropagation?: boolean
+  /**
+   * Tab index of the button. The theme takes icon buttons out of the tab
+   * order by default; pass `0` where the button should be reachable with Tab.
+   */
+  tabIndex?: number
 }
 
 /**
@@ -59,6 +64,7 @@ export default function PinButton({
   disabled,
   fontSize,
   stopPropagation,
+  tabIndex,
 }: PinButtonProps) {
   const enabled = useUserStorageEnabled()
   const isDisabled = disabled || !enabled
@@ -91,6 +97,7 @@ export default function PinButton({
           size='small'
           aria-label={`${title}${itemName ? ` ${itemName}` : ''}`}
           disabled={isDisabled}
+          tabIndex={tabIndex}
           onClick={handleClick}
         >
           {pinned ? (

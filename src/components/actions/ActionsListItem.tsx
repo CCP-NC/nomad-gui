@@ -1,9 +1,10 @@
-import {Box, ListItemText, Typography} from '@mui/material'
+import {Box, ButtonBase, ListItemText, Typography} from '@mui/material'
 
 import {type ActionSchema} from '../../hooks/useActions'
 import PinButton from '../buttons/PinButton'
-import ListItemBase from '../list/ListItemBase'
-import ListItemContent from '../list/ListItemContent'
+import ListItemBase, {
+  listItemPrimaryActionClassName,
+} from '../list/ListItemBase'
 
 export type ActionsListItemProps = {
   schema: ActionSchema
@@ -20,9 +21,28 @@ export default function ActionsListItem({
   onPin,
   onSelect,
 }: ActionsListItemProps) {
+  const name = schema.name || schema.action_id
   return (
-    <ListItemBase>
-      <ListItemContent onClick={onSelect}>
+    <ListItemBase tabIndex={-1}>
+      <ButtonBase
+        type='button'
+        className={listItemPrimaryActionClassName}
+        aria-label={`Select action ${name}`}
+        disabled={!onSelect}
+        onClick={onSelect}
+        disableRipple
+        sx={{
+          flex: 1,
+          minWidth: 0,
+          gap: 1.5,
+          py: 0.5,
+          color: 'text.primary',
+          textAlign: 'left',
+          justifyContent: 'flex-start',
+          // The focus ring is drawn by ListItemBase around the whole row.
+          outline: 'none',
+        }}
+      >
         <ListItemText
           primary={
             <Typography
@@ -36,7 +56,7 @@ export default function ActionsListItem({
                 display: 'block',
               }}
             >
-              {schema.name || schema.action_id}
+              {name}
             </Typography>
           }
           secondary={
@@ -56,17 +76,19 @@ export default function ActionsListItem({
             ) : undefined
           }
         />
-        <Box sx={{display: 'flex', alignItems: 'center', flexShrink: 0, pl: 1}}>
-          <PinButton
-            pinned={pinned}
-            onPin={onPin}
-            itemLabel='action'
-            itemLabelPlural='actions'
-            disabled={pinDisabled}
-            stopPropagation
-          />
-        </Box>
-      </ListItemContent>
+      </ButtonBase>
+      <Box sx={{display: 'flex', alignItems: 'center', flexShrink: 0, pl: 1}}>
+        <PinButton
+          pinned={pinned}
+          onPin={onPin}
+          itemLabel='action'
+          itemLabelPlural='actions'
+          itemName={name}
+          disabled={pinDisabled}
+          stopPropagation
+          tabIndex={0}
+        />
+      </Box>
     </ListItemBase>
   )
 }

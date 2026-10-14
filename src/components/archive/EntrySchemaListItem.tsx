@@ -11,7 +11,9 @@ import React from 'react'
 
 import {type EntrySchema} from '../../hooks/useEntrySchemas'
 import PinButton from '../buttons/PinButton'
-import ListItemBase from '../list/ListItemBase'
+import ListItemBase, {
+  listItemPrimaryActionClassName,
+} from '../list/ListItemBase'
 import {InfoIcon} from '../misc/icons'
 
 export type EntrySchemaListItemProps = {
@@ -37,9 +39,11 @@ export default function EntrySchemaListItem({
     <ListItemBase tabIndex={-1}>
       <ButtonBase
         type='button'
+        className={listItemPrimaryActionClassName}
         aria-label={`Select schema ${schema.name}`}
         disabled={!onSelect}
         onClick={onSelect}
+        disableRipple
         sx={{
           flex: 1,
           minWidth: 0,
@@ -48,12 +52,8 @@ export default function EntrySchemaListItem({
           color: 'text.primary',
           textAlign: 'left',
           justifyContent: 'flex-start',
-          borderRadius: 1,
-          '&.Mui-focusVisible': {
-            outline: '2px solid',
-            outlineColor: 'primary.main',
-            outlineOffset: -2,
-          },
+          // The focus ring is drawn by ListItemBase around the whole row.
+          outline: 'none',
         }}
       >
         <ListItemText
@@ -106,6 +106,7 @@ export default function EntrySchemaListItem({
         <Tooltip title='Preview schema'>
           <IconButton
             size='small'
+            tabIndex={0}
             aria-label={`Preview ${schema.name}`}
             onClick={(event: React.MouseEvent) => {
               event.stopPropagation()
@@ -123,6 +124,7 @@ export default function EntrySchemaListItem({
           itemName={schema.name}
           disabled={pinDisabled}
           stopPropagation
+          tabIndex={0}
         />
       </Box>
     </ListItemBase>

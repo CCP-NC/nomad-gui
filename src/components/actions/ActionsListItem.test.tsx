@@ -31,7 +31,9 @@ describe('ActionsListItem', () => {
       </MockAuthProvider>,
     )
 
-    await user.click(screen.getByRole('button', {name: 'Pin action'}))
+    await user.click(
+      screen.getByRole('button', {name: 'Pin action Test Action'}),
+    )
 
     expect(onPin).toHaveBeenCalledTimes(1)
     expect(onSelect).not.toHaveBeenCalled()
@@ -54,5 +56,34 @@ describe('ActionsListItem', () => {
 
     expect(onSelect).toHaveBeenCalledTimes(1)
     expect(onPin).not.toHaveBeenCalled()
+  })
+
+  it('reaches the row and the pin button separately with Tab', async () => {
+    const user = userEvent.setup()
+    const onPin = vi.fn()
+    const onSelect = vi.fn()
+
+    render(
+      <MockAuthProvider>
+        <UserStorageProvider>
+          <ActionsListItem schema={schema} onPin={onPin} onSelect={onSelect} />
+        </UserStorageProvider>
+      </MockAuthProvider>,
+    )
+
+    await user.tab()
+    expect(
+      screen.getByRole('button', {name: 'Select action Test Action'}),
+    ).toHaveFocus()
+    await user.keyboard('{Enter}')
+    expect(onSelect).toHaveBeenCalledTimes(1)
+
+    await user.tab()
+    expect(
+      screen.getByRole('button', {name: 'Pin action Test Action'}),
+    ).toHaveFocus()
+    await user.keyboard('{Enter}')
+    expect(onPin).toHaveBeenCalledTimes(1)
+    expect(onSelect).toHaveBeenCalledTimes(1)
   })
 })
