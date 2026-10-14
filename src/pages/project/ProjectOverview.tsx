@@ -191,7 +191,7 @@ export default function ProjectOverview() {
               // This table navigates to the files page when a file or folder is opened
               navigatePath={(path) => `files/${path}`}
             />
-            <ProjectReadmePanel projectId={projectId} />
+            <ProjectReadmePanel projectId={projectId} canWrite={canWrite} />
             <ProjectRecentActions uploadId={projectId} />
             {createEntryDialog}
             {createFolderDialog}

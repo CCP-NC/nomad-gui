@@ -15,12 +15,19 @@ describe('ProjectReadmePanel', () => {
   beforeEach(() => getMock.mockReset())
   afterEach(() => vi.restoreAllMocks())
 
+  it('is not shown or loaded when the project is read-only', () => {
+    render(<ProjectReadmePanel projectId='project-1' canWrite={false} />)
+
+    expect(screen.queryByTestId('project-about-panel')).not.toBeInTheDocument()
+    expect(getMock).not.toHaveBeenCalled()
+  })
+
   it('asks users to upload a README when one is not available', async () => {
     getMock.mockImplementation(async (url?: string) => {
       if (url?.endsWith('/README.md')) throw new ApiError('Not found', 404)
     })
 
-    render(<ProjectReadmePanel projectId='project-1' />)
+    render(<ProjectReadmePanel projectId='project-1' canWrite />)
 
     expect(
       await screen.findByText(
@@ -35,7 +42,7 @@ describe('ProjectReadmePanel', () => {
         throw new ApiError('Internal server error', 500)
     })
 
-    render(<ProjectReadmePanel projectId='project-1' />)
+    render(<ProjectReadmePanel projectId='project-1' canWrite />)
 
     expect(await screen.findByRole('alert')).toHaveTextContent(
       'Internal server error',
@@ -55,7 +62,7 @@ describe('ProjectReadmePanel', () => {
       ).join('\n')}`,
     )
 
-    render(<ProjectReadmePanel projectId='project-1' />)
+    render(<ProjectReadmePanel projectId='project-1' canWrite />)
     expect(
       await screen.findByRole('heading', {name: 'README contents'}),
     ).toBeInTheDocument()
@@ -68,7 +75,7 @@ describe('ProjectReadmePanel', () => {
   it('does not show the toggle for a short README', async () => {
     getMock.mockResolvedValue('# README contents')
 
-    render(<ProjectReadmePanel projectId='project-1' />)
+    render(<ProjectReadmePanel projectId='project-1' canWrite />)
     await screen.findByRole('heading', {name: 'README contents'})
 
     expect(

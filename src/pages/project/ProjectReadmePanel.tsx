@@ -17,6 +17,7 @@ import Markdown from '../../components/markdown/Markdown'
 
 type ProjectReadmePanelProps = {
   projectId: string
+  canWrite: boolean
 }
 
 const README_TOGGLE_LINE_LIMIT = 10
@@ -25,7 +26,14 @@ const COLLAPSED_MAX_HEIGHT = 200
 /** The project's README content shown on the project overview. */
 export default function ProjectReadmePanel({
   projectId,
+  canWrite,
 }: ProjectReadmePanelProps) {
+  if (!canWrite) return null
+
+  return <ProjectReadmePanelContent projectId={projectId} />
+}
+
+function ProjectReadmePanelContent({projectId}: {projectId: string}) {
   const api = useApi()
   const [expanded, setExpanded] = useState(true)
   const {
