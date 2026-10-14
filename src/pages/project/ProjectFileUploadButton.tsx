@@ -142,6 +142,7 @@ export default function ProjectFileUploadButton({
         }}
       />
       <SplitButton
+        menuButtonLabel='Upload options'
         disabled={disabled}
         keepSelectionOnItemClick={false}
         variant={'contained' as unknown as 'contained'}
@@ -162,6 +163,8 @@ export default function ProjectFileUploadButton({
         ref={fileInputRef}
         key='projectKey'
         type='file'
+        aria-hidden='true'
+        tabIndex={-1}
         onChange={(event) => handleFileUpload(event.target.files)}
         multiple
       />

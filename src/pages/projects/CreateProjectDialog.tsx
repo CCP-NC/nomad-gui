@@ -96,12 +96,18 @@ export default function CreateProjectDialog({
   }
 
   return (
-    <Dialog open={open} onClose={onClose} maxWidth='sm' fullWidth>
+    <Dialog
+      open={open}
+      onClose={onClose}
+      aria-labelledby='create-project-dialog-title'
+      maxWidth='sm'
+      fullWidth
+    >
       <form
         onSubmit={handleSubmit}
         style={{height: '100%', display: 'flex', flexDirection: 'column'}}
       >
-        <DialogTitle>New Project</DialogTitle>
+        <DialogTitle id='create-project-dialog-title'>New Project</DialogTitle>
         <DialogContent sx={{flex: 1, minHeight: 0}}>
           <DialogContentText>
             Add project name, attach files, and invite collaborators

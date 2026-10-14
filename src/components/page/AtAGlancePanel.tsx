@@ -6,7 +6,7 @@ import {
   Tooltip,
   Typography,
 } from '@mui/material'
-import {ReactNode, useState} from 'react'
+import {ReactNode, useEffect, useRef, useState} from 'react'
 
 import {ChevronLeftIcon, ChevronRightIcon} from '../misc/icons'
 import useCopyOnPress from '../values/utils/useCopyOnPress'
@@ -39,8 +39,14 @@ export function AtAGlanceSectionHeader({
 
 const detailValueSx = {overflowWrap: 'anywhere', textAlign: 'right'} as const
 
-function CopyableDetailValue({value}: {value: string | number}) {
-  const copyOnPress = useCopyOnPress(String(value))
+function CopyableDetailValue({
+  label,
+  value,
+}: {
+  label: string
+  value: string | number
+}) {
+  const copyOnPress = useCopyOnPress(String(value), {nativeButton: true})
 
   // On touch devices, the hook only opens the tooltip to confirm a copy.
   return (
@@ -48,13 +54,30 @@ function CopyableDetailValue({value}: {value: string | number}) {
       title={copyOnPress.copied ? 'Copied!' : 'Click to copy'}
       {...copyOnPress.tooltipProps}
     >
-      <Typography
+      <Box
+        component='button'
+        type='button'
+        aria-label={`Copy ${label}`}
         {...copyOnPress.anchorProps}
-        sx={{...detailValueSx, ...copyOnPress.sx}}
-        variant='body2'
+        sx={{
+          ...detailValueSx,
+          ...copyOnPress.sx,
+          border: 0,
+          padding: 0,
+          background: 'transparent',
+          color: 'inherit',
+          font: 'inherit',
+          textAlign: 'right',
+          cursor: 'pointer',
+          '&:focus-visible': {
+            outline: '2px solid',
+            outlineColor: 'primary.main',
+            outlineOffset: '3px',
+          },
+        }}
       >
         {value}
-      </Typography>
+      </Box>
     </Tooltip>
   )
 }
@@ -66,7 +89,7 @@ export function AtAGlanceDetailRow({
 }: {
   label: string
   value: string | number
-  /** Copies the value on click (or long press on touch devices). */
+  /** Copies the value on click, keyboard activation, or long press. */
   copyable?: boolean
 }) {
   return (
@@ -76,7 +99,7 @@ export function AtAGlanceDetailRow({
       </Typography>
       {/* Callers render missing values as '—', which is not worth copying. */}
       {copyable && value !== '—' ? (
-        <CopyableDetailValue value={value} />
+        <CopyableDetailValue label={label} value={value} />
       ) : (
         <Typography sx={detailValueSx} variant='body2'>
           {value}
@@ -88,14 +111,27 @@ export function AtAGlanceDetailRow({
 
 export default function AtAGlancePanel({children}: {children: ReactNode}) {
   const [collapsed, setCollapsed] = useState(false)
+  const toggleButtonRef = useRef<HTMLButtonElement>(null)
+  const shouldRestoreToggleFocus = useRef(false)
+
+  useEffect(() => {
+    if (!shouldRestoreToggleFocus.current) return
+    shouldRestoreToggleFocus.current = false
+    toggleButtonRef.current?.focus()
+  }, [collapsed])
 
   if (collapsed) {
     return (
       <Box component='aside' sx={{flexShrink: 0}}>
         <Tooltip title='Expand details' placement='left'>
           <IconButton
+            ref={toggleButtonRef}
             aria-label='Expand details'
-            onClick={() => setCollapsed(false)}
+            tabIndex={0}
+            onClick={() => {
+              shouldRestoreToggleFocus.current = true
+              setCollapsed(false)
+            }}
             size='small'
           >
             <ChevronLeftIcon />
@@ -113,8 +149,13 @@ export default function AtAGlancePanel({children}: {children: ReactNode}) {
         </Typography>
         <Tooltip title='Collapse details'>
           <IconButton
+            ref={toggleButtonRef}
             aria-label='Collapse details'
-            onClick={() => setCollapsed(true)}
+            tabIndex={0}
+            onClick={() => {
+              shouldRestoreToggleFocus.current = true
+              setCollapsed(true)
+            }}
             size='small'
           >
             <ChevronRightIcon />

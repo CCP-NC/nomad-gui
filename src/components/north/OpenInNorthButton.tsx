@@ -46,6 +46,7 @@ export default function OpenInNorthButton({
   return (
     <ErrorBoundary>
       <SplitButton
+        menuButtonLabel='Choose where to open'
         variant={'outlined' as unknown as 'outlined'}
         color={'primary' as unknown as 'primary'}
         buttons={

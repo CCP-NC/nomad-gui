@@ -11,7 +11,7 @@ import {
 } from '@mui/material'
 import {useQuery} from '@tanstack/react-query'
 import {Link as RouterLink} from '@tanstack/react-router'
-import {useLayoutEffect, useState} from 'react'
+import {useEffect, useLayoutEffect, useRef, useState} from 'react'
 import {useResizeDetector} from 'react-resize-detector'
 
 import {useEditProjectMetadata} from '../../api/mutations'
@@ -119,6 +119,9 @@ export default function ProjectDetailsPanel({
     useEditProjectMetadata()
   const snackbar = useSnackbar()
   const [editingDescription, setEditingDescription] = useState(false)
+  const descriptionEditButtonRef = useRef<HTMLButtonElement>(null)
+  const descriptionInputRef = useRef<HTMLInputElement>(null)
+  const wasEditingDescription = useRef(false)
   const [descriptionDraft, setDescriptionDraft] = useState(
     project.description ?? '',
   )
@@ -142,6 +145,18 @@ export default function ProjectDetailsPanel({
   const reviewerGroups = getGroupCollaborators(
     groups.filter((group) => project.reviewer_groups?.includes(group.group_id)),
   )
+
+  useEffect(() => {
+    if (editingDescription) {
+      wasEditingDescription.current = true
+      descriptionInputRef.current?.focus()
+      return
+    }
+    if (wasEditingDescription.current) {
+      wasEditingDescription.current = false
+      descriptionEditButtonRef.current?.focus()
+    }
+  }, [editingDescription])
   const publicationLabel = project.published
     ? project.with_embargo
       ? 'Published · embargoed'
@@ -197,6 +212,7 @@ export default function ProjectDetailsPanel({
                 <Tooltip title='Cancel editing'>
                   <IconButton
                     aria-label='Cancel editing project description'
+                    tabIndex={0}
                     disabled={isSaving}
                     onClick={() => setEditingDescription(false)}
                     size='small'
@@ -207,6 +223,7 @@ export default function ProjectDetailsPanel({
                 <Tooltip title='Save description'>
                   <IconButton
                     aria-label='Save project description'
+                    tabIndex={0}
                     disabled={isSaving}
                     onClick={handleSaveDescription}
                     size='small'
@@ -218,7 +235,9 @@ export default function ProjectDetailsPanel({
             ) : (
               <Tooltip title='Edit project description'>
                 <IconButton
+                  ref={descriptionEditButtonRef}
                   aria-label='Edit project description'
+                  tabIndex={0}
                   onClick={() => {
                     setDescriptionDraft(description)
                     setEditingDescription(true)
@@ -232,6 +251,7 @@ export default function ProjectDetailsPanel({
         </Box>
         {editingDescription ? (
           <TextField
+            inputRef={descriptionInputRef}
             aria-label='Project description'
             autoFocus
             fullWidth

@@ -81,7 +81,11 @@ export default function ExtraProjectsTable({
             handleRemoveExtraProject(id)
           }
           return (
-            <IconButton onClick={handleDelete} data-testid={`delete-${id}`}>
+            <IconButton
+              onClick={handleDelete}
+              aria-label={`Remove included project ${row.original.name}`}
+              data-testid={`delete-${id}`}
+            >
               <DeleteIcon />
             </IconButton>
           )

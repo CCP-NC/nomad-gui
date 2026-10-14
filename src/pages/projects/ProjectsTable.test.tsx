@@ -113,14 +113,14 @@ describe('ProjectsTable Component', () => {
   it('should render pin buttons for each row', async () => {
     await setup()
 
-    const pinButtons = screen.getAllByRole('button', {name: 'pin'})
+    const pinButtons = screen.getAllByRole('button', {name: /^Pin project /})
     expect(pinButtons.length).toBeGreaterThan(0)
   })
 
   it('should call togglePinnedProject when pin button is clicked', async () => {
     const {user} = await setup()
 
-    const pinButtons = screen.getAllByRole('button', {name: 'pin'})
+    const pinButtons = screen.getAllByRole('button', {name: /^Pin project /})
     await user.click(pinButtons[0])
 
     expect(mockTogglePinnedProject).toHaveBeenCalledWith({
@@ -133,7 +133,9 @@ describe('ProjectsTable Component', () => {
   it('should keep pin buttons neutral in both pinned and unpinned states', async () => {
     await setup({...defaultProps, pinnedProjectIds: ['1', '3']})
 
-    const pinButtons = screen.getAllByRole('button', {name: 'pin'})
+    const pinButtons = screen.getAllByRole('button', {
+      name: /^(?:Pin|Unpin) project /,
+    })
     expect(pinButtons[0]).not.toHaveClass('MuiIconButton-colorPrimary')
     expect(pinButtons[1]).not.toHaveClass('MuiIconButton-colorPrimary')
     expect(pinButtons[2]).not.toHaveClass('MuiIconButton-colorPrimary')

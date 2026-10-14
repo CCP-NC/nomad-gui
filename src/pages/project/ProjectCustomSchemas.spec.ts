@@ -468,8 +468,10 @@ test.describe(() => {
     // --- Preview mode: quantities render as read-only typography ---
     await previewCheckbox.click()
 
-    await expect(page.getByLabel('Time')).toHaveText('2026-07-09 13:06:44')
-    await expect(page.getByLabel('Name')).toHaveText('myname')
+    await expect(page.getByLabel('Time', {exact: true})).toHaveText(
+      '2026-07-09 13:06:44',
+    )
+    await expect(page.getByLabel('Name', {exact: true})).toHaveText('myname')
 
     // In preview the password value is present in the DOM but visually masked
     // via CSS (-webkit-text-security: disc), matching DisplayString type=password.

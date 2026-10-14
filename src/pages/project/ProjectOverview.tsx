@@ -144,6 +144,7 @@ export default function ProjectOverview() {
                       <Tooltip title='Create a new folder'>
                         <Button
                           variant='outlined'
+                          aria-label='Create a new folder'
                           onClick={openCreateFolder}
                           disabled={!canWrite}
                         >
@@ -164,6 +165,7 @@ export default function ProjectOverview() {
                       disabled={!canWrite}
                     />
                     <SplitButton
+                      menuButtonLabel='Entry actions'
                       disabled={!canWrite}
                       keepSelectionOnItemClick={false}
                       variant={'contained' as unknown as 'contained'}

@@ -109,7 +109,7 @@ describe('DashboardsPage', () => {
 
     // Dashboards are sorted alphabetically, so the second pin button
     // belongs to 'Internal Dash'.
-    const pinButtons = screen.getAllByRole('button', {name: 'pin'})
+    const pinButtons = screen.getAllByRole('button', {name: 'Pin dashboard'})
     expect(pinButtons).toHaveLength(2)
     await user.click(pinButtons[1])
     await waitFor(() => {

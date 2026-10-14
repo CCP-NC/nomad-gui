@@ -25,7 +25,11 @@ export default function ProjectsTableToolbarSelectActions({
   return (
     <>
       <Tooltip arrow title='Delete project'>
-        <IconButton onClick={handleDeleteProjects} color='inherit'>
+        <IconButton
+          onClick={handleDeleteProjects}
+          aria-label='Delete selected projects'
+          color='inherit'
+        >
           <DeleteIcon />
         </IconButton>
       </Tooltip>

@@ -90,6 +90,8 @@ export default function ProjectPage() {
     upload_name || undefined,
   )
   const projectNameInputRef = useRef<HTMLInputElement>(null)
+  const projectNameEditButtonRef = useRef<HTMLButtonElement>(null)
+  const wasEditingProjectName = useRef(false)
   const [isSavingName, setIsSavingName] = useState(false)
   const {mutateAsync: editProjectName, isPending: isSavingProjectName} =
     useProjectNameEdit()
@@ -110,6 +112,18 @@ export default function ProjectPage() {
       setProjectNameDraft(upload_name || undefined)
     }
   }, [upload_name, isEditingProjectName])
+
+  useEffect(() => {
+    if (isEditingProjectName) {
+      wasEditingProjectName.current = true
+      projectNameInputRef.current?.focus()
+      return
+    }
+    if (wasEditingProjectName.current) {
+      wasEditingProjectName.current = false
+      projectNameEditButtonRef.current?.focus()
+    }
+  }, [isEditingProjectName])
 
   // Poll the project data if the project is still processing
   useEffect(() => {
@@ -222,6 +236,8 @@ export default function ProjectPage() {
         <Tooltip title={isSavingName ? 'Saving...' : 'Save project name'}>
           <span>
             <IconButton
+              aria-label='Save project name'
+              tabIndex={0}
               size='small'
               disabled={isSavingProjectName || isSavingName}
               onClick={handleProjectNameSave}
@@ -233,6 +249,8 @@ export default function ProjectPage() {
         <Tooltip title='Cancel editing'>
           <span>
             <IconButton
+              aria-label='Cancel editing project name'
+              tabIndex={0}
               size='small'
               disabled={isSavingProjectName || isSavingName}
               onClick={handleProjectNameEditCancel}
@@ -245,7 +263,13 @@ export default function ProjectPage() {
     ) : (
       <Tooltip title='Edit project name'>
         <span>
-          <IconButton size='small' onClick={handleProjectNameEditStart}>
+          <IconButton
+            ref={projectNameEditButtonRef}
+            aria-label='Edit project name'
+            tabIndex={0}
+            size='small'
+            onClick={handleProjectNameEditStart}
+          >
             <EditIcon />
           </IconButton>
         </span>
@@ -266,7 +290,10 @@ export default function ProjectPage() {
     >
       <Text
         variant='h1'
-        inputProps={{onKeyDown: handleProjectNameInputKeyDown}}
+        inputProps={{
+          autoFocus: isEditingProjectName,
+          onKeyDown: handleProjectNameInputKeyDown,
+        }}
       />
     </Value>
   )
@@ -314,7 +341,7 @@ export default function ProjectPage() {
         title={
           <PageActions
             disableMargin
-            md={{
+            xs={{
               left: (
                 <PageHeaderTitle
                   sx={{
@@ -334,34 +361,11 @@ export default function ProjectPage() {
                     alignItems: 'center',
                     gap: 1,
                     minWidth: 0,
-                    flexWrap: 'nowrap',
+                    flexWrap: 'wrap',
                   }}
                 >
                   {ownershipActionButton}
                   {projectStatus}
-                  {processingActions}
-                </Box>
-              ),
-            }}
-            xs={{
-              fullWidth: (
-                <PageHeaderTitle sx={{mt: 0, minWidth: 0}}>
-                  {projectNameValue}
-                </PageHeaderTitle>
-              ),
-              left: projectStatus,
-              right: (
-                <Box
-                  sx={{
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: 1,
-                    minWidth: 0,
-                    flexWrap: 'nowrap',
-                    overflow: 'hidden',
-                  }}
-                >
-                  {ownershipActionButton}
                   {processingActions}
                 </Box>
               ),

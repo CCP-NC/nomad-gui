@@ -60,7 +60,7 @@ function actionOrderOf(container: HTMLElement) {
       if (child.querySelector('[data-testid="DragIndicatorIcon"]')) {
         return 'reorder'
       }
-      if (child.querySelector('[aria-label="unpin"]')) return 'unpin'
+      if (child.querySelector('[aria-label^="Unpin "]')) return 'unpin'
       return 'content'
     })
     .filter((name, index, all) => all.indexOf(name) === index)
@@ -211,7 +211,9 @@ describe('menu variant', () => {
     const {container} = renderPinned(2, 'menu', onUnpin)
 
     await userEvent.click(
-      container.querySelectorAll('[aria-label="unpin"]')[1] as HTMLElement,
+      container.querySelectorAll(
+        'button[aria-label="Unpin app"]',
+      )[1] as HTMLElement,
     )
     expect(onUnpin).toHaveBeenCalledWith({id: 'item-1', title: 'Item 1'})
   })

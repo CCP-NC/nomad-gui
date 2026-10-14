@@ -31,7 +31,7 @@ describe('ActionsListItem', () => {
       </MockAuthProvider>,
     )
 
-    await user.click(screen.getByRole('button', {name: 'pin'}))
+    await user.click(screen.getByRole('button', {name: 'Pin action'}))
 
     expect(onPin).toHaveBeenCalledTimes(1)
     expect(onSelect).not.toHaveBeenCalled()

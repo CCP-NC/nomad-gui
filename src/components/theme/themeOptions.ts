@@ -101,10 +101,15 @@ export const sharedThemeOptions: ThemeOptions = {
         disableElevation: true,
       },
       styleOverrides: {
-        root: {
+        root: ({theme}) => ({
           whiteSpace: 'nowrap',
           minWidth: 'max-content',
-        },
+          '&.Mui-focusVisible, &:focus-visible': {
+            outline: `2px solid ${theme.palette.primary.main}`,
+            outlineOffset: '2px',
+            zIndex: 1,
+          },
+        }),
         contained: {
           borderRadius: 8,
         },

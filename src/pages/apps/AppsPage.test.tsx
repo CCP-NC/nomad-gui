@@ -144,7 +144,7 @@ describe('AppsPage', () => {
 
     // Apps are sorted by category (Experiment before Theory), so the
     // second pin button belongs to 'Test App'.
-    const pinButtons = screen.getAllByRole('button', {name: 'pin'})
+    const pinButtons = screen.getAllByRole('button', {name: 'Pin app'})
     expect(pinButtons).toHaveLength(2)
     await user.click(pinButtons[1])
     await waitFor(() => {

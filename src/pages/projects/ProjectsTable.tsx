@@ -138,6 +138,7 @@ export default React.memo(function ProjectsTable({
       return (
         <ProjectPinAction
           pinned={isPinned}
+          projectName={(row.upload_name as string) || (row.upload_id as string)}
           onPin={() =>
             togglePinnedProject({
               id: row.upload_id as string,
@@ -167,6 +168,9 @@ export default React.memo(function ProjectsTable({
         getRowId={({upload_id: projectId}) => projectId as string}
         getRowLink={({upload_id: projectId}) =>
           typeof projectId === 'string' ? {to: projectId} : undefined
+        }
+        getRowLinkLabel={(row) =>
+          `Open project ${(row.upload_name as string) || row.upload_id}`
         }
         columns={columns}
         data={data.data as ProjectResponse[]}

@@ -23,11 +23,10 @@ describe('SearchField', () => {
     expect(onClearMock).toHaveBeenCalledTimes(1)
   })
 
-  it('does not throw error when onClear is not provided and clear button is clicked', () => {
+  it('does not render a clear button when onClear is not provided', () => {
     render(<SearchField />)
 
-    const clearButton = screen.getByRole('button')
-    expect(() => fireEvent.click(clearButton)).not.toThrow()
+    expect(screen.queryByRole('button')).not.toBeInTheDocument()
   })
 
   it('handles onChange prop', () => {

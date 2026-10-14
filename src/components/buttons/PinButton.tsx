@@ -19,6 +19,8 @@ export type PinButtonProps = {
    * It fills the tooltip: `Pin project` / `Unpin project`.
    */
   itemLabel: string
+  /** Name of this item, used to distinguish repeated pin controls. */
+  itemName?: string
   /**
    * The plural form used in the signed-out hint, `Sign in to pin projects`.
    * Defaults to `itemLabel` with an `s` appended.
@@ -52,6 +54,7 @@ export default function PinButton({
   pinned,
   onPin,
   itemLabel,
+  itemName,
   itemLabelPlural,
   disabled,
   fontSize,
@@ -86,7 +89,7 @@ export default function PinButton({
       <span>
         <IconButton
           size='small'
-          aria-label={pinned ? 'unpin' : 'pin'}
+          aria-label={`${title}${itemName ? ` ${itemName}` : ''}`}
           disabled={isDisabled}
           onClick={handleClick}
         >

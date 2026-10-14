@@ -9,10 +9,11 @@ import {ClearIcon, SearchIcon} from '../../components/misc/icons'
 
 interface SearchFieldProps extends Omit<TextFieldProps, 'size' | 'variant'> {
   onClear?: () => void
+  clearLabel?: string
 }
 
 export const SearchField = (props: SearchFieldProps) => {
-  const {onClear, ...textFieldProps} = props
+  const {onClear, clearLabel = 'Clear search', ...textFieldProps} = props
 
   return (
     <TextField
@@ -22,13 +23,18 @@ export const SearchField = (props: SearchFieldProps) => {
       slotProps={{
         input: {
           startAdornment: <SearchIcon sx={{marginRight: 1}} />,
-          endAdornment: (
+          endAdornment: onClear ? (
             <InputAdornment position='end'>
-              <IconButton onClick={onClear} edge='end' size='small'>
+              <IconButton
+                onClick={onClear}
+                aria-label={clearLabel}
+                edge='end'
+                size='small'
+              >
                 <ClearIcon />
               </IconButton>
             </InputAdornment>
-          ),
+          ) : undefined,
         },
       }}
       {...textFieldProps}

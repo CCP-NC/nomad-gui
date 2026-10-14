@@ -22,6 +22,7 @@ export default function TableFilterChip({
   return (
     <Chip
       clickable
+      aria-pressed={selected}
       size='small'
       color={selected ? 'primary' : 'default'}
       variant={selected ? 'filled' : 'outlined'}

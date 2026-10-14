@@ -83,7 +83,7 @@ describe('ApisPage', () => {
 
     // APIs are sorted in reverse alphabetical order, so the second pin
     // button belongs to 'Alpha API'.
-    const pinButtons = screen.getAllByRole('button', {name: 'pin'})
+    const pinButtons = screen.getAllByRole('button', {name: 'Pin API'})
     expect(pinButtons).toHaveLength(2)
     await user.click(pinButtons[1])
     await waitFor(() => {

@@ -23,9 +23,10 @@ export type CopyOnPress = {
     enterDelay: number
     enterNextDelay: number
   }
-  /** Spread on the pressed element. */
+  /** Spread on the pressed element. Native buttons use their built-in keyboard activation. */
   anchorProps: Partial<LongPressHandlers> & {
     onClick?: React.MouseEventHandler<HTMLElement>
+    onKeyDown?: React.KeyboardEventHandler<HTMLElement>
   }
   /** Merge into the pressed element's `sx`. */
   sx: object
@@ -63,11 +64,15 @@ const copiedHighlight = createHighlight(0.12, 0.16, 0.7)
  * confirms the copy. Clicks that end a text selection within the element do
  * not copy, so that users can still select parts of the text.
  * On touch devices, a long press copies and a tooltip confirms it.
+ * Native buttons also copy on click on touch devices and use the browser's
+ * built-in Enter/Space activation.
  *
  * @param copyValue The value to copy. Copying is disabled when `undefined`.
+ * @param options.nativeButton Whether the pressed element is a native button.
  */
 export default function useCopyOnPress(
   copyValue: string | undefined,
+  {nativeButton = false}: {nativeButton?: boolean} = {},
 ): CopyOnPress {
   const enabled = copyValue !== undefined
   const canHover = useMediaQuery('(hover: hover)')
@@ -86,9 +91,11 @@ export default function useCopyOnPress(
         return
       }
       event.stopPropagation()
-      void copy(copyValue)
+      void copy(copyValue).then((success) => {
+        if (success && !canHover) reset(touchCopiedResetDelay)
+      })
     },
-    [copy, copyValue],
+    [canHover, copy, copyValue, reset],
   )
 
   const handleLongPress = useCallback(() => {
@@ -99,6 +106,21 @@ export default function useCopyOnPress(
       if (success) reset(touchCopiedResetDelay)
     })
   }, [copy, copyValue, reset])
+
+  const handleKeyDown = useCallback(
+    (event: React.KeyboardEvent<HTMLElement>) => {
+      if (
+        copyValue === undefined ||
+        (event.key !== 'Enter' && event.key !== ' ')
+      ) {
+        return
+      }
+      event.preventDefault()
+      event.stopPropagation()
+      void copy(copyValue)
+    },
+    [copy, copyValue],
+  )
 
   const longPressHandlers = useLongPress(handleLongPress, {enabled})
 
@@ -120,9 +142,20 @@ export default function useCopyOnPress(
   const anchorProps = useMemo(
     () =>
       enabled
-        ? {...longPressHandlers, ...(canHover ? {onClick: handleClick} : {})}
+        ? {
+            ...longPressHandlers,
+            ...(canHover || nativeButton ? {onClick: handleClick} : {}),
+            ...(!nativeButton && {onKeyDown: handleKeyDown}),
+          }
         : {},
-    [canHover, enabled, handleClick, longPressHandlers],
+    [
+      canHover,
+      enabled,
+      handleClick,
+      handleKeyDown,
+      longPressHandlers,
+      nativeButton,
+    ],
   )
 
   const sx = useMemo(

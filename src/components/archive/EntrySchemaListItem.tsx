@@ -1,11 +1,17 @@
-import {Box, Chip, ListItemText, Tooltip, Typography} from '@mui/material'
+import {
+  Box,
+  ButtonBase,
+  Chip,
+  ListItemText,
+  Tooltip,
+  Typography,
+} from '@mui/material'
 import IconButton from '@mui/material/IconButton'
 import React from 'react'
 
 import {type EntrySchema} from '../../hooks/useEntrySchemas'
 import PinButton from '../buttons/PinButton'
 import ListItemBase from '../list/ListItemBase'
-import ListItemContent from '../list/ListItemContent'
 import {InfoIcon} from '../misc/icons'
 
 export type EntrySchemaListItemProps = {
@@ -28,8 +34,28 @@ export default function EntrySchemaListItem({
   onSelect,
 }: EntrySchemaListItemProps) {
   return (
-    <ListItemBase>
-      <ListItemContent onClick={onSelect}>
+    <ListItemBase tabIndex={-1}>
+      <ButtonBase
+        type='button'
+        aria-label={`Select schema ${schema.name}`}
+        disabled={!onSelect}
+        onClick={onSelect}
+        sx={{
+          flex: 1,
+          minWidth: 0,
+          gap: 1.5,
+          py: 0.5,
+          color: 'text.primary',
+          textAlign: 'left',
+          justifyContent: 'flex-start',
+          borderRadius: 1,
+          '&.Mui-focusVisible': {
+            outline: '2px solid',
+            outlineColor: 'primary.main',
+            outlineOffset: -2,
+          },
+        }}
+      >
         <ListItemText
           primary={
             <Box
@@ -75,29 +101,30 @@ export default function EntrySchemaListItem({
             ) : undefined
           }
         />
-        <Box sx={{display: 'flex', alignItems: 'center', flexShrink: 0}}>
-          <Tooltip title='Preview schema'>
-            <IconButton
-              size='small'
-              aria-label='preview'
-              onClick={(event: React.MouseEvent) => {
-                event.stopPropagation()
-                onPreview?.()
-              }}
-            >
-              <InfoIcon />
-            </IconButton>
-          </Tooltip>
-          <PinButton
-            pinned={pinned}
-            onPin={onPin}
-            itemLabel='schema'
-            itemLabelPlural='schemas'
-            disabled={pinDisabled}
-            stopPropagation
-          />
-        </Box>
-      </ListItemContent>
+      </ButtonBase>
+      <Box sx={{display: 'flex', alignItems: 'center', flexShrink: 0}}>
+        <Tooltip title='Preview schema'>
+          <IconButton
+            size='small'
+            aria-label={`Preview ${schema.name}`}
+            onClick={(event: React.MouseEvent) => {
+              event.stopPropagation()
+              onPreview?.()
+            }}
+          >
+            <InfoIcon />
+          </IconButton>
+        </Tooltip>
+        <PinButton
+          pinned={pinned}
+          onPin={onPin}
+          itemLabel='schema'
+          itemLabelPlural='schemas'
+          itemName={schema.name}
+          disabled={pinDisabled}
+          stopPropagation
+        />
+      </Box>
     </ListItemBase>
   )
 }

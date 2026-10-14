@@ -1,8 +1,8 @@
-import {fireEvent, render, screen} from '@testing-library/react'
+import {act, fireEvent, render, screen} from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest'
 
-import {mockCanHover} from '../../utils/test.helper'
+import {mockCanHover, polyfillPointerEvent} from '../../utils/test.helper'
 import AtAGlancePanel, {
   AtAGlanceDetailRow,
   AtAGlanceSectionHeader,
@@ -51,11 +51,15 @@ describe('AtAGlanceDetailRow', () => {
   beforeEach(() => {
     mockCanHover(true)
     writeText = vi.fn().mockImplementation(() => Promise.resolve())
-    Object.assign(window.navigator, {clipboard: {writeText}})
+    Object.defineProperty(window.navigator, 'clipboard', {
+      configurable: true,
+      value: {writeText},
+    })
   })
 
   afterEach(() => {
     window.matchMedia = originalMatchMedia
+    vi.useRealTimers()
   })
 
   it('copies the value of copyable rows on click', async () => {
@@ -70,6 +74,59 @@ describe('AtAGlanceDetailRow', () => {
     fireEvent.click(value)
     expect(writeText).toHaveBeenCalledWith('abc123')
     expect(await screen.findByRole('tooltip')).toHaveTextContent('Copied!')
+  })
+
+  it.each([
+    [true, '{Enter}'],
+    [true, ' '],
+    [false, '{Enter}'],
+    [false, ' '],
+  ])('copies once with hover=%s and key=%s', async (canHover, key) => {
+    mockCanHover(canHover)
+    render(<AtAGlanceDetailRow label='Entry ID' value='abc123' copyable />)
+    await userEvent.tab()
+    expect(screen.getByRole('button', {name: 'Copy Entry ID'})).toHaveFocus()
+    await userEvent.keyboard(key)
+
+    expect(writeText).toHaveBeenCalledExactlyOnceWith('abc123')
+  })
+
+  it('copies on touch-device click activation and clears the confirmation', async () => {
+    mockCanHover(false)
+    vi.useFakeTimers()
+    render(<AtAGlanceDetailRow label='Entry ID' value='abc123' copyable />)
+
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', {name: 'Copy Entry ID'}))
+    })
+
+    expect(writeText).toHaveBeenCalledExactlyOnceWith('abc123')
+    expect(screen.getByRole('tooltip')).toHaveTextContent('Copied!')
+
+    await act(async () => {
+      vi.advanceTimersByTime(1000)
+    })
+    await act(async () => {
+      vi.advanceTimersByTime(250)
+    })
+    expect(screen.queryByRole('tooltip')).not.toBeInTheDocument()
+  })
+
+  it('does not copy twice when a touch long press is followed by a click', async () => {
+    mockCanHover(false)
+    polyfillPointerEvent()
+    vi.useFakeTimers()
+    render(<AtAGlanceDetailRow label='Entry ID' value='abc123' copyable />)
+    const button = screen.getByRole('button', {name: 'Copy Entry ID'})
+
+    fireEvent.pointerDown(button, {pointerType: 'touch'})
+    await act(async () => {
+      vi.advanceTimersByTime(500)
+    })
+    fireEvent.pointerUp(button, {pointerType: 'touch'})
+    fireEvent.click(button)
+
+    expect(writeText).toHaveBeenCalledExactlyOnceWith('abc123')
   })
 
   it.each([

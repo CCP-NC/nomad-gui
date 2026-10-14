@@ -226,6 +226,7 @@ export default function CollaboratorsTable<
           return (
             <IconButton
               onClick={handleDelete}
+              aria-label={`Remove ${type} ${row.original.name}`}
               disabled={row.original.role === 'owner'}
               data-testid={`delete-${type}-${id}`}
             >

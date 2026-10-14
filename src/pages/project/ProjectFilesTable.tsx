@@ -499,6 +499,7 @@ export default function ProjectFilesTable({
         <>
           <IconButton
             onClick={handleDownload}
+            aria-label='Download selected files and folders'
             color='inherit'
             data-testid='toolbar-download-selected'
           >
@@ -506,6 +507,7 @@ export default function ProjectFilesTable({
           </IconButton>
           <IconButton
             onClick={handleDeleteMultipleFiles}
+            aria-label='Delete selected files and folders'
             color='inherit'
             disabled={!canWrite}
             data-testid='toolbar-delete-selected'
@@ -624,7 +626,10 @@ export default function ProjectFilesTable({
                 xs={{
                   left: (
                     <Tooltip title='Go to parent directory'>
-                      <IconButton onClick={() => navigate({to: parentPath})}>
+                      <IconButton
+                        aria-label='Go to parent directory'
+                        onClick={() => navigate({to: parentPath})}
+                      >
                         <ParentDirectoryIcon />
                       </IconButton>
                     </Tooltip>
