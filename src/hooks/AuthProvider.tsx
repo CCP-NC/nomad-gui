@@ -34,6 +34,7 @@ const oidcConfig = {
   client_id: config.keycloak.client_id as string,
   redirect_uri: window.location.toString(),
   onSigninCallback: clearOidcRedirectParams,
+  disablePKCE: !config.services.https,
 } satisfies OIDCAuthProviderProps
 
 export function AuthProviderOIDC({children}: {children: ReactNode}) {
