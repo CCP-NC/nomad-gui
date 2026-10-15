@@ -398,17 +398,11 @@ const InputPeriodicTable = React.memo(
     const handleChange = useCallback(
       (element) => {
         setFilter((old) => {
-          let newValues
-          if (old) {
-            const isSelected = old?.has(element)
-            if (isSelected) {
-              old.delete(element)
-            } else {
-              old.add(element)
-            }
-            newValues = new Set(old)
+          const newValues = new Set(old)
+          if (newValues.has(element)) {
+            newValues.delete(element)
           } else {
-            newValues = new Set([element])
+            newValues.add(element)
           }
           return newValues
         })
