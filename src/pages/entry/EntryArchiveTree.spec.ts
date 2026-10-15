@@ -242,12 +242,12 @@ test.describe('Archive tree', () => {
     await treeToggle(page, 'Data').click()
     await expect(treeLink(page, 'Wide')).toBeVisible()
     await treeToggle(page, 'Items').click()
-    await expectTreeLabels(page, ['0', '19'])
+    await expectTreeLabels(page, ['item-0', 'item-19'])
     await treePagination(page, 'data/items')
       .getByRole('button', {name: 'go-to-next-page'})
       .click()
     // the subsections of an item were only referenced, its structure is loaded
-    await treeToggle(page, '23').click()
+    await treeToggle(page, 'item-23').click()
     await expect(treeNode(page, 'Leaves')).toBeVisible()
     expect(structureResponses.length).toBeGreaterThan(0)
     for (const response of structureResponses) {
@@ -274,7 +274,7 @@ test.describe('Archive tree', () => {
     const treeBefore = await column.boundingBox()
     const contentBefore = await content.boundingBox()
 
-    await expectSelected(page, '23')
+    await expectSelected(page, 'item-23')
     await expect(page.getByTestId('archive-tree-loading')).toBeHidden()
     const treeAfter = await column.boundingBox()
     const contentAfter = await content.boundingBox()
@@ -311,23 +311,23 @@ test.describe('Archive tree', () => {
 
     // clicking a repeating subsection expands it
     await items.getByText('Items', {exact: true}).click()
-    await expectTreeLabels(page, ['0', '19'])
+    await expectTreeLabels(page, ['item-0', 'item-19'])
     const pagination = treePagination(page, 'data/items')
     await expect(pagination).toContainText('1-20 of 25')
 
     await pagination.getByRole('button', {name: 'go-to-next-page'}).click()
     await expect(pagination).toContainText('21-25 of 25')
-    await expectTreeLabels(page, ['20', '24'])
-    await expect(tree(page).getByText('0', {exact: true})).toBeHidden()
+    await expectTreeLabels(page, ['item-20', 'item-24'])
+    await expect(tree(page).getByText('item-0', {exact: true})).toBeHidden()
 
     // only items with subsections can be expanded, known before expanding
-    await expect(treeToggle(page, '20')).toHaveCount(0)
-    await expect(treeToggle(page, '23')).toHaveCount(1)
+    await expect(treeToggle(page, 'item-20')).toHaveCount(0)
+    await expect(treeToggle(page, 'item-23')).toHaveCount(1)
 
     // clicking a section navigates to it
-    await treeLink(page, '23').click()
+    await treeLink(page, 'item-23').click()
     await expect(page).toHaveURL(archiveUrlPattern('data/items/23'))
-    await expectSelected(page, '23')
+    await expectSelected(page, 'item-23')
     await expect(treeNode(page, 'Leaves')).toBeVisible()
 
     // the browser history moves the selection
@@ -338,11 +338,14 @@ test.describe('Archive tree', () => {
 
   test('opens deep links to nested sections', async ({page}) => {
     await openArchive(page, 'data/items/23/leaves/1')
-    await expectSelected(page, '1')
+    await expectSelected(page, 'leaf-1')
     await expect(treePagination(page, 'data/items')).toContainText(
       '21-25 of 25',
     )
-    await expectTreeLabels(page, ['23', '0', '2'])
+    await expectTreeLabels(page, ['item-23', 'leaf-1'])
+    // The siblings do not have their identifying quantities loaded, so the
+    // editor's label resolver falls back to their section name.
+    await expect(treeLink(page, 'Leaf')).toHaveCount(2)
     await expect(page.getByRole('heading', {name: 'Leaf'})).toBeVisible()
   })
 
@@ -350,19 +353,19 @@ test.describe('Archive tree', () => {
     await openArchive(page, 'data/items/23')
     const items = treePagination(page, 'data/items')
     await expect(items).toContainText('21-25 of 25')
-    await expect(treeToggle(page, '23')).toHaveCount(1)
+    await expect(treeToggle(page, 'item-23')).toHaveCount(1)
 
     // the listings of the new path do not touch the loaded nodes
     await treeLink(page, 'Wide').click()
     await expect(page).toHaveURL(archiveUrlPattern('data/wide'))
     await expect(items).toContainText('21-25 of 25')
-    await expect(treeToggle(page, '23')).toHaveCount(1)
-    await expect(treeToggle(page, '20')).toHaveCount(0)
+    await expect(treeToggle(page, 'item-23')).toHaveCount(1)
+    await expect(treeToggle(page, 'item-20')).toHaveCount(0)
 
     await treeLink(page, 'Data').click()
     await expect(page).toHaveURL(archiveUrlPattern('data'))
     await expect(items).toContainText('21-25 of 25')
-    await expect(treeToggle(page, '23')).toHaveCount(1)
+    await expect(treeToggle(page, 'item-23')).toHaveCount(1)
     await expect(treeToggle(page, 'Wide')).toHaveCount(1)
   })
 
@@ -376,13 +379,13 @@ test.describe('Archive tree', () => {
     await expect(treeToggle(page, 'Items')).toHaveCount(1)
 
     await treeToggle(page, 'Items').click()
-    await expectTreeLabels(page, ['0', '19'])
-    await expect(treeToggle(page, '0')).toHaveCount(0)
+    await expectTreeLabels(page, ['item-0', 'item-19'])
+    await expect(treeToggle(page, 'item-0')).toHaveCount(0)
     const pagination = treePagination(page, 'data/items')
     await pagination.getByRole('button', {name: 'go-to-next-page'}).click()
-    await expect(treeToggle(page, '23')).toHaveCount(1)
+    await expect(treeToggle(page, 'item-23')).toHaveCount(1)
 
-    await treeToggle(page, '23').click()
+    await treeToggle(page, 'item-23').click()
     await expect(treeNode(page, 'Leaves')).toBeVisible()
     await expect(treeToggle(page, 'Leaves')).toHaveCount(1)
   })
@@ -410,22 +413,22 @@ test.describe('Archive tree', () => {
     // add an item through the section panel, which navigates to it
     await page.getByTestId('data/items-add-subsection-button').click()
     await expect(page).toHaveURL(archiveUrlPattern('data/items/25'))
-    await expectSelected(page, '25')
+    await expectSelected(page, 'Middle')
     await expect(treePagination(page, 'data/items')).toContainText(
       '21-26 of 26',
     )
     // the new item has no subsections
-    await expect(treeToggle(page, '25')).toHaveCount(0)
+    await expect(treeToggle(page, 'Middle')).toHaveCount(0)
 
-    // editing a quantity does not change the tree
+    // editing the identifying quantity updates the tree label
     await page.getByRole('textbox', {name: 'Name'}).fill('new-item')
-    await expectSelected(page, '25')
+    await expectSelected(page, 'new-item')
 
     // undo removes the item again
     await undo(page)
     await undo(page)
     await expect(treePagination(page, 'data/items')).toContainText('of 25')
-    await expect(tree(page).getByText('25', {exact: true})).toBeHidden()
+    await expect(treeLink(page, 'Middle')).toBeHidden()
   })
 
   test('adds and removes sections in the tree', async ({page}) => {
@@ -445,13 +448,13 @@ test.describe('Archive tree', () => {
       .getByTestId('tree-data/items-add-subsection-button')
       .click()
     await expect(page).toHaveURL(archiveUrlPattern('data/items/25'))
-    await expectSelected(page, '25')
+    await expectSelected(page, 'Middle')
     await expect(treePagination(page, 'data/items')).toContainText(
       '21-26 of 26',
     )
 
     // removing the displayed item leaves it
-    await treeNode(page, '25').hover()
+    await treeNode(page, 'Middle').hover()
     await treeColumn
       .getByTestId('tree-data/items/25-remove-subsection-button')
       .click()
@@ -473,7 +476,7 @@ test.describe('Archive tree', () => {
 
     // remove the saved item in the tree and save again
     const treeColumn = page.getByTestId('archive-tree')
-    await treeNode(page, '25').hover()
+    await treeNode(page, 'Middle').hover()
     await treeColumn
       .getByTestId('tree-data/items/25-remove-subsection-button')
       .click()
@@ -482,7 +485,7 @@ test.describe('Archive tree', () => {
 
     // the tree is loaded again without the item, not only after a reload
     await expect(treePagination(page, 'data/items')).toContainText('of 25')
-    await expect(tree(page).getByText('25', {exact: true})).toBeHidden()
+    await expect(treeLink(page, 'Middle')).toBeHidden()
   })
 
   test('shows saved changes', async ({page}) => {
@@ -490,12 +493,12 @@ test.describe('Archive tree', () => {
     await page.getByTestId('data/items-add-subsection-button').click()
     await expect(page).toHaveURL(archiveUrlPattern('data/items/25'))
     await page.getByRole('textbox', {name: 'Name'}).fill('saved-item')
-    await expectSelected(page, '25')
+    await expectSelected(page, 'saved-item')
     await saveArchiveChanges(page)
 
     await page.reload()
     await expect(tree(page)).toBeVisible()
-    await expectSelected(page, '25')
+    await expectSelected(page, 'saved-item')
     await expect(treePagination(page, 'data/items')).toContainText(
       '21-26 of 26',
     )

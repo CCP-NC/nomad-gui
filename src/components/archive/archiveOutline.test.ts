@@ -297,11 +297,11 @@ describe('tree from the store', () => {
     const list = view(archive, 'data/items/23')?.items[0].children?.[1]
     expect(list?.pagination).toEqual(page(25, 2))
     expect(list?.children?.map((item) => [item.label, item.isLeaf])).toEqual([
-      ['20', true],
-      ['21', true],
-      ['22', true],
-      ['23', false],
-      ['24', true],
+      ['item-20', true],
+      ['item-21', true],
+      ['item-22', true],
+      ['item-23', false],
+      ['item-24', true],
     ])
     expect(isStructureLoaded(archive, 'data/items', 'list', 2)).toBe(true)
 
@@ -357,12 +357,38 @@ describe('labels', () => {
     const [single, items] = root?.items[0].children || []
     expect(single.label).toBe('The single one')
     expect(items.label).toBe('Items')
-    // items of repeating subsections are shown by their index
-    expect(labels(items.children)).toEqual(['0', '1'])
+    // items of repeating subsections use the same identifying quantities as
+    // the section editor
+    expect(labels(items.children)).toEqual(['item-0', 'item-1'])
 
     const technical = view(archive)
     expect(labels(technical?.items)).toEqual(['data', 'metadata'])
     expect(labels(technical?.items[0].children)).toEqual(['single', 'items'])
+  })
+
+  it('uses the configured label quantity for repeating subsection items', () => {
+    const archive = setup((raw) => {
+      const items = (raw.data as MSectionResponse)
+        .items as MSectionResponse[]
+      items.forEach((item) => {
+        const definition = item.m_def as SectionDefinition
+        definition.more = {label_quantity: 'title'}
+      })
+      items[0].title = 'First sample'
+      items[1].title = 'Second sample'
+      return raw
+    })
+
+    const items = archiveTreeFromStore(archive, {
+      path: '',
+      pages: new Map(),
+      hrefBase: base,
+    })?.items[0].children?.find((item) => item.id === 'data/items')
+
+    expect(items?.children?.map((item) => item.label)).toEqual([
+      'First sample',
+      'Second sample',
+    ])
   })
 
   it('shows the page that contains the path with labels', () => {
@@ -401,7 +427,7 @@ describe('unsaved changes', () => {
     expect(list?.pagination).toMatchObject({page: 2, total: 3})
     expect(
       list?.children?.map((item) => [item.label, item.emphasized]),
-    ).toEqual([['2', true]])
+    ).toEqual([['item-2', true]])
     // a new, empty item is a leaf
     expect(list?.children?.[0].isLeaf).toBe(true)
 
@@ -414,7 +440,10 @@ describe('unsaved changes', () => {
     )
     list = listOf(view(archive, '', new Map(), 2)?.items)
     expect(list?.pagination?.total).toBe(2)
-    expect(list?.children?.map((item) => item.label)).toEqual(['0', '1'])
+    expect(list?.children?.map((item) => item.label)).toEqual([
+      'item-1',
+      'item-2',
+    ])
 
     archive.undo()
     archive.undo()

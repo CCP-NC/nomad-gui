@@ -9,6 +9,7 @@ import {
   subSectionMDef,
 } from '../../utils/metainfo'
 import {getPropertyLabel} from '../editor/PropertyEditor'
+import {getSubSectionLabel} from '../editor/subSectionLabel'
 import {PaginationType} from '../page/CustomPagination'
 import {FileTreeItem} from '../page/FilesTreeContext'
 import {
@@ -408,6 +409,22 @@ function subSectionLabel(
   return getPropertyLabel(name, subSection, context.technicalView)
 }
 
+/** The label of an item in a repeating subsection, as the section editor
+ * shows it. The numeric index remains the fallback when neither the configured
+ * label quantity nor another identifying quantity has a value. */
+function repeatingSubSectionItemLabel(
+  value: unknown,
+  index: number,
+  definition: SectionDefinition | undefined,
+) {
+  return (
+    getSubSectionLabel(
+      isObject(value) ? (value as MSectionResponse) : undefined,
+      definition,
+    ) ?? `${index}`
+  )
+}
+
 /**
  * A list item. `definition` is the section definition of its items, if known.
  */
@@ -613,7 +630,7 @@ function rawListListing(
       sectionItem(
         context,
         itemId,
-        `${index}`,
+        repeatingSubSectionItemLabel(entry, index, entryDefinition),
         rawLeafFlag(entry, entryDefinition),
         entryDefinition,
       ),
@@ -783,16 +800,24 @@ function localListListing(
 ): ArchiveTreeChildren | undefined {
   const value = context.store.getValue(id)
   if (!Array.isArray(value)) return undefined
+  const listDefinition = getPropertyDefinition(context.store, id)
+  const declaredItemDefinition = isSubSectionDefinition(listDefinition)
+    ? context.resolve(listDefinition.sub_section)
+    : undefined
   const items: ArchiveTreeItem[] = []
   value.forEach((entry, index) => {
     if (entry === undefined || entry === null) return
     const itemId = joinPath(id, index)
+    const itemDefinition =
+      context.resolve(isObject(entry) ? entry.m_def : undefined) ??
+      declaredItemDefinition
     items.push(
       sectionItem(
         context,
         itemId,
-        `${index}`,
+        repeatingSubSectionItemLabel(entry, index, itemDefinition),
         leafFlag(context, itemId, entry),
+        itemDefinition,
       ),
     )
   })
