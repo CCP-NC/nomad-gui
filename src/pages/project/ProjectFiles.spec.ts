@@ -12,8 +12,9 @@ function treeItem(page: Page, name: string) {
   return page.getByRole('tree').getByRole('link', {name, exact: true})
 }
 
-// PageActions renders one copy per breakpoint and hides inactive ones with
-// CSS, so two of these buttons exist in the DOM - filter to the visible one.
+// The button is only declared for the wider PageActions layout (on `xs`
+// download is a menu item), and inactive layouts are hidden with CSS, so
+// filter to the visible one.
 function downloadButton(page: Page) {
   return page.locator('[data-testid="download-file-or-folder"]:visible')
 }

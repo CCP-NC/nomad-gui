@@ -15,7 +15,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import {Box, Chip, Tooltip, Typography} from '@mui/material'
+import {Box, Chip, Tooltip, Typography, alpha} from '@mui/material'
 import {makeStyles, useTheme} from '@mui/styles'
 import clsx from 'clsx'
 import {isEmpty, isNil, isPlainObject} from 'lodash-es'
@@ -44,7 +44,7 @@ import {useSearchContext} from './SearchContext'
  * query values.
  */
 export const QueryChip = React.memo(
-  ({label, onDelete, onEdit, color = 'primary', locked}) => {
+  ({label, onDelete, onEdit, locked}) => {
     const editable = onEdit && !locked
     const labelContent = <Ellipsis tooltip={label}>{label}</Ellipsis>
     // Only the label itself (not the delete icon) is clickable/hoverable for
@@ -75,7 +75,7 @@ export const QueryChip = React.memo(
         <Chip
           label={chipLabel}
           onDelete={locked ? undefined : onDelete}
-          color={locked ? undefined : color}
+          color={locked ? undefined : 'primary'}
           icon={locked ? <LockIcon /> : undefined}
           sx={(theme) => ({
             '& root': {
@@ -87,6 +87,16 @@ export const QueryChip = React.memo(
               maxWidth: '25rem',
             },
             backgroundColor: theme.palette.primary.backgroundText,
+            color: theme.palette.common.white,
+            '& .MuiChip-icon': {
+              color: theme.palette.common.white,
+            },
+            '& .MuiChip-deleteIcon': {
+              color: alpha(theme.palette.common.white, 0.7),
+              '&:hover': {
+                color: theme.palette.common.white,
+              },
+            },
           })}
         />
       </Box>
@@ -98,7 +108,6 @@ QueryChip.propTypes = {
   label: PropTypes.oneOfType([PropTypes.string, PropTypes.number]),
   onDelete: PropTypes.func,
   onEdit: PropTypes.func,
-  color: PropTypes.string,
   className: PropTypes.string,
   locked: PropTypes.bool,
 }

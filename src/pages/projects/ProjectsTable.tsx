@@ -76,6 +76,8 @@ export default React.memo(function ProjectsTable({
         accessorKey: 'upload_name',
         header: 'Name',
         grow: true,
+        // With grow, size acts as minimum width
+        size: 250,
         Cell: ({cell}) => <TableText value={cell.getValue<string>()} />,
       },
       {
@@ -96,7 +98,7 @@ export default React.memo(function ProjectsTable({
         header: 'Create Time',
         enableGlobalFilter: false,
         enableSorting: true,
-        size: 190,
+        size: 170,
         Cell: ({cell}) => (
           <Datetime value={cell.getValue<string>()} variant='datetime' />
         ),
@@ -124,7 +126,7 @@ export default React.memo(function ProjectsTable({
         accessorKey: 'process_status',
         header: 'Status',
         enableGlobalFilter: false,
-        size: 150,
+        size: 120,
         center: true,
         Cell: ({row}) => <ProcessStatus entity={row.original} variant='icon' />,
       },

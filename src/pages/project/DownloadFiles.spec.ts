@@ -10,10 +10,9 @@ async function testDownloadFullFolder(
   page: Page,
   expectedDownloadName: string,
 ) {
-  // The file actions are declared at two PageActions breakpoints, and
-  // PageActions switches between layouts in CSS, so both download buttons are
-  // in the DOM and only the active layout's one is shown. Without this filter
-  // the testid resolves to two elements and strict mode fails.
+  // The download button only exists in the wider PageActions layout (on `xs`
+  // download lives in the overflow menu), and PageActions hides inactive
+  // layouts with CSS, so only assert on the button when it is shown.
   const downloadButton = page
     .getByTestId('download-file-or-folder')
     .filter({visible: true})

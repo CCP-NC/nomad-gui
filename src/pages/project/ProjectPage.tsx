@@ -1,4 +1,11 @@
-import {Box, CircularProgress, IconButton, Tooltip} from '@mui/material'
+import {
+  Box,
+  CircularProgress,
+  IconButton,
+  Tooltip,
+  useMediaQuery,
+  useTheme,
+} from '@mui/material'
 import {useQuery, useQueryClient, useSuspenseQuery} from '@tanstack/react-query'
 import {Outlet, useParams, useSearch} from '@tanstack/react-router'
 import {KeyboardEvent, useEffect, useRef, useState} from 'react'
@@ -38,6 +45,8 @@ import OwnershipActionButton from './ProjectOwnershipActionButton'
 export default function ProjectPage() {
   const api = useApi()
   const client = useQueryClient()
+  const theme = useTheme()
+  const isSmallScreen = useMediaQuery(theme.breakpoints.down('sm'))
   const {projectId} = projectRoute.useParams()
   const filesRouteData = useParams({
     // This looks hardcoded but it has proper type check provided
@@ -303,6 +312,7 @@ export default function ProjectPage() {
       <UploadStatus
         published={published}
         with_embargo={with_embargo}
+        variant={isSmallScreen ? 'icon' : 'default'}
         {...permissions}
       />
     </>

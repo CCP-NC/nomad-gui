@@ -24,6 +24,7 @@ import ProjectFilesDownload from './ProjectFilesDownload'
 import ProjectFilesTable from './ProjectFilesTable'
 import ProjectReadmePanel from './ProjectReadmePanel'
 import ProjectRecentActions from './ProjectRecentActions'
+import {useProjectFilesDownload} from './useProjectFilesDownload'
 
 export default function ProjectOverview() {
   const api = useApi()
@@ -59,6 +60,7 @@ export default function ProjectOverview() {
   const {m_is} = files
   const entityType =
     m_is === 'File' ? 'file' : targetPath === '' ? 'project' : 'folder'
+  const download = useProjectFilesDownload({path, type: m_is!})
 
   return (
     <>
@@ -77,20 +79,11 @@ export default function ProjectOverview() {
               title='All Files'
               xs={{
                 right: (
-                  <>
-                    <Tooltip title={`Download ${entityType}`}>
-                      <ProjectFilesDownload
-                        path={path}
-                        type={m_is!}
-                        data-testid='download-file-or-folder'
-                      />
-                    </Tooltip>
-                    <ProjectFileUploadButton
-                      projectId={projectId}
-                      targetPath={targetPath}
-                      disabled={!canWrite}
-                    />
-                  </>
+                  <ProjectFileUploadButton
+                    projectId={projectId}
+                    targetPath={targetPath}
+                    disabled={!canWrite}
+                  />
                 ),
                 menu: (
                   <>
@@ -108,6 +101,9 @@ export default function ProjectOverview() {
                         New folder
                       </MenuItem>
                     )}
+                    <MenuItem onClick={download}>
+                      Download {entityType}
+                    </MenuItem>
                     <MenuItem
                       onClick={openRunAction}
                       disabled={runActionDisabled}

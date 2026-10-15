@@ -34,6 +34,7 @@ import {SxProps} from '../../utils/types'
 import ProjectFileUploadButton from './ProjectFileUploadButton'
 import ProjectFilesDownload from './ProjectFilesDownload'
 import ProjectFilesTable from './ProjectFilesTable'
+import {useProjectFilesDownload} from './useProjectFilesDownload'
 
 export interface FileResponseWithName extends FileResponse {
   name: string
@@ -98,6 +99,7 @@ function ProjectFilesInner() {
     })
   const {open: openNorthConfirm, dialog: northConfirmDialog} =
     useOpenInNorthDialog({path, projectId})
+  const download = useProjectFilesDownload({path, type: type!})
 
   return (
     <PageContent sx={{display: 'flex', minHeight: 0}}>
@@ -199,13 +201,6 @@ function ProjectFilesInner() {
                 xs={{
                   right: (
                     <>
-                      <Tooltip title={`Download ${entityType}`}>
-                        <ProjectFilesDownload
-                          path={path}
-                          type={type!}
-                          data-testid='download-file-or-folder'
-                        />
-                      </Tooltip>
                       {entityType !== 'file' && (
                         <ProjectFileUploadButton
                           projectId={projectId}
@@ -246,6 +241,9 @@ function ProjectFilesInner() {
                           New folder
                         </MenuItem>
                       )}
+                      <MenuItem onClick={download}>
+                        Download {entityType}
+                      </MenuItem>
                       <OpenInNorthMenuItems
                         data={files}
                         path={path}

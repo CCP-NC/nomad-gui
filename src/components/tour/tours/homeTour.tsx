@@ -167,6 +167,20 @@ const steps: TourStep[] = [
     ),
   },
   {
+    id: 'schemas',
+    targetId: 'menu-schemas',
+    title: 'Schemas',
+    body: (
+      <>
+        <Typography>
+          Browse the schemas available in this NOMAD installation. With it you can
+          navigate through packages and sections in a tree, quickly find any definition
+          with keyword search and see which sections can be used to create new entries.
+        </Typography>
+      </>
+    ),
+  },
+  {
     id: 'groups',
     targetId: 'menu-groups',
     title: 'Groups',
