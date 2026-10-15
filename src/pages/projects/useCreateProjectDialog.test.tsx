@@ -5,6 +5,7 @@ import {
   render,
   renderHook,
   screen,
+  waitFor,
 } from '@testing-library/react'
 import {ReactNode} from 'react'
 import {beforeEach, describe, expect, it, vi} from 'vitest'
@@ -16,9 +17,10 @@ import {useCreateProjectDialog} from './useCreateProjectDialog'
 const mocks = vi.hoisted(() => ({
   createProject: vi.fn(),
   editProjectMetadata: vi.fn(),
-  fetchQuery: vi.fn(),
+  uploadFiles: vi.fn(),
   navigate: vi.fn(),
   showError: vi.fn(),
+  showSnackbar: vi.fn(),
   submit: vi.fn(),
   isAtLimit: false,
 }))
@@ -36,23 +38,17 @@ vi.mock('../../api/mutations', () => ({
     isPending: false,
     mutateAsync: mocks.editProjectMetadata,
   }),
-}))
-
-vi.mock('../../api/queries', () => ({
-  getProjectOptions: vi.fn(() => ({queryKey: ['project']})),
-  getUnpublishedProjectsCountOptions: vi.fn(() => ({
-    queryKey: ['projects', 'unpublished-count'],
-    queryFn: () => Promise.resolve(0),
-  })),
-}))
-
-vi.mock('../../api/useApi', () => ({
-  __esModule: true,
-  default: () => ({get: mocks.fetchQuery}),
+  useFileUpload: () => ({
+    isPending: false,
+    mutateAsync: mocks.uploadFiles,
+  }),
 }))
 
 vi.mock('../../components/snackbar/useSnackbar', () => ({
-  useSnackbar: () => ({showError: mocks.showError}),
+  useSnackbar: () => ({
+    showError: mocks.showError,
+    showSnackbar: mocks.showSnackbar,
+  }),
 }))
 
 vi.mock('../../hooks/useUploadLimit', () => ({
@@ -115,7 +111,6 @@ function wrapper({children}: {children: ReactNode}) {
   const queryClient = new QueryClient({
     defaultOptions: {queries: {retry: false}},
   })
-  queryClient.fetchQuery = mocks.fetchQuery
   return (
     <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
   )
@@ -147,14 +142,7 @@ describe('useCreateProjectDialog', () => {
     mocks.isAtLimit = false
     mocks.createProject.mockResolvedValue({upload_id: 'project-id'})
     mocks.editProjectMetadata.mockResolvedValue(undefined)
-    mocks.fetchQuery.mockResolvedValue({
-      uploads: {
-        'project-id': {
-          process_status: 'SUCCESS',
-          process_running: false,
-        },
-      },
-    })
+    mocks.uploadFiles.mockResolvedValue(undefined)
   })
 
   it('creates the project, maps collaborators, edits metadata, and navigates', async () => {
@@ -166,13 +154,10 @@ describe('useCreateProjectDialog', () => {
 
     expect(mocks.createProject).toHaveBeenCalledWith({
       projectName: 'My project',
-      files: expect.any(Array),
     })
-    expect(mocks.fetchQuery).toHaveBeenCalledWith(
-      expect.objectContaining({staleTime: 0}),
-    )
     expect(mocks.editProjectMetadata).toHaveBeenCalledWith({
       projectId: 'project-id',
+      waitForProcessing: true,
       edit: {
         metadata: {
           description: 'A description',
@@ -183,11 +168,46 @@ describe('useCreateProjectDialog', () => {
         },
       },
     })
+    expect(mocks.uploadFiles).toHaveBeenCalledWith({
+      projectId: 'project-id',
+      targetPath: '',
+      files: expect.any(Array),
+      onUploadProgress: expect.any(Function),
+    })
+    expect(mocks.editProjectMetadata.mock.invocationCallOrder[0]).toBeLessThan(
+      mocks.uploadFiles.mock.invocationCallOrder[0],
+    )
     expect(mocks.navigate).toHaveBeenCalledWith({
       to: '/projects/$projectId',
       params: {projectId: 'project-id'},
     })
-    expect(result.current.isProcessing).toBe(false)
+    expect(result.current.isCreating).toBe(false)
+  })
+
+  it('waits for collaborators to be saved before uploading files', async () => {
+    let finishEdit: () => void = () => {}
+    mocks.editProjectMetadata.mockImplementation(
+      () =>
+        new Promise<void>((resolve) => {
+          finishEdit = resolve
+        }),
+    )
+    renderDialogHook()
+
+    let submission: Promise<void>
+    await act(async () => {
+      submission = mocks.submit(createData())
+      await Promise.resolve()
+      await Promise.resolve()
+    })
+
+    expect(mocks.editProjectMetadata).toHaveBeenCalledOnce()
+    expect(mocks.uploadFiles).not.toHaveBeenCalled()
+    await act(async () => {
+      finishEdit()
+      await submission!
+    })
+    expect(mocks.uploadFiles).toHaveBeenCalledOnce()
   })
 
   it('does not edit metadata when no description or collaborators are supplied', async () => {
@@ -204,7 +224,7 @@ describe('useCreateProjectDialog', () => {
       to: '/projects/$projectId',
       params: {projectId: 'project-id'},
     })
-    expect(result.current.isProcessing).toBe(false)
+    expect(result.current.isCreating).toBe(false)
   })
 
   it('reports an error when project creation returns no upload ID', async () => {
@@ -218,34 +238,86 @@ describe('useCreateProjectDialog', () => {
     expect(mocks.showError).toHaveBeenCalledWith(
       new Error('Project creation did not return an upload ID.'),
     )
-    expect(mocks.fetchQuery).not.toHaveBeenCalled()
     expect(mocks.navigate).not.toHaveBeenCalled()
-    expect(result.current.isProcessing).toBe(false)
+    expect(result.current.isCreating).toBe(false)
   })
 
-  it('reports processing failures and still navigates to the created project', async () => {
-    mocks.fetchQuery.mockResolvedValue({
-      uploads: {
-        'project-id': {
-          process_status: 'FAILURE',
-          process_running: false,
-          last_status_message: 'Processing failed',
-        },
-      },
-    })
+  it('stays on the current page and offers the created project if metadata fails', async () => {
+    mocks.editProjectMetadata.mockRejectedValue(new Error('Edit failed'))
     const {result} = renderDialogHook()
 
     await act(async () => {
       await mocks.submit(createData())
     })
 
-    expect(mocks.showError).toHaveBeenCalledWith(new Error('Processing failed'))
-    expect(mocks.editProjectMetadata).not.toHaveBeenCalled()
+    expect(mocks.uploadFiles).not.toHaveBeenCalled()
+    expect(mocks.navigate).not.toHaveBeenCalled()
+    expect(mocks.showSnackbar).toHaveBeenCalledWith(expect.anything(), {
+      variant: 'error',
+      duration: 10000,
+    })
+    expect(result.current.isCreating).toBe(false)
+
+    render(mocks.showSnackbar.mock.calls[0][0])
+    expect(
+      screen.getByText(/failed to save project details: Edit failed/),
+    ).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', {name: 'Open project'}))
     expect(mocks.navigate).toHaveBeenCalledWith({
       to: '/projects/$projectId',
       params: {projectId: 'project-id'},
     })
-    expect(result.current.isProcessing).toBe(false)
+  })
+
+  it('does not navigate when the file transfer fails', async () => {
+    mocks.uploadFiles.mockRejectedValue(new Error('Upload failed'))
+    renderDialogHook()
+
+    await act(async () => {
+      await mocks.submit(createData())
+    })
+
+    expect(mocks.editProjectMetadata).toHaveBeenCalledOnce()
+    expect(mocks.navigate).not.toHaveBeenCalled()
+    expect(mocks.showSnackbar).toHaveBeenCalledWith(expect.anything(), {
+      variant: 'error',
+      duration: 10000,
+    })
+
+    render(mocks.showSnackbar.mock.calls[0][0])
+    expect(
+      screen.getByText(/failed to upload project files: Upload failed/),
+    ).toBeInTheDocument()
+  })
+
+  it('waits for the file transfer before navigating to the processing project', async () => {
+    let finishUpload: () => void = () => {}
+    mocks.uploadFiles.mockImplementation(
+      () =>
+        new Promise<void>((resolve) => {
+          finishUpload = resolve
+        }),
+    )
+    const {result} = renderDialogHook()
+
+    await act(async () => {
+      void mocks.submit(createData())
+    })
+
+    expect(mocks.editProjectMetadata).toHaveBeenCalledOnce()
+    await waitFor(() => expect(mocks.uploadFiles).toHaveBeenCalledOnce())
+    expect(mocks.navigate).not.toHaveBeenCalled()
+    expect(result.current.isCreating).toBe(true)
+
+    await act(async () => {
+      finishUpload()
+    })
+
+    expect(mocks.navigate).toHaveBeenCalledWith({
+      to: '/projects/$projectId',
+      params: {projectId: 'project-id'},
+    })
+    expect(result.current.isCreating).toBe(false)
   })
 
   it('shows the upload limit dialog instead of a snackbar when the limit is exceeded', async () => {

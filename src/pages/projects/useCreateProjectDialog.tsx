@@ -1,31 +1,36 @@
-import {useQueryClient} from '@tanstack/react-query'
+import {Button} from '@mui/material'
 import {useNavigate} from '@tanstack/react-router'
 import {ReactNode, useCallback, useEffect, useRef, useState} from 'react'
 
-import {useCreateProject, useEditProjectMetadata} from '../../api/mutations'
-import {getProjectOptions} from '../../api/queries'
-import useApi from '../../api/useApi'
+import {
+  useCreateProject,
+  useEditProjectMetadata,
+  useFileUpload,
+} from '../../api/mutations'
 import {useSnackbar} from '../../components/snackbar/useSnackbar'
 import UploadLimitExceededDialog from '../../components/upload/UploadLimitExceededDialog'
 import {isUploadLimitExceededError} from '../../components/upload/uploadErrors'
 import {useUploadLimit} from '../../hooks/useUploadLimit'
-import CreateProjectDialog, {CreateProjectData} from './CreateProjectDialog'
+import CreateProjectDialog, {
+  CreateProjectData,
+  CreateProjectProgress,
+} from './CreateProjectDialog'
 
 export function useCreateProjectDialog(): {
   open: () => void
   dialog: ReactNode
-  isProcessing: boolean
+  isCreating: boolean
   isPending: boolean
 } {
-  const api = useApi()
-  const queryClient = useQueryClient()
   const navigate = useNavigate()
   const createProject = useCreateProject()
   const editProjectMetadata = useEditProjectMetadata()
-  const {showError} = useSnackbar()
+  const uploadFiles = useFileUpload('')
+  const {showError, showSnackbar} = useSnackbar()
   const {isAtLimit} = useUploadLimit()
   const [isOpen, setIsOpen] = useState(false)
-  const [isProcessing, setIsProcessing] = useState(false)
+  const [isCreating, setIsCreating] = useState(false)
+  const [progress, setProgress] = useState<CreateProjectProgress | null>(null)
   const [isLimitExceededOpen, setIsLimitExceededOpen] = useState(false)
   const isMountedRef = useRef(true)
 
@@ -44,154 +49,128 @@ export function useCreateProjectDialog(): {
     }
     setIsOpen(true)
   }, [isAtLimit])
-  const close = useCallback(() => setIsOpen(false), [])
 
-  const handleCreate = useCallback(
-    async ({
-      projectName,
-      description,
-      files,
-      collaborators,
-      groups,
-    }: CreateProjectData) => {
-      if (isProcessing) return
+  const handleCreate = async ({
+    projectName,
+    description,
+    files,
+    collaborators,
+    groups,
+  }: CreateProjectData) => {
+    if (isCreating) return
 
-      setIsProcessing(true)
-      let projectId = ''
-      try {
-        const result = await createProject.mutateAsync({projectName, files})
-        if (!result.upload_id) {
-          if (isMountedRef.current) {
-            showError(new Error('Project creation did not return an upload ID.'))
-          }
-        } else {
-          projectId = result.upload_id
-
-          const processingStatuses = new Set([
-            'PENDING',
-            'RUNNING',
-            'PROCESS',
-            'READY',
-            'WAITING_FOR_RESULT',
-          ])
-          let processStatus = ''
-          let project: {
-            process_running?: boolean
-            process_status?: string
-            last_status_message?: string
-          }
-          let counter = 0
-          const maxRetries = 30 // 30 retries * 2 seconds = 60 seconds
-          let processingError: string | null = null
-          while (
-            processingStatuses.has(processStatus) ||
-            processStatus === ''
-          ) {
-            if (!isMountedRef.current) return
-
-            const response = await queryClient.fetchQuery({
-              ...getProjectOptions(api, projectId, true),
-              staleTime: 0,
-            })
-            project = response.uploads?.[projectId] as typeof project
-            processStatus = project.process_status ?? ''
-
-            if (processStatus === 'FAILURE' || processStatus === 'FAILED') {
-              processingError =
-                project.last_status_message || 'Project processing failed.'
-              break
-            }
-            if (!project.process_running || counter > maxRetries) break
-            counter = counter + 1
-
-            await new Promise((resolve) => setTimeout(resolve, 2000))
-
-            if (!isMountedRef.current) return
-          }
-
-          if (processingError !== null) {
-            if (isMountedRef.current) showError(new Error(processingError))
-          } else if (
-            isMountedRef.current &&
-            ['SUCCESS', 'COMPLETED', 'READY'].includes(processStatus)
-          ) {
-            const coauthors = collaborators
-              .filter(({role}) => role === 'coauthor')
-              .map(({info}) => info.user_id)
-              .filter((userId): userId is string => Boolean(userId))
-            const reviewers = collaborators
-              .filter(({role}) => role === 'reviewer')
-              .map(({info}) => info.user_id)
-              .filter((userId): userId is string => Boolean(userId))
-            const coauthorGroups = groups
-              .filter(({role}) => role === 'coauthor')
-              .map(({info}) => info.group_id)
-              .filter((groupId): groupId is string => Boolean(groupId))
-            const reviewerGroups = groups
-              .filter(({role}) => role === 'reviewer')
-              .map(({info}) => info.group_id)
-              .filter((groupId): groupId is string => Boolean(groupId))
-
-            const metadata = {
-              ...(description.trim() ? {description: description.trim()} : {}),
-              ...(coauthors.length ? {coauthors} : {}),
-              ...(reviewers.length ? {reviewers} : {}),
-              ...(coauthorGroups.length
-                ? {coauthor_groups: coauthorGroups}
-                : {}),
-              ...(reviewerGroups.length
-                ? {reviewer_groups: reviewerGroups}
-                : {}),
-            }
-            if (Object.keys(metadata).length > 0) {
-              await editProjectMetadata.mutateAsync({
-                projectId: projectId,
-                edit: {metadata},
-              })
-            }
-            close()
-          }
-        }
-      } catch (error) {
+    setIsCreating(true)
+    setProgress({step: 'creating'})
+    let projectId = ''
+    let failedStep = 'save project details'
+    try {
+      // Save collaborators before uploading files starts processing. A new tab
+      // can then load the project without depending on this tab's polling loop.
+      const result = await createProject.mutateAsync({projectName})
+      if (!result.upload_id) {
         if (isMountedRef.current) {
-          if (isUploadLimitExceededError(error)) {
-            close()
-            setIsLimitExceededOpen(true)
-          } else {
-            showError(error)
-          }
+          showError(new Error('Project creation did not return an upload ID.'))
+        }
+      } else {
+        projectId = result.upload_id
+        const coauthors: string[] = []
+        const reviewers: string[] = []
+        for (const {role, info} of collaborators) {
+          if (!info.user_id) continue
+          if (role === 'coauthor') coauthors.push(info.user_id)
+          if (role === 'reviewer') reviewers.push(info.user_id)
+        }
+
+        const coauthorGroups: string[] = []
+        const reviewerGroups: string[] = []
+        for (const {role, info} of groups) {
+          if (!info.group_id) continue
+          if (role === 'coauthor') coauthorGroups.push(info.group_id)
+          if (role === 'reviewer') reviewerGroups.push(info.group_id)
+        }
+
+        const metadata = {
+          ...(description.trim() ? {description: description.trim()} : {}),
+          ...(coauthors.length ? {coauthors} : {}),
+          ...(reviewers.length ? {reviewers} : {}),
+          ...(coauthorGroups.length ? {coauthor_groups: coauthorGroups} : {}),
+          ...(reviewerGroups.length ? {reviewer_groups: reviewerGroups} : {}),
+        }
+        if (Object.keys(metadata).length > 0) {
+          await editProjectMetadata.mutateAsync({
+            projectId,
+            edit: {metadata},
+            waitForProcessing: true,
+          })
+        }
+
+        if (files.length > 0) {
+          failedStep = 'upload project files'
+          setProgress({step: 'uploading', value: 0})
+          await uploadFiles.mutateAsync({
+            projectId,
+            targetPath: '',
+            files,
+            onUploadProgress: ({loaded, total}) => {
+              if (!total || !isMountedRef.current) return
+              setProgress({step: 'uploading', value: (loaded * 100) / total})
+            },
+          })
+        }
+        if (isMountedRef.current) {
+          setIsOpen(false)
+          navigate({to: '/projects/$projectId', params: {projectId}})
         }
       }
-
-      if (isMountedRef.current) setIsProcessing(false)
-      if (projectId) {
-        navigate({to: '/projects/$projectId', params: {projectId}})
+    } catch (error) {
+      if (isMountedRef.current) {
+        if (projectId) {
+          const reason =
+            error instanceof Error ? error.message : 'Unknown error.'
+          showSnackbar(
+            <>
+              Project created, but failed to {failedStep}: {reason}{' '}
+              <Button
+                color='inherit'
+                size='small'
+                onClick={() =>
+                  navigate({to: '/projects/$projectId', params: {projectId}})
+                }
+              >
+                Open project
+              </Button>
+            </>,
+            {variant: 'error', duration: 10000},
+          )
+        } else if (isUploadLimitExceededError(error)) {
+          setIsOpen(false)
+          setIsLimitExceededOpen(true)
+        }
       }
-    },
-    [
-      api,
-      close,
-      createProject,
-      editProjectMetadata,
-      isProcessing,
-      navigate,
-      queryClient,
-      showError,
-    ],
-  )
+    }
+    if (isMountedRef.current) {
+      setIsCreating(false)
+      setProgress(null)
+    }
+  }
+  const isPending =
+    createProject.isPending ||
+    editProjectMetadata.isPending ||
+    uploadFiles.isPending
 
   return {
     open,
-    isProcessing,
-    isPending: createProject.isPending || editProjectMetadata.isPending,
+    isCreating,
+    isPending,
     dialog: (
       <>
         <CreateProjectDialog
           open={isOpen}
-          onClose={close}
+          onClose={() => setIsOpen(false)}
           onSubmit={handleCreate}
-          isProcessing={isProcessing}
-          isPending={createProject.isPending || editProjectMetadata.isPending}
+          isCreating={isCreating}
+          isPending={isPending}
+          progress={progress}
         />
         <UploadLimitExceededDialog
           open={isLimitExceededOpen}

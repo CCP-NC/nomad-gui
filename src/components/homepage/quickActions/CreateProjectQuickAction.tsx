@@ -3,8 +3,8 @@ import {AddIcon} from '../../misc/icons'
 import QuickActionCard from './QuickActionCard'
 
 export default function CreateProjectQuickAction() {
-  const {open, dialog, isProcessing, isPending} = useCreateProjectDialog()
-  const isBusy = isProcessing || isPending
+  const {open, dialog, isCreating, isPending} = useCreateProjectDialog()
+  const isBusy = isCreating || isPending
 
   return (
     <>

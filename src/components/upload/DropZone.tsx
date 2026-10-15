@@ -22,33 +22,33 @@ export default function DropZone({
   sx,
 }: DropZoneProps) {
   return (
-    <Box sx={[{position: 'relative'}, sx]}>
-      <div {...rootProps}>
-        <input {...inputProps} />
-        {isDragActive && (
-          <Box
-            sx={{
-              position: 'absolute',
-              top: 0,
-              left: 0,
-              right: 0,
-              bottom: 0,
-              backgroundColor: 'rgba(0, 0, 0, 0.28)',
-              border: '2px dashed',
-              borderColor: 'primary.main',
-              borderRadius: 1,
-              zIndex: 1000,
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              pointerEvents: 'none',
-            }}
-          >
-            <Typography color='common.white'>{activeLabel}</Typography>
-          </Box>
-        )}
-        {children}
-      </div>
+    // The root props go on the outer box so the whole styled area, including
+    // any height or padding from `sx`, accepts drops.
+    <Box {...rootProps} sx={[{position: 'relative'}, sx]}>
+      <input {...inputProps} />
+      {isDragActive && (
+        <Box
+          sx={{
+            position: 'absolute',
+            top: 0,
+            left: 0,
+            right: 0,
+            bottom: 0,
+            backgroundColor: 'rgba(0, 0, 0, 0.28)',
+            border: '2px dashed',
+            borderColor: 'primary.main',
+            borderRadius: 1,
+            zIndex: 1000,
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            pointerEvents: 'none',
+          }}
+        >
+          <Typography color='common.white'>{activeLabel}</Typography>
+        </Box>
+      )}
+      {children}
     </Box>
   )
 }

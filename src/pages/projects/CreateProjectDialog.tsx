@@ -7,6 +7,7 @@ import {
   DialogContentText,
   DialogTitle,
   IconButton,
+  LinearProgress,
   TextField,
   Typography,
 } from '@mui/material'
@@ -29,18 +30,27 @@ export type CreateProjectData = {
   groups: SelectedGroup[]
 }
 
+/**
+ * Step of the project creation in progress. While uploading, `value` is the
+ * percentage of file bytes transferred.
+ */
+export type CreateProjectProgress =
+  {step: 'creating'} | {step: 'uploading'; value: number}
+
 type Props = {
   open: boolean
-  isProcessing: boolean
+  isCreating: boolean
   isPending: boolean
+  progress?: CreateProjectProgress | null
   onClose: () => void
   onSubmit: (data: CreateProjectData) => void
 }
 
 export default function CreateProjectDialog({
   open,
-  isProcessing,
+  isCreating,
   isPending,
+  progress = null,
   onClose,
   onSubmit,
 }: Props) {
@@ -51,6 +61,7 @@ export default function CreateProjectDialog({
     SelectedCollaborator[]
   >([])
   const [selectedGroups, setSelectedGroups] = useState<SelectedGroup[]>([])
+  const isBusy = isCreating || isPending
 
   useEffect(() => {
     if (!open) return
@@ -62,7 +73,8 @@ export default function CreateProjectDialog({
   }, [open])
 
   const handleDrop = useCallback(
-    (files: File[]) =>
+    (files: File[]) => {
+      if (isBusy) return
       setSelectedFiles((current) => {
         const combined = [...current, ...files]
         return combined.filter(
@@ -75,17 +87,24 @@ export default function CreateProjectDialog({
                 candidate.type === file.type,
             ) === index,
         )
-      }),
-    [],
+      })
+    },
+    [isBusy],
   )
   const {
     getRootProps,
     getInputProps,
     isDragActive,
     open: openFilePicker,
-  } = useDropzone({onDrop: handleDrop, noClick: true, noKeyboard: true})
+  } = useDropzone({
+    onDrop: handleDrop,
+    noClick: true,
+    noKeyboard: true,
+    disabled: isBusy,
+  })
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
+    if (isBusy) return
     onSubmit({
       projectName,
       description,
@@ -114,6 +133,7 @@ export default function CreateProjectDialog({
           </DialogContentText>
           <TextField
             autoFocus
+            disabled={isBusy}
             required
             fullWidth
             margin='dense'
@@ -123,6 +143,7 @@ export default function CreateProjectDialog({
             onChange={(event) => setProjectName(event.target.value)}
           />
           <TextField
+            disabled={isBusy}
             fullWidth
             multiline
             rows={3}
@@ -134,7 +155,11 @@ export default function CreateProjectDialog({
           />
           <DropZone
             rootProps={getRootProps()}
-            inputProps={{...getInputProps(), 'aria-label': 'Project files'}}
+            inputProps={{
+              ...getInputProps(),
+              disabled: isBusy,
+              'aria-label': 'Project files',
+            }}
             isDragActive={isDragActive}
             activeLabel='Drag and drop files here'
             sx={{
@@ -163,6 +188,7 @@ export default function CreateProjectDialog({
               >{`Drag and drop files here \u00B7 ${selectedFiles.length} file${selectedFiles.length > 1 ? 's' : ''} selected${selectedFiles.length > 0 ? ` \u00B7 ${formatFileSize(selectedFiles.reduce((total, file) => total + file.size, 0))}` : ''}`}</Typography>
               <Button
                 type='button'
+                disabled={isBusy}
                 startIcon={<AddIcon />}
                 onClick={openFilePicker}
               >
@@ -214,6 +240,7 @@ export default function CreateProjectDialog({
                       color='inherit'
                       size='small'
                       aria-label={`Remove ${file.name}`}
+                      disabled={isBusy}
                       onClick={(event: MouseEvent<HTMLButtonElement>) => {
                         event.stopPropagation()
                         setSelectedFiles((current) =>
@@ -242,20 +269,41 @@ export default function CreateProjectDialog({
             <CollaboratorSelector
               users={selectedCollaborators}
               groups={selectedGroups}
-              onUsersChanged={setSelectedCollaborators}
-              onGroupsChanged={setSelectedGroups}
+              onUsersChanged={(users) => {
+                if (!isBusy) setSelectedCollaborators(users)
+              }}
+              onGroupsChanged={(groups) => {
+                if (!isBusy) setSelectedGroups(groups)
+              }}
               compactTable
+              defaultRole='coauthor'
             />
           </Box>
+          {progress !== null && (
+            <Box sx={{mt: 2}}>
+              <LinearProgress
+                variant={
+                  progress.step === 'uploading'
+                    ? 'determinate'
+                    : 'indeterminate'
+                }
+                value={
+                  progress.step === 'uploading' ? progress.value : undefined
+                }
+                aria-label='Project creation progress'
+              />
+              <Typography variant='body2' color='text.secondary' sx={{mt: 0.5}}>
+                {progress.step === 'creating'
+                  ? 'Creating project\u2026'
+                  : `Uploading ${selectedFiles.length} file${selectedFiles.length > 1 ? 's' : ''}\u2026 (${Math.round(progress.value)}%)`}
+              </Typography>
+            </Box>
+          )}
         </DialogContent>
         <DialogActions>
-          <Button onClick={onClose}>Cancel</Button>
-          <Button
-            type='submit'
-            variant='contained'
-            disabled={isProcessing || isPending}
-          >
-            {isProcessing ? 'Processing' : 'Create'}
+          <Button onClick={onClose}>{isBusy ? 'Close' : 'Cancel'}</Button>
+          <Button type='submit' variant='contained' disabled={isBusy}>
+            {isCreating ? 'Creating...' : 'Create'}
           </Button>
         </DialogActions>
       </form>

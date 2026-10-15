@@ -429,6 +429,7 @@ export function useProjectNameEdit() {
 export type EditProjectMetadataArgs = {
   projectId: string
   edit: Record<string, unknown>
+  waitForProcessing?: boolean
 }
 
 /**
@@ -439,9 +440,13 @@ export function useEditProjectMetadata() {
   const queryClient = useQueryClient()
 
   return useMutation({
-    mutationFn: ({projectId, edit}: EditProjectMetadataArgs) => {
+    mutationFn: ({
+      projectId,
+      edit,
+      waitForProcessing = false,
+    }: EditProjectMetadataArgs) => {
       return api.post(
-        `uploads/${projectId}/edit?wait_for_processing=false`,
+        `uploads/${projectId}/edit?wait_for_processing=${waitForProcessing}`,
         edit,
         undefined,
       )

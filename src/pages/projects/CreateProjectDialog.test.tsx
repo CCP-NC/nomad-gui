@@ -1,5 +1,5 @@
 import {QueryClient, QueryClientProvider} from '@tanstack/react-query'
-import {fireEvent, render, screen, waitFor} from '@testing-library/react'
+import {act, fireEvent, render, screen, waitFor} from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import {beforeEach, describe, expect, it, vi} from 'vitest'
 
@@ -7,6 +7,7 @@ import {useCreateProjectDialog} from './useCreateProjectDialog'
 
 const mockNavigate = vi.fn()
 const mockPost = vi.fn()
+const mockPut = vi.fn()
 const mockGraph = vi.fn()
 const mockShowError = vi.fn()
 
@@ -18,6 +19,7 @@ vi.mock('../../api/useApi', () => ({
   __esModule: true,
   default: () => ({
     post: mockPost,
+    put: mockPut,
     graph: mockGraph,
   }),
 }))
@@ -31,8 +33,18 @@ vi.mock('../../components/snackbar/useSnackbar', () => ({
 vi.mock('../../hooks/useUserSearch', () => ({
   useUserSearch: () => ({
     suggestions: [
-      {user_id: 'coauthor-id', name: 'Coauthor User', affiliation: 'Org'},
-      {user_id: 'reviewer-id', name: 'Reviewer User', affiliation: 'Org'},
+      {
+        user_id: 'coauthor-id',
+        name: 'Coauthor User',
+        username: 'coauthor',
+        affiliation: 'Org',
+      },
+      {
+        user_id: 'reviewer-id',
+        name: 'Reviewer User',
+        username: 'reviewer',
+        affiliation: 'Org',
+      },
     ],
     searching: false,
     setQuery: vi.fn(),
@@ -116,12 +128,10 @@ describe('CreateProjectDialog', () => {
       expect(mockPost).toHaveBeenNthCalledWith(
         1,
         'uploads?upload_name=My%20project',
-        expect.any(FormData),
-        {onUploadProgress: undefined},
       )
       expect(mockPost).toHaveBeenNthCalledWith(
         2,
-        'uploads/new-project-id/edit?wait_for_processing=false',
+        'uploads/new-project-id/edit?wait_for_processing=true',
         {
           metadata: {
             description: 'A project description',
@@ -134,9 +144,138 @@ describe('CreateProjectDialog', () => {
         params: {projectId: 'new-project-id'},
       })
     })
-    const formData = mockPost.mock.calls[0][1] as FormData
+    expect(mockPut).toHaveBeenCalledWith(
+      'uploads/new-project-id/raw/',
+      expect.any(FormData),
+      {onUploadProgress: expect.any(Function)},
+      {
+        overwrite_if_exists: undefined,
+        trigger_processing: undefined,
+        auto_decompress: undefined,
+      },
+    )
+    const formData = mockPut.mock.calls[0][1] as FormData
     expect(formData.getAll('file')).toEqual(files)
+    expect(mockPost.mock.invocationCallOrder[1]).toBeLessThan(
+      mockPut.mock.invocationCallOrder[0],
+    )
     expect(mockShowError).not.toHaveBeenCalled()
+  })
+
+  it('keeps the dialog open until the project is created', async () => {
+    let finishCreate: (value: {upload_id: string}) => void = () => {}
+    mockPost.mockImplementationOnce(
+      () =>
+        new Promise((resolve) => {
+          finishCreate = resolve
+        }),
+    )
+    mockPost.mockResolvedValue({upload_id: 'new-project-id'})
+    renderComponent()
+
+    await userEvent.click(screen.getByRole('button', {name: /new project/i}))
+    await userEvent.type(screen.getByLabelText(/project name/i), 'My project')
+    await userEvent.type(screen.getByLabelText('Description'), 'A description')
+    await userEvent.click(screen.getByRole('button', {name: 'Create'}))
+
+    expect(screen.getByRole('dialog')).toBeInTheDocument()
+    expect(screen.getByLabelText(/project name/i)).toHaveValue('My project')
+    expect(
+      screen.getByRole('progressbar', {name: 'Project creation progress'}),
+    ).not.toHaveAttribute('aria-valuenow')
+    expect(screen.getByText('Creating project\u2026')).toBeInTheDocument()
+
+    await act(async () => {
+      finishCreate({upload_id: 'new-project-id'})
+    })
+    await waitFor(() => {
+      expect(mockPost).toHaveBeenNthCalledWith(
+        2,
+        'uploads/new-project-id/edit?wait_for_processing=true',
+        {metadata: {description: 'A description'}},
+        undefined,
+      )
+    })
+    await waitFor(() => {
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    })
+    expect(mockNavigate).toHaveBeenCalledWith({
+      to: '/projects/$projectId',
+      params: {projectId: 'new-project-id'},
+    })
+  })
+
+  it('keeps the dialog open until file transfer finishes', async () => {
+    let finishUpload: () => void = () => {}
+    mockPost.mockResolvedValue({upload_id: 'new-project-id'})
+    mockPut.mockImplementationOnce(
+      () =>
+        new Promise<void>((resolve) => {
+          finishUpload = resolve
+        }),
+    )
+    renderComponent()
+
+    await userEvent.click(screen.getByRole('button', {name: /new project/i}))
+    await userEvent.type(screen.getByLabelText(/project name/i), 'My project')
+    await userEvent.upload(
+      screen.getByLabelText('Project files'),
+      new File(['contents'], 'project.txt', {type: 'text/plain'}),
+    )
+    await userEvent.click(screen.getByRole('button', {name: 'Create'}))
+
+    await waitFor(() => expect(mockPut).toHaveBeenCalledOnce())
+    expect(screen.getByRole('dialog')).toBeInTheDocument()
+    expect(mockNavigate).not.toHaveBeenCalled()
+
+    const {onUploadProgress} = mockPut.mock.calls[0][2]
+    await act(async () => {
+      onUploadProgress({loaded: 40, total: 100})
+    })
+    expect(
+      screen.getByRole('progressbar', {name: 'Project creation progress'}),
+    ).toHaveAttribute('aria-valuenow', '40')
+    expect(screen.getByText('Uploading 1 file\u2026 (40%)')).toBeInTheDocument()
+
+    await act(async () => {
+      onUploadProgress({loaded: 100, total: 100})
+    })
+    expect(
+      screen.getByText('Uploading 1 file\u2026 (100%)'),
+    ).toBeInTheDocument()
+
+    await act(async () => {
+      finishUpload()
+    })
+
+    await waitFor(() => {
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+      expect(mockNavigate).toHaveBeenCalledWith({
+        to: '/projects/$projectId',
+        params: {projectId: 'new-project-id'},
+      })
+    })
+  })
+
+  it('preserves the form and reports a create error once', async () => {
+    mockPost.mockRejectedValueOnce(new Error('Creation failed'))
+    renderComponent()
+
+    await userEvent.click(screen.getByRole('button', {name: /new project/i}))
+    await userEvent.type(screen.getByLabelText(/project name/i), 'My project')
+    await userEvent.type(screen.getByLabelText('Description'), 'Keep this')
+    await userEvent.upload(
+      screen.getByLabelText('Project files'),
+      new File(['contents'], 'keep.txt', {type: 'text/plain'}),
+    )
+    await userEvent.click(screen.getByRole('button', {name: 'Create'}))
+
+    await waitFor(() => expect(mockShowError).toHaveBeenCalledOnce())
+    expect(screen.getByRole('dialog')).toBeInTheDocument()
+    expect(screen.getByLabelText(/project name/i)).toHaveValue('My project')
+    expect(screen.getByLabelText('Description')).toHaveValue('Keep this')
+    expect(screen.getByText('keep.txt')).toBeInTheDocument()
+    expect(mockNavigate).not.toHaveBeenCalled()
   })
 
   it('adds files dropped into the dialog', async () => {
@@ -194,7 +333,7 @@ describe('CreateProjectDialog', () => {
     await userEvent.type(userSearch, 'Coauthor')
     await userEvent.click(
       await screen.findByRole('option', {
-        name: 'Coauthor User (Org)',
+        name: 'Coauthor User (coauthor · Org)',
       }),
     )
     expect(screen.getByText('Coauthor User')).toBeInTheDocument()
@@ -204,12 +343,13 @@ describe('CreateProjectDialog', () => {
     await userEvent.type(userSearch, 'Reviewer')
     await userEvent.click(
       await screen.findByRole('option', {
-        name: 'Reviewer User (Org)',
+        name: 'Reviewer User (reviewer · Org)',
       }),
     )
 
     expect(screen.getByText('Reviewer User')).toBeInTheDocument()
     const rowRoleSelects = screen.getAllByRole('combobox').slice(2)
+    expect(rowRoleSelects[0]).toHaveTextContent('Coauthor')
     expect(rowRoleSelects[1]).toHaveTextContent('Reviewer')
     await userEvent.click(rowRoleSelects[0])
     await userEvent.click(screen.getByRole('option', {name: 'Reviewer'}))
@@ -219,7 +359,7 @@ describe('CreateProjectDialog', () => {
     await userEvent.type(userSearch, 'Reviewer')
     await userEvent.click(
       await screen.findByRole('option', {
-        name: 'Reviewer User (Org)',
+        name: 'Reviewer User (reviewer · Org)',
       }),
     )
 
@@ -251,7 +391,7 @@ describe('CreateProjectDialog', () => {
     await waitFor(() => {
       expect(mockPost).toHaveBeenNthCalledWith(
         2,
-        'uploads/new-project-id/edit?wait_for_processing=false',
+        'uploads/new-project-id/edit?wait_for_processing=true',
         {
           metadata: {
             reviewers: ['coauthor-id', 'reviewer-id'],

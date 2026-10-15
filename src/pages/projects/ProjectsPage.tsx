@@ -59,7 +59,7 @@ export default function ProjectsPage() {
   const {
     open: openCreateProject,
     dialog: createProjectDialog,
-    isProcessing: isCreatingProject,
+    isCreating: isCreatingProject,
     isPending: isCreateProjectPending,
   } = useCreateProjectDialog()
   const isCreateProjectBusy = isCreatingProject || isCreateProjectPending
