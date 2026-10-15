@@ -463,7 +463,7 @@ const MaterialTabs: React.FC<MaterialTabsProps> = memo(
             </Grid>
           </Grid>
         </MaterialTab>
-        <MaterialTab selected={finalValue} value='Porosity'>
+        <MaterialTab selected={finalValue} value='porosity'>
           <Grid container spacing={0.5} sx={{padding: 0, width: '100%'}}>
             <Grid size={12}>
               <Divider />
