@@ -88,11 +88,17 @@ function copyMoveDialog(page: Page) {
 
 // Overwriting on copy/move/rename is not supported yet: the backend rejects
 // name conflicts with an error toast, and the action's own dialog stays open
-// so it has to be cancelled.
+// so it has to be cancelled. The toast is dismissed so it does not linger
+// into later conflict checks.
 async function expectConflictRejected(dialog: Locator) {
-  await expect(
-    dialog.page().getByText('The provided path already exists.', {exact: true}),
-  ).toBeVisible()
+  // The modal dialog marks the snackbar aria-hidden, so role queries miss it.
+  const toast = dialog
+    .page()
+    .locator('.MuiAlert-root')
+    .filter({hasText: 'The provided path already exists.'})
+  await expect(toast).toBeVisible()
+  await toast.locator('button[aria-label="close"]').click()
+  await expect(toast).toBeHidden()
   await dialog.getByRole('button', {name: 'Cancel'}).click()
   await expect(dialog).toBeHidden()
 }
@@ -116,15 +122,9 @@ async function uploadViaDragAndDrop(
   await dropZone.dispatchEvent('drop', {dataTransfer})
 }
 
-// Row-action menus never close themselves (app-level gap), so callers must
-// call `resetAfterRowAction` before opening another one.
 async function clickRowAction(page: Page, rowText: string, itemName: string) {
   await tableRow(page, rowText).getByLabel('Row Actions').click()
   await page.getByRole('menuitem', {name: itemName}).click()
-}
-
-async function resetAfterRowAction(page: Page) {
-  await page.reload()
 }
 
 test.use({
@@ -204,7 +204,6 @@ test('covers the main file operations workflow', async ({
   await expect(renameFolderDialog).toBeHidden()
   await expect(tableRow(page, folderNameBeforeRename)).toBeHidden()
   await expect(tableRow(page, folderName)).toBeVisible()
-  await resetAfterRowAction(page)
 
   // --- Navigate into the folder -----------------------------------------------
   await tableRow(page, folderName).click()
@@ -303,7 +302,6 @@ test('covers the main file operations workflow', async ({
   await expect(copyDialog).toBeHidden()
   await expectRowVisible(page, copyName)
   await expect(tableRow(page, fileName)).toBeVisible()
-  await resetAfterRowAction(page)
 
   await treeItem(page, folderName).click()
   await tableRow(page, copyName).click()
@@ -323,7 +321,6 @@ test('covers the main file operations workflow', async ({
   await expect(renameDialog).toBeHidden()
   await expect(tableRow(page, draftName)).toBeHidden()
   await expect(tableRow(page, renamedName)).toBeVisible()
-  await resetAfterRowAction(page)
 
   // --- Move the renamed file to the project root ------------------------------
   await clickRowAction(page, renamedName, 'Move')
@@ -338,7 +335,6 @@ test('covers the main file operations workflow', async ({
   await moveDialog.getByRole('button', {name: 'Move File'}).click()
   await expect(moveDialog).toBeHidden()
   await expect(tableRow(page, renamedName)).toBeHidden()
-  await resetAfterRowAction(page)
 
   await treeItem(page, '/ (root)').click()
   await expect(tableRow(page, renamedName)).toBeVisible()
@@ -369,7 +365,6 @@ test('covers the main file operations workflow', async ({
   await clickRowAction(page, renamedName, 'Download')
   const download = await downloadPromise
   expect(download.suggestedFilename()).toBe(renamedName)
-  await resetAfterRowAction(page)
 
   // --- Move a folder into another folder --------------------------------------
   // Not named "archive" - that collides with NOMAD's archive-data namespace.
@@ -389,7 +384,6 @@ test('covers the main file operations workflow', async ({
   await moveFolderDialog.getByRole('button', {name: 'Move Folder'}).click()
   await expect(moveFolderDialog).toBeHidden()
   await expect(tableRow(page, folderToMoveName)).toBeHidden()
-  await resetAfterRowAction(page)
 
   await treeItem(page, folderName).click()
   await expect(tableRow(page, folderToMoveName)).toBeVisible()
@@ -404,7 +398,6 @@ test('covers the main file operations workflow', async ({
   await expect(copyFolderDialog).toBeHidden()
   await expectRowVisible(page, folderCopyName)
   await expect(tableRow(page, folderName)).toBeVisible()
-  await resetAfterRowAction(page)
 
   await tableRow(page, folderCopyName).click()
   await page.waitForURL(new RegExp(`/files/${folderCopyName}$`))
@@ -415,7 +408,6 @@ test('covers the main file operations workflow', async ({
   await clickRowAction(page, folderCopyName, 'Delete')
   await page.getByTestId('delete-elements-button').click()
   await expect(tableRow(page, folderCopyName)).toBeHidden()
-  await resetAfterRowAction(page)
 
   // --- Delete a single file through its own row context menu ------------------
   const scratchName = 'scratch.txt'
@@ -432,7 +424,6 @@ test('covers the main file operations workflow', async ({
   await clickRowAction(page, scratchName, 'Delete')
   await page.getByTestId('delete-elements-button').click()
   await expect(tableRow(page, scratchName)).toBeHidden()
-  await resetAfterRowAction(page)
 
   // --- Delete the file via the multi-select toolbar action --------------------
   await tableRow(page, renamedName).getByRole('checkbox').check()
@@ -468,7 +459,6 @@ test('covers the main file operations workflow', async ({
   await selectDestination(moveReportDialog, targetFolder)
   await moveReportDialog.getByRole('button', {name: 'Move File'}).click()
   await expectConflictRejected(moveReportDialog)
-  await resetAfterRowAction(page)
 
   // Neither file was touched.
   await expect(tableRow(page, reportName)).toBeVisible()
@@ -493,7 +483,6 @@ test('covers the main file operations workflow', async ({
   await selectDestination(moveBatchDialog, targetFolder)
   await moveBatchDialog.getByRole('button', {name: 'Move Folder'}).click()
   await expectConflictRejected(moveBatchDialog)
-  await resetAfterRowAction(page)
 
   // Both folders keep their own contents.
   await expect(tableRow(page, batchName)).toBeVisible()
@@ -537,7 +526,6 @@ test('covers the main file operations workflow', async ({
   await expect(
     targetInTree.getByRole('link', {name: summaryName, exact: true}),
   ).toHaveCount(1)
-  await resetAfterRowAction(page)
 
   // The existing file keeps its contents.
   await treeItem(page, targetFolder).click()
@@ -563,7 +551,6 @@ test('covers the main file operations workflow', async ({
   await selectDestination(copyBundleDialog, targetFolder)
   await copyBundleDialog.getByRole('button', {name: 'Copy Folder'}).click()
   await expectConflictRejected(copyBundleDialog)
-  await resetAfterRowAction(page)
 
   // The existing folder keeps its own contents.
   await treeItem(page, targetFolder).click()
@@ -584,7 +571,6 @@ test('covers the main file operations workflow', async ({
   await renameAlphaDialog.getByRole('textbox').fill(renameTargetName)
   await renameAlphaDialog.getByRole('button', {name: 'Rename File'}).click()
   await expectConflictRejected(renameAlphaDialog)
-  await resetAfterRowAction(page)
 
   // Both files are still there, each with its own contents.
   await expect(tableRow(page, renameSourceName)).toBeVisible()
@@ -617,7 +603,6 @@ test('covers the main file operations workflow', async ({
   await renameRedDialog.getByRole('textbox').fill(renameTargetFolder)
   await renameRedDialog.getByRole('button', {name: 'Rename Folder'}).click()
   await expectConflictRejected(renameRedDialog)
-  await resetAfterRowAction(page)
 
   // Both folders are still there, each with its own contents.
   await expect(tableRow(page, renameSourceFolder)).toBeVisible()

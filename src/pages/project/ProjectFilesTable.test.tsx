@@ -1,4 +1,4 @@
-import {fireEvent, screen} from '@testing-library/react'
+import {screen} from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import {act} from 'react'
 import {beforeEach, describe, expect, it, vi} from 'vitest'
@@ -81,74 +81,11 @@ vi.mock('./ProjectFilesRenameFileOrFolder', async () => {
   }
 })
 
-vi.mock('../../components/table/RoutingTable', async () => {
-  const React = await import('react')
-
-  return {
-    default: ({
-      data,
-      getRowLink,
-      columns,
-      rowContextMenuItems,
-      toolbarSelectActions,
-    }: any) => {
-      const firstRow = data[0]
-      const contextMenuItem = (key: string) => {
-        const items = rowContextMenuItems?.(firstRow) ?? []
-        return items.find((item: React.ReactElement) => item?.key === key)
-      }
-      const contextMenuButton = (key: string, label: string) => {
-        const item = contextMenuItem(key)
-        return React.createElement(
-          'button',
-          {
-            type: 'button',
-            disabled: Boolean(item?.props.disabled),
-            onClick: () => item?.props.onClick?.(),
-          },
-          label,
-        )
-      }
-      const toolbarButtons = () => {
-        const actions = toolbarSelectActions?.({
-          getSelectedRowModel: () => ({rows: [{original: firstRow}]}),
-          resetRowSelection: vi.fn(),
-        })
-        return React.Children.toArray(
-          actions?.props.children,
-        ) as React.ReactElement[]
-      }
-      const clickToolbarDownload = () => {
-        toolbarButtons()[0]?.props.onClick()
-      }
-
-      return React.createElement(
-        'div',
-        null,
-        contextMenuButton('download', 'context download'),
-        contextMenuButton('move', 'context move'),
-        contextMenuButton('copy', 'context copy'),
-        contextMenuButton('rename', 'context rename'),
-        contextMenuButton('delete', 'context delete'),
-        React.createElement(
-          'button',
-          {type: 'button', onClick: clickToolbarDownload},
-          'toolbar download',
-        ),
-        getRowLink &&
-          React.createElement('output', {
-            'data-testid': 'row-link',
-            'data-to': getRowLink(firstRow)?.to,
-          }),
-        firstRow &&
-          columns?.[0]?.Cell?.({
-            cell: {row: {original: firstRow}},
-          }),
-      )
-    },
-  }
-})
-
+const mockNavigate = vi.fn()
+vi.mock('@tanstack/react-router', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@tanstack/react-router')>()),
+  useNavigate: () => mockNavigate,
+}))
 vi.mock('../../components/snackbar/useSnackbar', () => ({
   useSnackbar: () => ({
     showError: mockShowError,
@@ -164,6 +101,19 @@ const defaultProps = {
     published: false,
     main_author: {user_id: 'testuser-id'},
   },
+}
+
+async function openRowMenu(user: ReturnType<typeof userEvent.setup>) {
+  await user.click(screen.getByRole('button', {name: /row actions/i}))
+  await screen.findByRole('menu')
+}
+
+async function clickRowMenuItem(
+  user: ReturnType<typeof userEvent.setup>,
+  name: string,
+) {
+  await openRowMenu(user)
+  await user.click(screen.getByRole('menuitem', {name}))
 }
 
 beforeEach(() => {
@@ -254,7 +204,7 @@ describe('ProjectFilesTable – download', () => {
       />,
     )
 
-    fireEvent.click(screen.getByRole('button', {name: 'context download'}))
+    await clickRowMenuItem(userEvent.setup(), 'Download')
 
     expect(mockRefreshBrowserAuth).toHaveBeenCalledOnce()
     expect(mockLocationAssign).not.toHaveBeenCalled()
@@ -267,15 +217,28 @@ describe('ProjectFilesTable – download', () => {
     })
   })
 
-  it.each(['context download', 'toolbar download'])(
+  it.each([
+    [
+      'context menu download',
+      (user: ReturnType<typeof userEvent.setup>) =>
+        clickRowMenuItem(user, 'Download'),
+    ],
+    [
+      'toolbar download',
+      async (user: ReturnType<typeof userEvent.setup>) => {
+        await user.click(screen.getByRole('checkbox', {name: /select row/i}))
+        await user.click(screen.getByTestId('CloudDownloadIcon'))
+      },
+    ],
+  ])(
     'blocks %s and explains recovery when renewal fails',
-    async (buttonName) => {
+    async (_, triggerDownload) => {
       mockRefreshBrowserAuth.mockResolvedValue(false)
       await renderWithRouter(
         <ProjectFilesTable {...defaultProps} data={data} />,
       )
 
-      fireEvent.click(screen.getByRole('button', {name: buttonName}))
+      await triggerDownload(userEvent.setup())
 
       await waitFor(() => {
         expect(mockShowError).toHaveBeenCalledWith(
@@ -295,7 +258,10 @@ describe('ProjectFilesTable – download', () => {
       />,
     )
 
-    fireEvent.click(screen.getByRole('button', {name: 'toolbar download'}))
+    await userEvent
+      .setup()
+      .click(screen.getByRole('checkbox', {name: /select row/i}))
+    await userEvent.setup().click(screen.getByTestId('CloudDownloadIcon'))
 
     await waitFor(() => {
       expect(mockRefreshBrowserAuth).toHaveBeenCalledOnce()
@@ -322,7 +288,7 @@ describe('ProjectFilesTable – move and copy', () => {
     const user = userEvent.setup()
     await renderWithRouter(<ProjectFilesTable {...defaultProps} data={data} />)
 
-    await user.click(screen.getByRole('button', {name: 'context move'}))
+    await clickRowMenuItem(user, 'Move')
 
     expect(screen.getByTestId('move-dialog')).toHaveTextContent('CHG.gz')
     expect(screen.queryByTestId('copy-dialog')).not.toBeInTheDocument()
@@ -332,7 +298,7 @@ describe('ProjectFilesTable – move and copy', () => {
     const user = userEvent.setup()
     await renderWithRouter(<ProjectFilesTable {...defaultProps} data={data} />)
 
-    await user.click(screen.getByRole('button', {name: 'context copy'}))
+    await clickRowMenuItem(user, 'Copy')
 
     expect(screen.getByTestId('copy-dialog')).toHaveTextContent('CHG.gz')
     expect(screen.queryByTestId('move-dialog')).not.toBeInTheDocument()
@@ -348,7 +314,7 @@ describe('ProjectFilesTable – move and copy', () => {
       <ProjectFilesTable {...defaultProps} data={folderData} />,
     )
 
-    await user.click(screen.getByRole('button', {name: 'context copy'}))
+    await clickRowMenuItem(user, 'Copy')
 
     expect(screen.getByTestId('copy-dialog')).toHaveTextContent('my-folder')
   })
@@ -363,7 +329,7 @@ describe('ProjectFilesTable – move and copy', () => {
       <ProjectFilesTable {...defaultProps} data={folderData} />,
     )
 
-    await user.click(screen.getByRole('button', {name: 'context move'}))
+    await clickRowMenuItem(user, 'Move')
 
     expect(screen.getByTestId('move-dialog')).toHaveTextContent('my-folder')
   })
@@ -378,7 +344,7 @@ describe('ProjectFilesTable – move and copy', () => {
       <ProjectFilesTable {...defaultProps} data={folderData} />,
     )
 
-    await user.click(screen.getByRole('button', {name: 'context rename'}))
+    await clickRowMenuItem(user, 'Rename')
 
     expect(screen.getByTestId('rename-dialog')).toHaveTextContent('my-folder')
   })
@@ -396,11 +362,16 @@ describe('ProjectFilesTable – move and copy', () => {
       />,
     )
 
-    expect(screen.getByRole('button', {name: 'context rename'})).toBeDisabled()
-    expect(screen.getByRole('button', {name: 'context move'})).toBeDisabled()
-    expect(screen.getByRole('button', {name: 'context copy'})).toBeDisabled()
-    expect(screen.getByRole('button', {name: 'context delete'})).toBeDisabled()
-    expect(screen.getByRole('button', {name: 'context download'})).toBeEnabled()
+    await openRowMenu(userEvent.setup())
+    for (const name of ['Rename', 'Move', 'Copy', 'Delete']) {
+      expect(screen.getByRole('menuitem', {name})).toHaveAttribute(
+        'aria-disabled',
+        'true',
+      )
+    }
+    expect(
+      screen.getByRole('menuitem', {name: 'Download'}),
+    ).not.toHaveAttribute('aria-disabled')
 
     await act(async () => {
       capturedOnDrop!([makeTestFile('a.txt')])
@@ -427,10 +398,10 @@ describe('ProjectFilesTable – entry navigation', () => {
       />,
     )
 
-    expect(screen.getByTestId('row-link')).toHaveAttribute(
-      'data-to',
-      '/projects/test-project/entries/entry-id',
-    )
+    await userEvent.setup().click(screen.getByText('entry.json'))
+    expect(mockNavigate).toHaveBeenCalledWith({
+      to: '/projects/test-project/entries/entry-id',
+    })
     expect(
       screen.getByRole('link', {name: 'open entry overview'}),
     ).toHaveAttribute('href', '/projects/test-project/entries/entry-id')
@@ -441,10 +412,8 @@ describe('ProjectFilesTable – entry navigation', () => {
       <ProjectFilesTable {...defaultProps} path='folder' data={data} />,
     )
 
-    expect(screen.getByTestId('row-link')).toHaveAttribute(
-      'data-to',
-      '../folder/entry.json',
-    )
+    await userEvent.setup().click(screen.getByText('entry.json'))
+    expect(mockNavigate).toHaveBeenCalledWith({to: '../folder/entry.json'})
     expect(
       screen.getByRole('link', {name: 'open entry overview'}),
     ).toHaveAttribute('href', '/projects/test-project/entries/entry-id')
@@ -453,11 +422,34 @@ describe('ProjectFilesTable – entry navigation', () => {
   it('prefetches the entry overview when the entry chip receives intent', async () => {
     await renderWithRouter(<ProjectFilesTable {...defaultProps} data={data} />)
 
+    const user = userEvent.setup()
     const entryChip = screen.getByRole('link', {name: 'open entry overview'})
-    fireEvent.mouseEnter(entryChip)
-    fireEvent.focus(entryChip)
+    await user.hover(entryChip)
+    act(() => entryChip.focus())
 
     expect(mockPrefetchEntry).toHaveBeenNthCalledWith(1, 'entry-id')
     expect(mockPrefetchEntry).toHaveBeenNthCalledWith(2, 'entry-id')
   })
+})
+
+describe('ProjectFilesTable – row actions menu', () => {
+  const data = {
+    'CHG.gz': {m_is: 'File', size: 10},
+  } as unknown as DirectoryResponse
+
+  it.each(['Rename', 'Move', 'Copy', 'Delete', 'Download'])(
+    'closes the menu after selecting "%s"',
+    async (label) => {
+      const user = userEvent.setup()
+      await renderWithRouter(
+        <ProjectFilesTable {...defaultProps} data={data} />,
+      )
+
+      await clickRowMenuItem(user, label)
+
+      await waitFor(() =>
+        expect(screen.queryByRole('menu')).not.toBeInTheDocument(),
+      )
+    },
+  )
 })

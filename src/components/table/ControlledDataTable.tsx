@@ -44,6 +44,7 @@ import {
 import {parseFromValuesOrFunc} from '../../utils/utils'
 import {MoreVertIcon} from '../misc/icons'
 import styles from './ControlledDataTable.module.css'
+import RowContextMenu from './RowContextMenu'
 import TableText from './TableText'
 import {
   RowLink,
@@ -736,10 +737,16 @@ export default function ControlledDataTable<TData extends Record<string, any>>({
         boxShadow: 0,
       },
     },
-    renderRowActions: rowActions && (({row}) => rowActions(row.original)),
-    renderRowActionMenuItems:
-      rowContextMenuItems &&
-      ((props) => rowContextMenuItems(props.row.original)),
+    renderRowActions:
+      (rowActions || rowContextMenuItems) &&
+      (({row}) => (
+        <>
+          {rowActions?.(row.original)}
+          {rowContextMenuItems && (
+            <RowContextMenu>{rowContextMenuItems(row.original)}</RowContextMenu>
+          )}
+        </>
+      )),
     muiTableBodyCellProps: bodyCellProps,
     muiTableHeadCellProps: headCellProps,
     muiTableBodyRowProps: ({row}) => {
