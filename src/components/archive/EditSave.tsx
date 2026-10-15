@@ -58,14 +58,17 @@ const EditSaveContext = createContext<
   | undefined
 >(undefined)
 
-// Keep try/finally outside the component so React Compiler can optimize it.
+// Keep try/catch/finally outside the component so React Compiler can optimize it.
 async function saveWithLock(
   savingRef: {current: boolean},
   saveChanges: () => Promise<unknown>,
+  onError: (error: unknown) => void,
 ) {
   savingRef.current = true
   try {
     await saveChanges()
+  } catch (error) {
+    onError(error)
   } finally {
     savingRef.current = false
   }
@@ -99,7 +102,7 @@ function EditSaveController({children}: PropsWithChildren) {
       : undefined) ||
     ((getDefinition() as SubSection | undefined)?.sub_section as
       Section | undefined)
-  const {showSnackbar} = useSnackbar()
+  const {showSnackbar, showError} = useSnackbar()
   const {mutateAsync: saveChanges, isPending} = useArchiveEdit(
     entryId as string,
     {onSaveConfirmed: clearChangeStack},
@@ -125,7 +128,7 @@ function EditSaveController({children}: PropsWithChildren) {
 
     const cleanedChanges = cleanUpArchiveChanges(pendingChanges)
     const apiChanges = serializeArchiveChanges(cleanedChanges)
-    await saveWithLock(savingRef, () => saveChanges(apiChanges))
+    await saveWithLock(savingRef, () => saveChanges(apiChanges), showError)
   }
 
   const latestSave = useLatest(save)

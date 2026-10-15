@@ -8,6 +8,7 @@ import userEvent from '@testing-library/user-event'
 import {ReactElement, createElement} from 'react'
 import {afterEach, describe, expect, it, vi} from 'vitest'
 
+import {ApiError} from '../../api/ApiProvider'
 import {MSectionResponse} from '../../models/graphResponseModels'
 import {ACTIONS, registerAction} from '../../shortcuts'
 import {
@@ -30,6 +31,7 @@ const mocks = vi.hoisted(() => ({
   currentSection: undefined as MSectionResponse | undefined,
   saveChanges: vi.fn(),
   showSnackbar: vi.fn(),
+  showError: vi.fn(),
 }))
 
 vi.mock('@tanstack/react-router', () => ({
@@ -39,7 +41,10 @@ vi.mock('../../api/mutations', () => ({
   useArchiveEdit: () => ({mutateAsync: mocks.saveChanges, isPending: false}),
 }))
 vi.mock('../snackbar/useSnackbar', () => ({
-  useSnackbar: () => ({showSnackbar: mocks.showSnackbar}),
+  useSnackbar: () => ({
+    showSnackbar: mocks.showSnackbar,
+    showError: mocks.showError,
+  }),
 }))
 vi.mock('./useArchive', () => ({
   default: () => ({changeStack: [{path: 'data/measurement/method'}]}),
@@ -193,6 +198,25 @@ describe('getMissingRequiredQuantities', () => {
       {variant: 'error'},
     )
     expect(mocks.saveChanges).not.toHaveBeenCalled()
+  })
+
+  it('shows the server error as a toast when saving fails', async () => {
+    mocks.currentSection = undefined
+    mocks.saveChanges.mockClear()
+    mocks.showError.mockClear()
+    const serverError = new ApiError(
+      'You are not allowed to edit this entry.',
+      403,
+    )
+    mocks.saveChanges.mockRejectedValueOnce(serverError)
+
+    render(createElement(EditSave))
+    await userEvent.click(screen.getByRole('button', {name: 'Save'}))
+
+    await waitFor(() =>
+      expect(mocks.showError).toHaveBeenCalledWith(serverError),
+    )
+    expect(mocks.saveChanges).toHaveBeenCalledTimes(1)
   })
 
   it('shows shortcut hint in tooltip and triggers save on Mod+S', async () => {
