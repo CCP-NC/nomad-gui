@@ -389,7 +389,7 @@ describe('ProjectFilesTable – entry navigation', () => {
     },
   } as unknown as DirectoryResponse
 
-  it('opens the entry overview from the project overview table', async () => {
+  it('opens the file view from the project overview table', async () => {
     await renderWithRouter(
       <ProjectFilesTable
         {...defaultProps}
@@ -399,9 +399,7 @@ describe('ProjectFilesTable – entry navigation', () => {
     )
 
     await userEvent.setup().click(screen.getByText('entry.json'))
-    expect(mockNavigate).toHaveBeenCalledWith({
-      to: '/projects/test-project/entries/entry-id',
-    })
+    expect(mockNavigate).toHaveBeenCalledWith({to: 'files/entry.json'})
     expect(
       screen.getByRole('link', {name: 'open entry overview'}),
     ).toHaveAttribute('href', '/projects/test-project/entries/entry-id')

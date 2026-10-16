@@ -118,7 +118,7 @@ export default function ProjectFilesTable({
     path.length > 0
       ? `/projects/${projectId}/files/${getParentFolderPath(path)}`
       : undefined
-  const {isPage, entity, navigateToEntry} = useSelect()
+  const {isPage, entity} = useSelect()
   const {prefetchEntry} = useEntryServerLayoutPrefetch()
   const {canWrite} = usePermissions(project)
   const encodedPath = encodeURIPath(path)
@@ -598,18 +598,6 @@ export default function ProjectFilesTable({
           }
           paginationType='page'
           getRowLink={(data) => {
-            // The overview table opens entry-backed files in the entry view,
-            // while the Files tab opens them in the file view.
-            if (
-              data.entry &&
-              navigateToEntry &&
-              (navigatePath !== undefined || !isPage)
-            ) {
-              const entryPath = isPage
-                ? `/projects/${projectId}/entries/${data.entry.entry_id}`
-                : `/projects/${projectId}/entries/${data.entry.entry_id}/archive`
-              return {to: entryPath}
-            }
             if (typeof data.name === 'string') {
               return {
                 to: navigatePath?.(data.name) || `../${path}/${data.name}`,
