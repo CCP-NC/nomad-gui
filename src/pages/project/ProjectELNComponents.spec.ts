@@ -9,6 +9,29 @@ let projectIdToCleanup: string | undefined
 let entryIdToUse: string | undefined
 const requiredEntryIds: Record<string, string> = {}
 const elnMirageMDef = 'nomad_eln_mirage.schema_packages.eln_mirage.ELNMirage'
+// References that show the label of the referenced section. The targets are
+// created before the shared entry, which references them.
+const sectionLabelReferences = [
+  {
+    quantity: 'edit_section_label_reference',
+    label: 'Edit section label reference',
+    source: 'label quantity',
+    targetMDef:
+      'nomad_eln_mirage.schema_packages.eln_mirage.ELNMirageLabeledSection',
+    targetData: {title: 'Labeled target'},
+    sectionLabel: 'Labeled target',
+  },
+  {
+    quantity: 'edit_entry_data_reference',
+    label: 'Edit entry data reference',
+    source: 'inherited name quantity',
+    targetMDef:
+      'nomad_eln_mirage.schema_packages.eln_mirage.ELNMirageNamedSection',
+    targetData: {name: 'Named target'},
+    sectionLabel: 'Named target',
+  },
+]
+const sectionLabelTargetIds: Record<string, string> = {}
 const hdf5File = 'hdf5_reference.h5'
 const hdf5FixturePath = path.join(__dirname, 'fixtures', hdf5File)
 const nxdataFile = 'hdf5_nxdata.h5'
@@ -67,6 +90,14 @@ test.describe(() => {
     }
     projectIdToCleanup = project.upload_id
     await user1Api.waitForProcessing(projectIdToCleanup)
+    for (const {quantity, targetMDef, targetData} of sectionLabelReferences) {
+      sectionLabelTargetIds[quantity] = await user1Api.createEntry(
+        projectIdToCleanup,
+        `${quantity}_target_${Date.now()}`,
+        targetMDef,
+        targetData,
+      )
+    }
     // Each case edits a different quantity. Reusing the baseline entry avoids
     // waiting for entry processing in every beforeEach; cases still verify
     // their own save and reload persistence.
@@ -77,6 +108,12 @@ test.describe(() => {
       {
         edit_required: 'Provided for component tests',
         edit_required_eln: 'Provided for component tests',
+        ...Object.fromEntries(
+          sectionLabelReferences.map(({quantity}) => [
+            quantity,
+            `../upload/archive/${sectionLabelTargetIds[quantity]}#/data`,
+          ]),
+        ),
       },
     )
     requiredEntryIds.edit_required = await user1Api.createEntry(
@@ -114,6 +151,9 @@ test.describe(() => {
     if (
       !projectIdToCleanup ||
       !entryIdToUse ||
+      sectionLabelReferences.some(
+        ({quantity}) => !sectionLabelTargetIds[quantity],
+      ) ||
       !requiredEntryIds.edit_required ||
       !requiredEntryIds.edit_required_eln
     ) {
@@ -414,6 +454,39 @@ test.describe(() => {
       await refreshedPage.close()
     }
   })
+
+  for (const {
+    quantity,
+    label,
+    source,
+    sectionLabel,
+  } of sectionLabelReferences) {
+    test(`Show section label from ${source} on reference quantity`, async ({
+      page,
+    }) => {
+      const targetEntryId = sectionLabelTargetIds[quantity]
+      const rawReference = `../upload/archive/${targetEntryId}#/data`
+      const input = fieldTextbox(page, label)
+
+      // Unfocused, the field shows the label resolved from the target archive.
+      await expect(input).toHaveValue(sectionLabel)
+
+      // Focused, the raw reference is shown so that it can be edited.
+      await input.focus()
+      await expect(input).toHaveValue(rawReference)
+      await input.blur()
+      await expect(input).toHaveValue(sectionLabel)
+
+      // Preview mode links to the target using its label.
+      await page.getByRole('checkbox', {name: 'Preview'}).click()
+      const link = fieldFormControl(page, label).getByRole('link')
+      await expect(link).toHaveText(sectionLabel)
+      await expect(link).toHaveAttribute(
+        'href',
+        new RegExp(`/entries/${targetEntryId}/archive/data$`),
+      )
+    })
+  }
 
   test('Edit file quantity', async ({page}) => {
     const name = 'Edit file'

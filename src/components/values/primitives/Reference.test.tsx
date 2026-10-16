@@ -5,7 +5,10 @@ import type {ComponentProps, ReactElement} from 'react'
 import {describe, expect, it, vi} from 'vitest'
 
 import {type Api, ApiContext} from '../../../api/ApiContext'
+import {queryKeys} from '../../../api/queryKeys'
+import {Section} from '../../../utils/metainfo'
 import {addDefinitions} from '../../archive/archive.helper'
+import {getArchive} from '../../archive/useArchive'
 import {
   QuantitySelectOptions,
   SectionSelectOptions,
@@ -299,6 +302,112 @@ describe('Reference', () => {
         '/projects/CurrentUpload/entries/CurrentEntry/archive/data/value',
       )
     })
+  })
+
+  it('shows the resolved section label when requested while retaining the reference link', async () => {
+    const archive = getArchive('CurrentEntry')
+    archive.archive = {data: {value: {name: 'Sample A'}}}
+    const queryClient = new QueryClient({
+      defaultOptions: {queries: {retry: false}},
+    })
+    queryClient.setQueryData(
+      queryKeys.archive.detail('CurrentEntry', 'data/value'),
+      {entryId: 'CurrentEntry', path: 'data/value'},
+    )
+
+    renderReference(
+      <Reference
+        value='#/data/value'
+        initialPath={initialPath}
+        selectOptions={{entity: 'section'} as SectionSelectOptions}
+        sectionLabelDefinition={
+          {
+            name: 'Sample',
+            more: {label_quantity: 'name'},
+          } as unknown as Section
+        }
+      />,
+      graphApi as never,
+      queryClient,
+    )
+
+    const link = await screen.findByText('Sample A', {selector: 'a'})
+    expect(link).toHaveAttribute(
+      'href',
+      '/projects/CurrentUpload/entries/CurrentEntry/archive/data/value',
+    )
+  })
+
+  it('shows the label in an idle editable field and the path while editing', async () => {
+    getArchive('CurrentEntry').archive = {data: {value: {name: 'Sample A'}}}
+    const queryClient = new QueryClient({
+      defaultOptions: {queries: {retry: false}},
+    })
+    queryClient.setQueryData(
+      queryKeys.archive.detail('CurrentEntry', 'data/value'),
+      {entryId: 'CurrentEntry', path: 'data/value'},
+    )
+    const onChange = vi.fn()
+
+    renderReference(
+      <Reference
+        value='#/data/value'
+        onChange={onChange}
+        editable
+        initialPath={initialPath}
+        selectOptions={{entity: 'section'} as SectionSelectOptions}
+        sectionLabelDefinition={
+          {name: 'Sample', more: {label_quantity: 'name'}} as Section
+        }
+      />,
+      graphApi as never,
+      queryClient,
+    )
+
+    const input = screen.getByRole('textbox')
+    await waitFor(() => expect(input).toHaveValue('Sample A'))
+    await userEvent.click(input)
+    expect(input).toHaveValue('#/data/value')
+    await userEvent.tab()
+    expect(input).toHaveValue('Sample A')
+    expect(onChange).not.toHaveBeenCalled()
+  })
+
+  it('loads the referenced section label from its archive', async () => {
+    const target = addDefinitions({
+      data: {element: {chemical_symbol: 'Fe'}},
+    })
+    graphApi.graph.mockResolvedValue({
+      entries: {CurrentEntry: {archive: target}},
+      source: {entries: {CurrentEntry: {archive: target}}},
+    })
+    getArchive('CurrentEntry').archive = {}
+
+    renderReference(
+      <Reference
+        value='#/data/element'
+        initialPath={initialPath}
+        selectOptions={{entity: 'section'} as SectionSelectOptions}
+        sectionLabelDefinition={
+          {
+            name: 'Element',
+            more: {label_quantity: 'chemical_symbol'},
+          } as unknown as Section
+        }
+      />,
+      graphApi as never,
+    )
+
+    await waitFor(() => expect(graphApi.graph).toHaveBeenCalled())
+    await waitFor(() =>
+      expect(getArchive('CurrentEntry').getValue('data/element')).toEqual(
+        expect.objectContaining({chemical_symbol: 'Fe'}),
+      ),
+    )
+    expect(await screen.findByText('Fe', {selector: 'a'})).toHaveAttribute(
+      'href',
+      '/projects/CurrentUpload/entries/CurrentEntry/archive/data/element',
+    )
   })
 
   it('stores selected paths as relative references', async () => {

@@ -18,7 +18,10 @@ import {Link, useNavigate} from '@tanstack/react-router'
 import {useRouter} from '@tanstack/react-router'
 import {useEffect, useState} from 'react'
 
-import {getReferenceCreateUploadsOptions} from '../../../api/queries'
+import {
+  getArchiveOptions,
+  getReferenceCreateUploadsOptions,
+} from '../../../api/queries'
 import useApi from '../../../api/useApi'
 import {
   createArchiveEntry,
@@ -30,12 +33,16 @@ import {
   resolveNomadUrl,
   resolveNomadUrlNoThrow,
 } from '../../../legacy/utils'
-import {EntryResponse} from '../../../models/graphResponseModels'
-import {Property, Quantity} from '../../../utils/metainfo'
+import {
+  EntryResponse,
+  MSectionResponse,
+} from '../../../models/graphResponseModels'
+import {Property, Quantity, Section} from '../../../utils/metainfo'
 import {JSONValue} from '../../../utils/types'
 import {assert} from '../../../utils/utils'
 import QuantityValue from '../../archive/QuantityValue'
-import {tryGetDefinition} from '../../archive/useArchive'
+import {getArchive, tryGetDefinition} from '../../archive/useArchive'
+import {getSubSectionLabel} from '../../editor/subSectionLabel'
 import {AddCircleIcon, ClearIcon, EditIcon, OpenIcon} from '../../misc/icons'
 import {SelectDialogButton} from '../../navigation/Select'
 import {
@@ -112,6 +119,8 @@ export type GenericReferenceProps<S extends SelectOptions = SelectOptions> =
       definitionChoices?: ReferenceDefinitionChoice[]
       getDefinitionChoices?: () => ReferenceDefinitionChoice[] | undefined
     }
+    /** Resolve and show the target section's label when provided. */
+    sectionLabelDefinition?: Section
   }
 
 export type ParsedNomadUrl = {
@@ -451,6 +460,7 @@ export default function Reference<S extends SelectOptions = SelectOptions>({
   onOpen,
   openHref,
   createTarget,
+  sectionLabelDefinition,
   ...props
 }: GenericReferenceProps<S>) {
   const api = useApi()
@@ -472,6 +482,7 @@ export default function Reference<S extends SelectOptions = SelectOptions>({
   >(undefined)
   const [selectDialogOpen, setSelectDialogOpen] = useState(false)
   const [previewOpen, setPreviewOpen] = useState(false)
+  const [referenceFocused, setReferenceFocused] = useState(false)
   const [resolvedProperty, setResolvedProperty] = useState<
     | {
         value: unknown
@@ -522,6 +533,36 @@ export default function Reference<S extends SelectOptions = SelectOptions>({
   }, [initialPath, onError, value, selectOptions])
 
   const {resolvedUrl, parsedUrl} = resolvedInfo
+  const sectionEntryId = resolvedUrl?.isResolved
+    ? resolvedUrl.entryId
+    : undefined
+  const sectionPath = resolvedUrl?.path?.replace(/^\/+/, '') || ''
+  const targetDeployment = resolvedUrl?.deploymentUrl?.replace(/\/+$/, '')
+  const {data: sectionLoad} = useQuery({
+    ...getArchiveOptions(api, sectionEntryId || '', sectionPath, {
+      noLoading: true,
+    }),
+    enabled: Boolean(
+      sectionLabelDefinition &&
+      selectOptions?.entity === 'section' &&
+      sectionEntryId &&
+      (!targetDeployment || initialPath.startsWith(`${targetDeployment}/`)),
+    ),
+  })
+  const sectionValue =
+    sectionLabelDefinition && sectionLoad && sectionEntryId
+      ? getArchive(sectionEntryId).getValue(sectionPath)
+      : undefined
+  const sectionLabel =
+    sectionValue &&
+    typeof sectionValue === 'object' &&
+    !Array.isArray(sectionValue)
+      ? getSubSectionLabel(
+          sectionValue as MSectionResponse,
+          sectionLabelDefinition,
+          false,
+        )
+      : undefined
   const canCreateReference = Boolean(
     editable &&
     !value &&
@@ -798,9 +839,21 @@ export default function Reference<S extends SelectOptions = SelectOptions>({
         value={textValue}
         onChange={handleChange}
         {...textProps}
+        displayValue={sectionLabel || textProps.displayValue}
         copyable={copyable}
         inputProps={{
           ...textProps.inputProps,
+          ...(editable && sectionLabel && !referenceFocused
+            ? {value: sectionLabel}
+            : {}),
+          onFocus: (event) => {
+            setReferenceFocused(true)
+            textProps.inputProps?.onFocus?.(event)
+          },
+          onBlur: (event) => {
+            setReferenceFocused(false)
+            textProps.inputProps?.onBlur?.(event)
+          },
           startAdornment: referenceIcon,
           endAdornment: (
             <>

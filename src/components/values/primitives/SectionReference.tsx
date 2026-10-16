@@ -17,11 +17,13 @@ import {
 export type SectionReferenceProps = ReferenceProps &
   Omit<SectionSelectOptions, 'entity'> & {
     referencedDefinition?: Section
+    showSectionLabel?: boolean
   }
 
 export type DynamicSectionReferenceProps = DynamicReferenceProps &
   Omit<SectionSelectOptions, 'entity'> & {
     referencedDefinition?: Section
+    showSectionLabel?: boolean
   }
 
 /**
@@ -30,6 +32,7 @@ export type DynamicSectionReferenceProps = DynamicReferenceProps &
 export default function SectionReference({
   sectionDefinition,
   referencedDefinition,
+  showSectionLabel,
   ...referenceProps
 }: SectionReferenceProps) {
   const archive = useArchive()
@@ -66,6 +69,7 @@ export default function SectionReference({
   return (
     <Reference
       {...referenceProps}
+      sectionLabelDefinition={showSectionLabel ? resolvedDefinition : undefined}
       selectOptions={selectOptions}
       initialPath={initialPath}
       createTarget={

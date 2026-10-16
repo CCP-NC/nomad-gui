@@ -332,6 +332,23 @@ describe('createDynamicComponentSpec', () => {
     })
   })
 
+  it('passes showSectionLabel to section references', () => {
+    const typeData = {m_def: '/metainfo/...'} as Section
+    const spec = createDynamicComponentSpec({
+      m_def: quantityMDef,
+      shape: [],
+      name: 'reference',
+      type: {type_kind: 'reference', type_data: typeData},
+      m_annotations: {
+        eln: [{component: 'ReferenceEditQuantity', showSectionLabel: true}],
+      },
+    } satisfies Quantity).component
+
+    expect(spec.Value?.valueComponent).toMatchObject({
+      SectionReference: {showSectionLabel: true},
+    })
+  })
+
   it('maps QueryEditQuantity annotation props to the QueryEditQuantity primitive', () => {
     const spec = createDynamicComponentSpec({
       m_def: quantityMDef,

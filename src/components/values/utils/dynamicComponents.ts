@@ -325,7 +325,7 @@ const elnComponentMapping: Record<
       helpDescription: props?.description as string,
     },
   }),
-  ReferenceEditQuantity: (type) => {
+  ReferenceEditQuantity: (type, props) => {
     if (type?.type_kind === 'reference') {
       const rawReferencedDefinition = (
         type as unknown as {
@@ -346,6 +346,7 @@ const elnComponentMapping: Record<
         SectionReference: {
           sectionDefinition: getCreateDefinition(referencedDefinition),
           referencedDefinition,
+          ...(props?.showSectionLabel === true ? {showSectionLabel: true} : {}),
         },
       }
     }

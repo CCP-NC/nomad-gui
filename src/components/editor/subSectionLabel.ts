@@ -26,6 +26,7 @@ function getLabelQuantity(
 export function getSubSectionLabel(
   subSection: MSectionResponse | undefined,
   sectionDef?: SectionDefinition,
+  fallbackToDefinitionName = true,
 ): string | undefined {
   if (!subSection || typeof subSection !== 'object') {
     return undefined
@@ -39,23 +40,27 @@ export function getSubSectionLabel(
     ? (itemMDef as SectionDefinition)
     : sectionDef
 
-  // Match the old GUI: prefer an explicitly configured label quantity.
-  const labelQuantityKey = getLabelQuantity(itemSectionDef)
-
-  if (labelQuantityKey) {
-    const val = extractStringValue(
-      (subSection as Record<string, unknown>)[labelQuantityKey],
+  // The fetched m_def may be incomplete. A reference can still use the label
+  // quantity from its declared section definition.
+  const labelQuantityKeys = [
+    getLabelQuantity(itemSectionDef),
+    getLabelQuantity(sectionDef),
+  ]
+  for (const key of new Set(labelQuantityKeys)) {
+    if (!key) continue
+    const value = extractStringValue(
+      (subSection as Record<string, unknown>)[key],
     )
-    if (val) {
-      return val
-    }
+    if (value) return value
   }
 
   // Otherwise use the first conventional identifying quantity defined by the
-  // section schema.
-  const candidateKey = ['label', 'name', 'type', 'id'].find(
-    (key) => itemSectionDef?.all_properties?.[key]?.m_def === quantityMDef,
-  )
+  // section schema. Definitions from the API mark quantities with m_type, their
+  // m_def references the quantity's own definition.
+  const candidateKey = ['label', 'name', 'type', 'id'].find((key) => {
+    const property = itemSectionDef?.all_properties?.[key]
+    return property?.m_type === 'quantity' || property?.m_def === quantityMDef
+  })
   if (candidateKey) {
     const value = extractStringValue(
       (subSection as Record<string, unknown>)[candidateKey],
@@ -63,5 +68,5 @@ export function getSubSectionLabel(
     if (value) return value
   }
 
-  return itemSectionDef?.name
+  return fallbackToDefinitionName ? itemSectionDef?.name : undefined
 }
