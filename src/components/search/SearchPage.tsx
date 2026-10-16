@@ -129,6 +129,8 @@ const SearchPage = React.memo<SearchPageProps>(
               // to 2). Otherwise the table header will overlap.
               zIndex: 3,
               paddingTop: 2,
+              paddingLeft: 2,
+              paddingBottom: 2,
               marginRight: 0,
             }}
           >

@@ -297,6 +297,9 @@ export const MenuSubMenus = React.memo(({children}) => {
         top: '0px',
         bottom: '0',
         left: 'calc(100% - 1px)',
+        // Closed submenus hide under the parent but may be wider than it.
+        // Clip at the parent's right edge so they never stick out.
+        clipPath: 'inset(-100vh -100vw -100vh 1px)',
       }}
     >
       {Children.map(children, (child) => {
