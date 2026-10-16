@@ -3,10 +3,8 @@ import {
   AccordionDetails,
   AccordionSummary,
   Box,
-  Button,
   Chip,
   Dialog,
-  DialogActions,
   DialogContent,
   DialogTitle,
   IconButton,
@@ -29,6 +27,7 @@ import JsonDataViewer, {type JsonObject} from '../fileviewer/JsonDataViewer'
 import {
   ChevronLeftIcon,
   ChevronRightIcon,
+  CloseIcon,
   ExpandMoreIcon,
   SearchIcon,
 } from '../misc/icons'
@@ -154,15 +153,17 @@ function DetailsDialog({title, data, onClose}: DetailsDialogProps) {
   if (!data) return null
   return (
     <Dialog maxWidth='md' fullWidth open onClose={onClose}>
-      <DialogTitle>{title}</DialogTitle>
+      <DialogTitle sx={{pr: 6}}>{title}</DialogTitle>
+      <IconButton
+        aria-label='Close'
+        onClick={onClose}
+        sx={{position: 'absolute', right: 8, top: 8}}
+      >
+        <CloseIcon />
+      </IconButton>
       <DialogContent>
         <JsonDataViewer data={data as JsonObject} />
       </DialogContent>
-      <DialogActions>
-        <Button onClick={onClose} color='primary'>
-          Close
-        </Button>
-      </DialogActions>
     </Dialog>
   )
 }
