@@ -395,6 +395,29 @@ export function addRequest(layout: LayoutItem) {
         },
       },
     }
+  } else if (layout.type === 'greens_functions_electronic') {
+    const resolved = {m_request: {directive: 'resolved'}} as const
+    layout.request = {
+      results: {
+        properties: {
+          electronic: {
+            greens_functions_electronic: {
+              type: '*',
+              label: '*',
+              tau: resolved,
+              matsubara_freq: resolved,
+              frequencies: resolved,
+              greens_function_tau: resolved,
+              greens_function_iw: resolved,
+              self_energy_iw: resolved,
+              greens_function_freq: resolved,
+              self_energy_freq: resolved,
+            },
+          },
+        },
+        method: {simulation: {dmft: '*'}},
+      },
+    }
   } else if (layout.type === 'mean_squared_displacement') {
     layout.request = {
       results: {

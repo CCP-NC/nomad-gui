@@ -2,6 +2,7 @@ import {EntryMetadataResponse} from '../../models/graphResponseModels'
 import {Condition} from '../layout/ConditionItem'
 import {LayoutItem} from '../layout/Layout'
 import {Text} from '../layout/TextItem'
+import defaultLayout from '../layout/layouts/default.json'
 import simulationLayout from '../layout/layouts/simulation.json'
 import {SubSection} from './SubSectionEditor'
 import {
@@ -15,6 +16,32 @@ import {
 } from './utils'
 
 describe('addRequest', () => {
+  it('resolves all Green’s-function components and axes without unused tensors', () => {
+    const layout = {type: 'greens_functions_electronic'} as LayoutItem
+    addRequest(layout)
+    const results = layout.request!.results as {
+      properties: {
+        electronic: {greens_functions_electronic: Record<string, unknown>}
+      }
+      method: {simulation: {dmft: string}}
+    }
+    const request = results.properties.electronic.greens_functions_electronic
+    for (const field of [
+      'tau',
+      'matsubara_freq',
+      'frequencies',
+      'greens_function_tau',
+      'greens_function_iw',
+      'self_energy_iw',
+      'greens_function_freq',
+      'self_energy_freq',
+    ]) {
+      expect(request[field]).toEqual({m_request: {directive: 'resolved'}})
+    }
+    expect(request).not.toHaveProperty('hybridization_function_freq')
+    expect(results.method.simulation.dmft).toBe('*')
+  })
+
   it('requests resolved mean squared displacements', () => {
     const layout = {type: 'mean_squared_displacement'} as LayoutItem
     addRequest(layout)
@@ -335,6 +362,32 @@ describe('mergeRequests', () => {
 })
 
 describe('compileLayout', () => {
+  it.each([simulationLayout, defaultLayout])(
+    'includes Green’s-function-only entries in the $id electronic section',
+    (layout) => {
+      for (const present of [false, true]) {
+        const compiled = compileLayout(
+          structuredClone(layout.overview) as LayoutItem,
+          {
+            quantities: present
+              ? ['results.properties.electronic.greens_functions_electronic']
+              : [],
+          } as EntryMetadataResponse,
+        ) as LayoutItem
+        const request: Record<string, unknown> = {}
+        calculateRequestFromLayout(compiled, request)
+        expect(
+          JSON.stringify(compiled).includes(
+            "Green's functions and self-energy",
+          ),
+        ).toBe(present)
+        expect(
+          JSON.stringify(request).includes('greens_functions_electronic'),
+        ).toBe(present)
+      }
+    },
+  )
+
   it('includes MSD data only for simulations with dynamical properties', () => {
     for (const hasDisplacements of [false, true]) {
       const index = {

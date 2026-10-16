@@ -20,6 +20,7 @@ import type {DOS} from '../editor/DOSViewer'
 import ElementItem, {Element} from '../editor/ElementItem'
 import type {EvMechanicalProperties} from '../editor/EnergyVolumeCurveViewer'
 import type {GeometryOptimization} from '../editor/GeometryOptimizationViewer'
+import type {GreensFunctions} from '../editor/GreensFunctionsViewer'
 import type {HDF5} from '../editor/HDF5Editor'
 import type {HeatCapacity} from '../editor/HeatCapacityViewer'
 import type {HelmholtzFreeEnergy} from '../editor/HelmholtzFreeEnergyViewer'
@@ -160,6 +161,9 @@ const components = {
   ),
   dos_electronic: React.lazy(() => import('../editor/DOSViewer')),
   dos_vibrational: React.lazy(() => import('../editor/DOSViewer')),
+  greens_functions_electronic: React.lazy(
+    () => import('../editor/GreensFunctionsViewer'),
+  ),
   heat_capacity: React.lazy(() => import('../editor/HeatCapacityViewer')),
   helmholtz_free_energy: React.lazy(
     () => import('../editor/HelmholtzFreeEnergyViewer'),
@@ -193,6 +197,7 @@ const codeSplitComponentTypes = new Set([
   'brillouin_zone_vibrational',
   'dos_electronic',
   'dos_vibrational',
+  'greens_functions_electronic',
   'heat_capacity',
   'helmholtz_free_energy',
   'radial_distribution_function',
@@ -227,6 +232,7 @@ export type LayoutItem =
   | BandStructure
   | BrillouinZone
   | DOS
+  | GreensFunctions
   | HeatCapacity
   | HelmholtzFreeEnergy
   | RadialDistributionFunction
