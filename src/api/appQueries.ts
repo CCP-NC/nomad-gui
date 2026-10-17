@@ -159,6 +159,11 @@ export function getDefaultAppOptions(
         align: 'left',
       },
       {
+        search_quantity: 'process_status',
+        selected: true,
+        align: 'left',
+      },
+      {
         search_quantity: 'entry_id',
         selected: false,
         align: 'left',
@@ -202,6 +207,7 @@ export function getDefaultAppOptions(
         'entry_type',
         'mainfile',
         'entry_create_time',
+        'process_status',
         'authors',
         'upload_id',
         'upload_name',

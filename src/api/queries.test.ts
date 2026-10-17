@@ -823,9 +823,24 @@ describe('getDefaultAppOptions', () => {
       'apps/validate',
       expect.not.objectContaining({required: expect.anything()}),
     )
+    expect(api.post).toHaveBeenCalledWith(
+      'apps/validate',
+      expect.objectContaining({
+        columns: expect.arrayContaining([
+          expect.objectContaining({
+            search_quantity: 'process_status',
+            selected: true,
+          }),
+        ]),
+      }),
+    )
     expect(result.app.required).toEqual(
       expect.objectContaining({
-        include: expect.arrayContaining(['entry_id', 'with_embargo']),
+        include: expect.arrayContaining([
+          'entry_id',
+          'process_status',
+          'with_embargo',
+        ]),
       }),
     )
   })
