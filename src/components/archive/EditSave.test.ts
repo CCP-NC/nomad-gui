@@ -18,13 +18,11 @@ import {
   quantityMDef,
   subSectionMDef,
 } from '../../utils/metainfo'
-import EditSave, {
-  EditSaveProvider,
-  getMissingRequiredQuantities,
-} from './EditSave'
+import {EditProvider, getMissingRequiredQuantities} from './EditProvider'
+import EditSave from './EditSave'
 
 function render(component: ReactElement) {
-  return renderComponent(component, {wrapper: EditSaveProvider})
+  return renderComponent(component, {wrapper: EditProvider})
 }
 
 const mocks = vi.hoisted(() => ({
@@ -55,6 +53,9 @@ vi.mock('./useArchive', () => ({
   useArchiveChanges: () => ({
     changeStack: [{path: 'data/measurement/method'}],
     clearChangeStack: vi.fn(),
+    redoStack: [],
+    undo: vi.fn(),
+    redo: vi.fn(),
   }),
 }))
 

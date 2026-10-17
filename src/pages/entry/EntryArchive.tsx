@@ -24,8 +24,9 @@ import {Suspense, useCallback, useMemo, useState} from 'react'
 
 import {getArchiveOptions, getSchemaPackageOptions} from '../../api/queries'
 import useApi from '../../api/useApi'
+import {EditProvider} from '../../components/archive/EditProvider'
 import EditRedo from '../../components/archive/EditRedo'
-import EditSave, {EditSaveProvider} from '../../components/archive/EditSave'
+import EditSave from '../../components/archive/EditSave'
 import EditUndo from '../../components/archive/EditUndo'
 import PreviewButton, {
   PreviewMenuItem,
@@ -82,7 +83,7 @@ function EntryArchiveActions({
 }) {
   return (
     <ArchiveTreeActionsRow>
-      <EditSaveProvider enabled={writable}>
+      <EditProvider enabled={writable}>
         <PageActions
           sx={{minHeight: 48}}
           xs={{
@@ -143,7 +144,7 @@ function EntryArchiveActions({
             ),
           }}
         />
-      </EditSaveProvider>
+      </EditProvider>
     </ArchiveTreeActionsRow>
   )
 }

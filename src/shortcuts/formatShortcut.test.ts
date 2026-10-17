@@ -39,7 +39,9 @@ describe('formatShortcut', () => {
 
     it('formats multi-modifier shortcuts on Windows/Linux with plus', () => {
       expect(formatShortcut('mod+shift+z', {isMac: false})).toBe('Ctrl+Shift+Z')
-      expect(formatShortcut('ctrl+alt+del', {isMac: false})).toBe('Ctrl+Alt+Del')
+      expect(formatShortcut('ctrl+alt+del', {isMac: false})).toBe(
+        'Ctrl+Alt+Del',
+      )
     })
 
     it('formats array of shortcuts picking the primary on Windows/Linux', () => {
@@ -58,7 +60,17 @@ describe('formatShortcut', () => {
   describe('formatActionShortcut', () => {
     it('formats existing core actions properly', () => {
       expect(formatActionShortcut('archive.save', {isMac: true})).toBe('⌘S')
-      expect(formatActionShortcut('archive.save', {isMac: false})).toBe('Ctrl+S')
+      expect(formatActionShortcut('archive.save', {isMac: false})).toBe(
+        'Ctrl+S',
+      )
+      expect(formatActionShortcut('archive.undo', {isMac: true})).toBe('⌘Z')
+      expect(formatActionShortcut('archive.undo', {isMac: false})).toBe(
+        'Ctrl+Z',
+      )
+      expect(formatActionShortcut('archive.redo', {isMac: true})).toBe('⌘⇧Z')
+      expect(formatActionShortcut('archive.redo', {isMac: false})).toBe(
+        'Ctrl+Shift+Z',
+      )
     })
 
     it('returns empty string for non-existent actions', () => {

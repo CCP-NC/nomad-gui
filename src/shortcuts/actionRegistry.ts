@@ -2,12 +2,12 @@ import {FormatShortcutOptions, formatShortcut} from './formatShortcut'
 
 export interface ActionDefinition {
   /**
-   * Unique identifier for the action (e.g. 'archive.save').
+   * Unique identifier for the action (e.g. 'archive.save', 'archive.undo').
    */
   id: string
 
   /**
-   * Human-readable label for the action (e.g. 'Save').
+   * Human-readable label for the action (e.g. 'Save', 'Undo').
    */
   label: string
 
@@ -57,6 +57,22 @@ export const ACTIONS = {
     defaultKeys: 'mod+s',
     enableOnFormTags: true,
     enableOnContentEditable: true,
+    preventDefault: true,
+  },
+  UNDO: {
+    id: 'archive.undo',
+    label: 'Undo',
+    description: 'Undo last change',
+    category: 'archive',
+    defaultKeys: 'mod+z',
+    preventDefault: true,
+  },
+  REDO: {
+    id: 'archive.redo',
+    label: 'Redo',
+    description: 'Redo last undone change',
+    category: 'archive',
+    defaultKeys: ['mod+shift+z', 'mod+y'],
     preventDefault: true,
   },
 } as const satisfies Record<string, ActionDefinition>

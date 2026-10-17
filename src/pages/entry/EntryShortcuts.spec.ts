@@ -7,14 +7,21 @@ import {ArchiveChange} from '../../models/entryEditRequestModels'
 import {users} from '../../utils/e2e.data'
 import {ProjectsRestApi} from '../../utils/e2e.helper'
 
-const schemaMainfile = 'save_shortcuts.archive.yaml'
+const schemaMainfile = 'shortcuts.archive.yaml'
 const schemaYaml = `definitions:
   sections:
-    SaveShortcuts:
+    Shortcuts:
       base_sections:
         - nomad.datamodel.data.EntryData
       quantities:
         title:
+          type: str
+          m_annotations:
+            eln:
+              component: StringEditQuantity
+              props:
+                submitOnTypingDelay: -1
+        location:
           type: str
           m_annotations:
             eln:
@@ -106,7 +113,7 @@ async function saveWithShortcut(
   }
 }
 
-test.describe('Archive save shortcuts', () => {
+test.describe('Entry shortcuts', () => {
   test.use({storageState: users.user1.authFile})
   test.describe.configure({timeout: 120_000})
 
@@ -114,14 +121,14 @@ test.describe('Archive save shortcuts', () => {
     test.setTimeout(180_000)
     api = await ProjectsRestApi.build(playwright.request, 'user1')
     const project = await api.create({
-      upload_name: `e2e-save-shortcuts-${browserName}-${Date.now()}`,
+      upload_name: `e2e-shortcuts-${browserName}-${Date.now()}`,
     })
     projectId = project.upload_id
     if (!projectId)
       throw new Error('Could not create the shortcut test project')
     await api.waitForProcessing(projectId)
 
-    const tempDir = await mkdtemp(path.join(tmpdir(), 'nomad-save-shortcuts-'))
+    const tempDir = await mkdtemp(path.join(tmpdir(), 'nomad-shortcuts-'))
     try {
       const schemaPath = path.join(tempDir, schemaMainfile)
       await writeFile(schemaPath, schemaYaml, 'utf-8')
@@ -151,6 +158,95 @@ test.describe('Archive save shortcuts', () => {
 
   for (const view of ['overview', 'archive'] as const) {
     for (const width of [480, 1920]) {
+      test(`undoes and redoes one edit at a time on the ${view} at ${width}px`, async ({
+        page,
+      }) => {
+        if (!api || !projectId)
+          throw new Error('Shortcut fixtures were not initialized')
+        await page.setViewportSize({width, height: 1080})
+        const entryId = await api.createEntry(
+          projectId,
+          `history_${view}_${width}_${Date.now()}`,
+          `../upload/raw/${schemaMainfile}#Shortcuts`,
+          {
+            title: 'Original title',
+            location: 'Original location',
+            note: '<p>Original note</p>',
+          },
+        )
+        await page.goto(
+          `/projects/${projectId}/entries/${entryId}${view === 'archive' ? '/archive/data' : ''}`,
+        )
+        const undo = page.getByRole('button', {name: /^Undo \(/})
+        const redo = page.getByRole('button', {name: /^Redo \(/})
+        const title = page.getByRole('textbox', {name: 'Title', exact: true})
+        const location = page.getByRole('textbox', {
+          name: 'Location',
+          exact: true,
+        })
+        await expect(undo).toBeDisabled()
+        await expect(redo).toBeDisabled()
+        // Hidden responsive buttons must not register extra global handlers.
+        await expect(
+          page.getByRole('button', {name: /^Undo \(/, includeHidden: true}),
+        ).toHaveCount(2)
+        await expect(
+          page.getByRole('button', {name: /^Redo \(/, includeHidden: true}),
+        ).toHaveCount(2)
+        await title.fill('Edited title')
+        await location.fill('Edited location')
+        await location.blur()
+        await expect(undo).toBeEnabled()
+
+        await page.keyboard.press('ControlOrMeta+z')
+        await expect(location).toHaveValue('Original location')
+        await expect(title).toHaveValue('Edited title')
+        await expect(undo).toBeEnabled()
+        await expect(redo).toBeEnabled()
+        await page.keyboard.press('ControlOrMeta+z')
+        await expect(title).toHaveValue('Original title')
+        await expect(undo).toBeDisabled()
+        await expect(visibleSave(page)).toBeDisabled()
+
+        await page.keyboard.press('ControlOrMeta+Shift+z')
+        await expect(title).toHaveValue('Edited title')
+        await expect(location).toHaveValue('Original location')
+        await expect(redo).toBeEnabled()
+        await page.keyboard.press('ControlOrMeta+y')
+        await expect(location).toHaveValue('Edited location')
+        await expect(redo).toBeDisabled()
+
+        // Buttons and shortcuts operate on the same history, including after resize.
+        await page.setViewportSize({
+          width: width === 480 ? 1920 : 480,
+          height: 1080,
+        })
+        await undo.click()
+        await expect(location).toHaveValue('Original location')
+        await expect(title).toHaveValue('Edited title')
+        await redo.click()
+        await expect(location).toHaveValue('Edited location')
+        await page.keyboard.press('ControlOrMeta+z')
+        await expect(location).toHaveValue('Original location')
+        await expect(title).toHaveValue('Edited title')
+
+        // Form-local undo must not consume the remaining archive edit.
+        await location.press('End')
+        await location.pressSequentially('x')
+        await location.press('ControlOrMeta+z')
+        await expect(location).toHaveValue('Original location')
+        await expect(title).toHaveValue('Edited title')
+        const editor = noteEditor(page)
+        await expect(editor).toHaveText('Original note')
+        await editor.press('ControlOrMeta+a')
+        await editor.press('ArrowRight')
+        await editor.pressSequentially('x')
+        await expect(editor).toContainText('Original notex')
+        await editor.press('ControlOrMeta+z')
+        await expect(editor).toHaveText('Original note')
+        await expect(title).toHaveValue('Edited title')
+      })
+
       test(`saves focused edits once on the ${view} at ${width}px`, async ({
         page,
       }) => {
@@ -160,7 +256,7 @@ test.describe('Archive save shortcuts', () => {
         const entryId = await api.createEntry(
           projectId,
           `shortcuts_${view}_${width}_${Date.now()}`,
-          `../upload/raw/${schemaMainfile}#SaveShortcuts`,
+          `../upload/raw/${schemaMainfile}#Shortcuts`,
           {title: 'Original title', note: '<p>Original note</p>'},
         )
         await page.goto(

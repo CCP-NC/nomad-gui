@@ -1,5 +1,6 @@
-import {IconButton} from '@mui/material'
+import {IconButton, Tooltip} from '@mui/material'
 
+import {ACTIONS, formatActionShortcut} from '../../shortcuts'
 import {RedoIcon} from '../misc/icons'
 import {useArchiveChanges} from './useArchive'
 
@@ -8,14 +9,24 @@ import {useArchiveChanges} from './useArchive'
  */
 export default function EditRedo() {
   const {redo, redoStack} = useArchiveChanges()
+  const canRedo = redoStack.length > 0
+  const shortcutHint = formatActionShortcut(ACTIONS.REDO.id)
+
+  const tooltipTitle = canRedo
+    ? `Redo (${shortcutHint})`
+    : `Nothing to redo (${shortcutHint})`
 
   return (
-    <IconButton
-      aria-label='Redo'
-      disabled={redoStack.length === 0}
-      onClick={() => redo()}
-    >
-      <RedoIcon />
-    </IconButton>
+    <Tooltip title={tooltipTitle}>
+      <span>
+        <IconButton
+          disabled={!canRedo}
+          onClick={() => redo()}
+          aria-label={`Redo (${shortcutHint})`}
+        >
+          <RedoIcon />
+        </IconButton>
+      </span>
+    </Tooltip>
   )
 }

@@ -11,8 +11,9 @@ import {
 } from '../../api/queries'
 import useApi from '../../api/useApi'
 import ErrorMessage from '../../components/app/ErrorMessage'
+import {EditProvider} from '../../components/archive/EditProvider'
 import EditRedo from '../../components/archive/EditRedo'
-import EditSave, {EditSaveProvider} from '../../components/archive/EditSave'
+import EditSave from '../../components/archive/EditSave'
 import EditUndo from '../../components/archive/EditUndo'
 import PreviewButton, {
   PreviewMenuItem,
@@ -287,7 +288,7 @@ export default function EntryOverview() {
           }}
         >
           <Box sx={{flex: 1, minWidth: 0, width: '100%'}}>
-            <EditSaveProvider enabled={writable}>
+            <EditProvider enabled={writable}>
               <PageActions
                 sx={{minHeight: 48}}
                 icon={<FileIcon />}
@@ -351,7 +352,7 @@ export default function EntryOverview() {
                   ),
                 }}
               />
-            </EditSaveProvider>
+            </EditProvider>
             <Box id='entry-content' tabIndex={-1} sx={{outline: 'none'}}>
               {pageContent}
             </Box>

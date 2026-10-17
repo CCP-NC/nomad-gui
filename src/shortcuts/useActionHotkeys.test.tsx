@@ -5,22 +5,15 @@ import {ACTIONS, registerAction, useActionHotkeys} from './index'
 
 function TestHotkeysComponent({
   onSave,
-  onCustom,
+  onUndo,
   saveEnabled = true,
 }: {
   onSave: () => void
-  onCustom?: () => void
+  onUndo: () => void
   saveEnabled?: boolean
 }) {
   useActionHotkeys(ACTIONS.SAVE.id, () => onSave(), {enabled: saveEnabled})
-  useActionHotkeys(
-    {
-      id: 'test.action',
-      label: 'Test Action',
-      defaultKeys: 'mod+k',
-    },
-    () => onCustom?.(),
-  )
+  useActionHotkeys(ACTIONS.UNDO.id, () => onUndo())
 
   return (
     <div>
@@ -33,22 +26,24 @@ function TestHotkeysComponent({
 describe('useActionHotkeys', () => {
   it('triggers action callback when hotkey is pressed', () => {
     const handleSave = vi.fn()
+    const handleUndo = vi.fn()
 
-    render(<TestHotkeysComponent onSave={handleSave} />)
+    render(<TestHotkeysComponent onSave={handleSave} onUndo={handleUndo} />)
 
-    // Fire Mod+S (ctrlKey in jsdom with code KeyS) on document body
+    // Fire Mod+Z (ctrlKey in jsdom with code KeyZ) on document body
     fireEvent.keyDown(document.body, {
-      key: 's',
-      code: 'KeyS',
+      key: 'z',
+      code: 'KeyZ',
       ctrlKey: true,
     })
-    expect(handleSave).toHaveBeenCalledTimes(1)
+    expect(handleUndo).toHaveBeenCalledTimes(1)
   })
 
   it('triggers save action with form tags enabled even from within an input', () => {
     const handleSave = vi.fn()
+    const handleUndo = vi.fn()
 
-    render(<TestHotkeysComponent onSave={handleSave} />)
+    render(<TestHotkeysComponent onSave={handleSave} onUndo={handleUndo} />)
 
     const input = screen.getByTestId('test-input')
     input.focus()
@@ -62,32 +57,33 @@ describe('useActionHotkeys', () => {
     expect(handleSave).toHaveBeenCalledTimes(1)
   })
 
-  it('does not trigger action when inside a form input if enableOnFormTags is false by default', () => {
+  it('does not trigger undo action when inside a form input because enableOnFormTags is false by default', () => {
     const handleSave = vi.fn()
-    const handleCustom = vi.fn()
+    const handleUndo = vi.fn()
 
-    render(
-      <TestHotkeysComponent onSave={handleSave} onCustom={handleCustom} />,
-    )
+    render(<TestHotkeysComponent onSave={handleSave} onUndo={handleUndo} />)
 
     const input = screen.getByTestId('test-input')
     input.focus()
 
-    // Fire Mod+K inside input
+    // Fire Mod+Z inside input
     fireEvent.keyDown(input, {
-      key: 'k',
-      code: 'KeyK',
+      key: 'z',
+      code: 'KeyZ',
       ctrlKey: true,
     })
-    expect(handleCustom).not.toHaveBeenCalled()
+    // Undo should NOT fire because native input undo is preserved
+    expect(handleUndo).not.toHaveBeenCalled()
   })
 
   it('respects the enabled option when false', () => {
     const handleSave = vi.fn()
+    const handleUndo = vi.fn()
 
     render(
       <TestHotkeysComponent
         onSave={handleSave}
+        onUndo={handleUndo}
         saveEnabled={false}
       />,
     )
@@ -102,10 +98,11 @@ describe('useActionHotkeys', () => {
 
   it('uses the current registry definition when an action id is bound', () => {
     const handleSave = vi.fn()
+    const handleUndo = vi.fn()
     registerAction({...ACTIONS.SAVE, defaultKeys: 'mod+shift+s'})
 
     try {
-      render(<TestHotkeysComponent onSave={handleSave} />)
+      render(<TestHotkeysComponent onSave={handleSave} onUndo={handleUndo} />)
 
       fireEvent.keyDown(document.body, {
         key: 's',
