@@ -1,15 +1,18 @@
 import {useCreateExampleProjectDialog} from '../../../pages/projects/useCreateExampleProjectDialog'
-import {DescriptionOutlinedIcon} from '../../misc/icons'
 import QuickActionCard from './QuickActionCard'
+import {QuickActionProps} from './useQuickActions'
 
-export default function ExampleProjectQuickAction() {
+export default function ExampleProjectQuickAction({
+  label,
+  icon,
+}: QuickActionProps) {
   const {open, dialog, hasExampleProjects} = useCreateExampleProjectDialog()
 
   return (
     <>
       <QuickActionCard
-        icon={<DescriptionOutlinedIcon />}
-        label='Add Example Project'
+        icon={icon}
+        label={label}
         onClick={open}
         disabled={!hasExampleProjects}
       />

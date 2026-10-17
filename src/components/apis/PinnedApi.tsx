@@ -15,7 +15,7 @@ import {ApiIcon} from '../misc/icons'
 
 export type PinnedApiProps = {
   id: string
-  title: string
+  title?: string
   subtitle?: string
 }
 

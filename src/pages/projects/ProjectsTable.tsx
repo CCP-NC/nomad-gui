@@ -78,7 +78,10 @@ export default React.memo(function ProjectsTable({
         grow: true,
         // With grow, size acts as minimum width
         size: 250,
-        Cell: ({cell}) => <TableText value={cell.getValue<string>()} />,
+        Cell: ({cell}) => {
+          const projectName = cell.getValue<string>()
+          return <TableText value={projectName} placeholder='Unnamed Project' />
+        },
       },
       {
         accessorKey: 'upload_id',
@@ -137,14 +140,15 @@ export default React.memo(function ProjectsTable({
   const rowActions = useCallback(
     (row: ProjectResponse) => {
       const isPinned = pinnedProjectIds.includes(row.upload_id as string)
+      const projectName = row.upload_name
       return (
         <ProjectPinAction
           pinned={isPinned}
-          projectName={(row.upload_name as string) || (row.upload_id as string)}
+          projectName={projectName}
           onPin={() =>
             togglePinnedProject({
               id: row.upload_id as string,
-              title: (row.upload_name as string) || (row.upload_id as string),
+              title: projectName,
               path: `/projects/${row.upload_id}`,
             })
           }
@@ -172,7 +176,7 @@ export default React.memo(function ProjectsTable({
           typeof projectId === 'string' ? {to: projectId} : undefined
         }
         getRowLinkLabel={(row) =>
-          `Open project ${(row.upload_name as string) || row.upload_id}`
+          `Open project ${(row.upload_name as string) || 'Unnamed Project'}`
         }
         columns={columns}
         data={data.data as ProjectResponse[]}

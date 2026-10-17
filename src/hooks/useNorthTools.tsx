@@ -12,6 +12,7 @@ type Maintainer = {
 }
 
 export type Tool = {
+  display_name?: string
   name: string
   path_prefix?: string
   with_path?: boolean

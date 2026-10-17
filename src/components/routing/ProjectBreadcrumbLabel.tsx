@@ -20,8 +20,12 @@ export default function ProjectBreadcrumbLabel({
     return name
   }
 
-  if (!api || isError || isFetched) {
-    return projectId
+  if (!api || isError) {
+    return <i>Unknown Project Name</i>
+  }
+
+  if (isFetched) {
+    return <i>Unnamed Project</i>
   }
 
   return (

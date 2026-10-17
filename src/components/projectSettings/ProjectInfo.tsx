@@ -37,6 +37,7 @@ export default function ProjectInfo({
               onChange={onProjectNameChange}
               editable={true}
               fullWidth
+              placeholder='Unnamed Project'
             >
               <Text />
             </Value>

@@ -58,9 +58,11 @@ export default function SearchProject({
     <Autocomplete
       fullWidth
       options={filteredSuggestions}
-      getOptionLabel={(option: ProjectResponse) =>
-        `${option.upload_id} ${option.upload_name && `("${option.upload_name}")`}`
-      }
+      getOptionLabel={(option: ProjectResponse) => {
+        const projectId = option.upload_id ?? '(no id)'
+        if (option.upload_name) return `${projectId} ("${option.upload_name}")`
+        return projectId
+      }}
       noOptionsText={
         query.trim() === '' ? 'Start typing to search' : 'No suggestions'
       }

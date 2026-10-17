@@ -134,7 +134,6 @@ export default function CreateProjectDialog({
           <TextField
             autoFocus
             disabled={isBusy}
-            required
             fullWidth
             margin='dense'
             label='Project name'

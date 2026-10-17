@@ -100,6 +100,7 @@ export default function QuickActionsCustomizeDialog({
                     py: 1.25,
                     color: 'primary.main',
                     '& .MuiSvgIcon-root': {fontSize: 20},
+                    '& img': {height: 20, width: 20, objectFit: 'contain'},
                   }}
                 >
                   {item.descriptor.icon}

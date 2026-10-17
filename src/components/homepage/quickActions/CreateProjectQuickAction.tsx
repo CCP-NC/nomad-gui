@@ -1,16 +1,19 @@
 import {useCreateProjectDialog} from '../../../pages/projects/useCreateProjectDialog'
-import {AddIcon} from '../../misc/icons'
 import QuickActionCard from './QuickActionCard'
+import {QuickActionProps} from './useQuickActions'
 
-export default function CreateProjectQuickAction() {
+export default function CreateProjectQuickAction({
+  label,
+  icon,
+}: QuickActionProps) {
   const {open, dialog, isCreating, isPending} = useCreateProjectDialog()
   const isBusy = isCreating || isPending
 
   return (
     <>
       <QuickActionCard
-        icon={<AddIcon />}
-        label='Create Project'
+        icon={icon}
+        label={label}
         onClick={open}
         disabled={isBusy}
         progress={isBusy}

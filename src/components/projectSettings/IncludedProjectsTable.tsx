@@ -37,7 +37,7 @@ export default function ExtraProjectsTable({
   const data: ExtraProjectsRow[] = useMemo(() => {
     return extraProjects.map((p) => ({
       id: p.upload_id ?? crypto.randomUUID(),
-      name: p.upload_name ?? '(Name missing)',
+      name: p.upload_name ?? '',
       entries: typeof p.entries === 'number' ? p.entries : 0, // FIXME types
     }))
   }, [extraProjects])
@@ -55,6 +55,7 @@ export default function ExtraProjectsTable({
     () => [
       columnHelper.accessor('name', {
         header: 'Name',
+        Cell: ({cell}) => cell.getValue<string>() || <i>Unnamed Project</i>,
       }),
       columnHelper.accessor('id', {
         header: 'ID',

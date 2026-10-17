@@ -5,7 +5,7 @@ import {ProjectIcon} from '../misc/icons'
 
 export type PinnedProjectProps = {
   id: string
-  title: string
+  title?: string
   subtitle?: string
   path: string
 }
@@ -40,9 +40,10 @@ export default function PinnedProject({
               overflow: 'hidden',
               textOverflow: 'ellipsis',
               whiteSpace: 'nowrap',
+              fontStyle: title ? undefined : 'italic',
             }}
           >
-            {title}
+            {title || 'Unnamed Project'}
           </Typography>
         }
       />

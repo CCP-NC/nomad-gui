@@ -52,7 +52,7 @@ describe('DragDropProjectQuickAction', () => {
     // again for the same error.
     mockPost.mockRejectedValue(new Error('Network error'))
 
-    render(<DragDropProjectQuickAction />)
+    render(<DragDropProjectQuickAction label='Drop' icon={null} />)
 
     await act(async () => {
       await capturedOnDrop?.([makeTestFile('measurement.txt')])
@@ -67,7 +67,7 @@ describe('DragDropProjectQuickAction', () => {
       new ApiError('Limit of unpublished uploads exceeded for user.', 400),
     )
 
-    render(<DragDropProjectQuickAction />)
+    render(<DragDropProjectQuickAction label='Drop' icon={null} />)
 
     await act(async () => {
       await capturedOnDrop?.([makeTestFile('measurement.txt')])

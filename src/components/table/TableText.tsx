@@ -1,10 +1,11 @@
-import React, {memo} from 'react'
+import {memo} from 'react'
 
 import styles from './TableText.module.css'
 
 export type TableTextProps = {
   value?: string | number | null
   title?: string
+  placeholder?: string
 }
 
 /**
@@ -15,12 +16,17 @@ export type TableTextProps = {
  * debounce, tooltip, and resize-observer behavior is unnecessary for an
  * ordinary table cell.
  */
-const TableText = memo(function TableText({value, title}: TableTextProps) {
+const TableText = memo(function TableText({
+  value,
+  title,
+  placeholder = '',
+}: TableTextProps) {
   const text = value == null ? '' : String(value)
+  const className = `${styles.root} ${text ? '' : styles.italic}`
 
   return (
-    <span className={styles.root} title={title ?? (text || undefined)}>
-      {text}
+    <span className={className} title={title ?? (text || undefined)}>
+      {text || placeholder}
     </span>
   )
 })

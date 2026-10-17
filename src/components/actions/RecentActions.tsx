@@ -11,7 +11,7 @@ import useRecent from '../userStorage/useUserStorageRecent'
 export default function RecentActions({
   onSelect,
 }: {
-  onSelect?: (props: {id: string; title: string}) => void
+  onSelect?: (props: {id: string; title?: string}) => void
 }) {
   const {
     recent,

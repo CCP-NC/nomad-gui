@@ -5,7 +5,7 @@ import {ProjectIcon} from '../misc/icons'
 
 export type PinnedSchemaProps = {
   id: string
-  title: string
+  title?: string
 }
 
 /**

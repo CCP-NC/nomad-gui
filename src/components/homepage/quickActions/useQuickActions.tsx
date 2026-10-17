@@ -5,9 +5,9 @@ import {useTools} from '../../../hooks/useTools'
 import {
   AddIcon,
   CodeIcon,
-  DescriptionIcon,
-  ManageIcon,
-  PlayArrowIcon,
+  DescriptionOutlinedIcon,
+  FileUploadOutlinedIcon,
+  PlayArrowOutlinedIcon,
 } from '../../misc/icons'
 import {useUserStorage} from '../../userStorage/useUserStorage'
 import CreateProjectQuickAction from './CreateProjectQuickAction'
@@ -20,18 +20,20 @@ const STORAGE_PATH = 'homepage.quickActions'
 
 const DEFAULT_NORTH_TOOL = 'jupyter'
 
-export type QuickActionDescriptor = {
-  id: string
-  /** Label shown in the customize checklist. */
+/** Props passed from the descriptor to the card it renders. */
+export type QuickActionProps = {
   label: string
-  /** Icon shown in the customize checklist. */
   icon: ReactNode
+}
+
+export type QuickActionDescriptor = QuickActionProps & {
+  id: string
   /** Whether the action is shown by default (before any customization). */
   defaultEnabled: boolean
   /** Whether the action should span two columns. */
   wide?: boolean
-  /** The card rendered on the homepage. */
-  element: ReactNode
+  /** Renders the card shown on the homepage. */
+  render: (props: QuickActionProps) => ReactNode
 }
 
 export type QuickActionItem = {
@@ -48,55 +50,48 @@ export function useQuickActions(): {
 } {
   const {data: allTools} = useTools()
   useNorthTools(allTools)
+  console.log(allTools)
 
   const catalog = useMemo<QuickActionDescriptor[]>(() => {
     const fixed: QuickActionDescriptor[] = [
-      {
-        id: 'drag-drop',
-        label: 'Drag & drop to start a project',
-        icon: <ManageIcon />,
-        defaultEnabled: true,
-        wide: true,
-        element: <DragDropProjectQuickAction />,
-      },
       {
         id: 'create-project',
         label: 'Create Project',
         icon: <AddIcon />,
         defaultEnabled: true,
-        element: <CreateProjectQuickAction />,
+        render: (props) => <CreateProjectQuickAction {...props} />,
+      },
+      {
+        id: 'drag-drop',
+        label: 'Drag & Drop to Start a Project',
+        icon: <FileUploadOutlinedIcon />,
+        defaultEnabled: true,
+        wide: true,
+        render: (props) => <DragDropProjectQuickAction {...props} />,
       },
       {
         id: 'example-project',
         label: 'Add Example Project',
-        icon: <DescriptionIcon />,
+        icon: <DescriptionOutlinedIcon />,
         defaultEnabled: true,
-        element: <ExampleProjectQuickAction />,
+        render: (props) => <ExampleProjectQuickAction {...props} />,
       },
       {
         id: 'run-action',
         label: 'Run Action',
-        icon: <PlayArrowIcon />,
+        icon: <PlayArrowOutlinedIcon />,
         defaultEnabled: true,
-        element: <RunActionQuickAction />,
+        render: (props) => <RunActionQuickAction {...props} />,
       },
     ]
 
     const north: QuickActionDescriptor[] = Object.values(allTools ?? {}).map(
       (tool) => ({
         id: `north:${tool.name}`,
-        label: `Open ${tool.title || tool.name}`,
-        icon: tool.icon ? (
-          <img
-            src={tool.icon}
-            alt=''
-            style={{height: 20, width: 20, objectFit: 'contain'}}
-          />
-        ) : (
-          <CodeIcon />
-        ),
+        label: `Open ${tool.display_name || tool.title || tool.name}`,
+        icon: tool.icon ? <img src={tool.icon} alt='' /> : <CodeIcon />,
         defaultEnabled: tool.name === DEFAULT_NORTH_TOOL,
-        element: <NorthQuickAction toolName={tool.name} />,
+        render: (props) => <NorthQuickAction toolName={tool.name} {...props} />,
       }),
     )
 

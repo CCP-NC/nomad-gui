@@ -27,7 +27,11 @@ export default function RecentProjects({reservedSlots}: RecentProjectsProps) {
       itemLabel='projects'
       reservedSlots={reservedSlots}
       renderItem={(item) => (
-        <RecentItem icon={<ProjectIcon fontSize='small' />} {...item} />
+        <RecentItem
+          icon={<ProjectIcon fontSize='small' />}
+          placeholder='Unnamed Project'
+          {...item}
+        />
       )}
     />
   )

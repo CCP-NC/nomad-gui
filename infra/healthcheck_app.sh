@@ -1,6 +1,6 @@
 #!/bin/bash
 
-timeout=300                          # Timeout for healthcheck in seconds.
+timeout=600                          # Timeout for healthcheck in seconds.
 interval=10                          # Time between checks in seconds.
 endTime=$(( $(date +%s) + timeout )) # Calculate end time.
 

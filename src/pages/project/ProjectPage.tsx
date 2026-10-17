@@ -93,7 +93,6 @@ export default function ProjectPage() {
   const filesPath = `${basePath}/files`
   const entriesPath = `${basePath}/entries`
   const settingsPath = `${basePath}/settings`
-  const projectName = upload_name || 'unavailable'
   const [isEditingProjectName, setIsEditingProjectName] = useState(false)
   const [projectNameDraft, setProjectNameDraft] = useState<string | undefined>(
     upload_name || undefined,
@@ -105,16 +104,15 @@ export default function ProjectPage() {
   const {mutateAsync: editProjectName, isPending: isSavingProjectName} =
     useProjectNameEdit()
 
-  const {add} = useRecent<RecentItemProps>('projects.recent')
-
+  const {add: addRecent} = useRecent<RecentItemProps>('projects.recent')
   useEffect(() => {
-    add(projectId, {
+    addRecent(projectId, {
       id: projectId,
-      title: projectName,
+      title: upload_name,
       path: basePath,
       lastVisited: new Date(),
     })
-  }, [add, projectId, projectName, basePath])
+  }, [addRecent, projectId, upload_name, basePath])
 
   useEffect(() => {
     if (!isEditingProjectName) {
@@ -303,6 +301,7 @@ export default function ProjectPage() {
           autoFocus: isEditingProjectName,
           onKeyDown: handleProjectNameInputKeyDown,
         }}
+        placeholder='Unnamed Project'
       />
     </Value>
   )

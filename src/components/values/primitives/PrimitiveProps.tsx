@@ -42,6 +42,7 @@ type PrimitiveProps<Value = unknown> = {
    * A placeholder that is shown when the value is empty.
    */
   placeholder?: string
+
   /**
    * Forces the primitive to fill all available horizontal space.
    */

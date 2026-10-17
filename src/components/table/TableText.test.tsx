@@ -11,11 +11,16 @@ describe('TableText', () => {
     expect(text).toHaveAttribute('title', 'a long table value')
   })
 
-  it('renders null values as an empty cell', () => {
-    const {container} = render(<TableText value={null} />)
-    const text = container.querySelector('span')
+  it.each(['PLACEHOLDER TEXT', '', undefined])(
+    'renders null values with placeholder',
+    (placeholder) => {
+      const {container} = render(
+        <TableText value={null} placeholder={placeholder} />,
+      )
+      const text = container.querySelector('span')
 
-    expect(text).toHaveTextContent('')
-    expect(text).not.toHaveAttribute('title')
-  })
+      expect(text).toHaveTextContent(placeholder || '')
+      expect(text).not.toHaveAttribute('title')
+    },
+  )
 })

@@ -42,7 +42,10 @@ export function HomePageQuickActions() {
               key={item.descriptor.id}
               sx={{gridColumn: item.descriptor.wide ? 'span 2' : undefined}}
             >
-              {item.descriptor.element}
+              {item.descriptor.render({
+                label: item.descriptor.label,
+                icon: item.descriptor.icon,
+              })}
             </Box>
           ))}
         </Box>

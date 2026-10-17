@@ -47,12 +47,12 @@ describe('ProjectBreadcrumbLabel', () => {
     expect(screen.queryByText(projectId)).not.toBeInTheDocument()
   })
 
-  it('falls back to the project id when the query fails', async () => {
+  it('falls back to the "Unknown Project Name" when the query fails', async () => {
     mocks.graph.mockRejectedValue(new Error('failed'))
 
     const {container} = render(<ProjectBreadcrumbLabel projectId={projectId} />)
 
-    expect(await screen.findByText(projectId)).toBeInTheDocument()
+    expect(await screen.findByText('Unknown Project Name')).toBeInTheDocument()
     await waitFor(() => {
       expect(
         container.querySelector('.MuiSkeleton-root'),
@@ -61,13 +61,13 @@ describe('ProjectBreadcrumbLabel', () => {
   })
 
   it.each([undefined, ''])(
-    'falls back to the project id when upload_name is %s',
+    'falls back to the "Unnamed Project" when upload_name is %s',
     async (uploadName) => {
       mocks.graph.mockResolvedValue(graphResponse(uploadName))
 
       render(<ProjectBreadcrumbLabel projectId={projectId} />)
 
-      expect(await screen.findByText(projectId)).toBeInTheDocument()
+      expect(await screen.findByText('Unnamed Project')).toBeInTheDocument()
     },
   )
 })

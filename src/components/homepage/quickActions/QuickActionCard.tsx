@@ -58,6 +58,7 @@ export default function QuickActionCard({
             height: 28,
             color: 'primary.main',
             '& .MuiSvgIcon-root': {fontSize: 28},
+            '& img': {height: 24, width: 24, objectFit: 'contain'},
           }}
         >
           {progress ? (

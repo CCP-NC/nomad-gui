@@ -19,7 +19,7 @@ export type RecentItemProps = {
    * The title of the page, will be shown to the user
    * to select a recent page.
    */
-  title: string
+  title?: string
   /**
    * The URL of the page. Will be used during page navigation.
    */
@@ -28,9 +28,6 @@ export type RecentItemProps = {
    * The last time the page was visited.
    */
   lastVisited: Date
-  /**
-   * The last time the page was visited.
-   */
   onClick?: () => void
 }
 
@@ -40,7 +37,8 @@ export function RecentItem({
   lastVisited,
   path,
   onClick,
-}: RecentItemProps & {icon?: React.ReactNode}) {
+  placeholder = 'Unnamed Item',
+}: RecentItemProps & {icon?: React.ReactNode; placeholder?: string}) {
   return (
     <ListItemContent path={path} onClick={onClick}>
       <ListItemIcon sx={{minWidth: 'auto'}}>{icon}</ListItemIcon>
@@ -52,9 +50,10 @@ export function RecentItem({
               overflow: 'hidden',
               textOverflow: 'ellipsis',
               whiteSpace: 'nowrap',
+              fontStyle: title ? undefined : 'italic',
             }}
           >
-            {title}
+            {title || placeholder}
           </Typography>
         }
       />
@@ -118,7 +117,7 @@ export type RecentItemsProps<T extends RecentItemProps = RecentItemProps> = {
 }
 
 /**
- * A container component for displaying recently visited pages.  Shows recent items with
+ * A container component for displaying recently visited pages. Shows recent items with
  * navigation and removal capabilities.  Supports collapsible list that shows a limited
  * number of items by default.
  */

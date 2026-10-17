@@ -8,7 +8,7 @@ import PinnedSchema from './PinnedSchema'
 export default function RecentSchemas({
   onSelect,
 }: {
-  onSelect?: (props: {id: string; title: string}) => void
+  onSelect?: (props: {id: string; title?: string}) => void
 }) {
   const {
     recent,

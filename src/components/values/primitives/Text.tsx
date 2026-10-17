@@ -220,6 +220,7 @@ export default function Text({
       sx={{
         marginTop: label ? (variant === 'standard' ? 2 : 1.5) : 0,
         padding: '2px 0 2px',
+        fontStyle: displayValue || value ? undefined : 'italic',
         ...sx,
       }}
       color={error ? 'error' : 'text.primary'}

@@ -4,14 +4,17 @@ import {useDropzone} from 'react-dropzone'
 
 import {useCreateProject} from '../../../api/mutations'
 import {useUploadLimit} from '../../../hooks/useUploadLimit'
-import {FileUploadOutlinedIcon} from '../../misc/icons'
 import {useSnackbar} from '../../snackbar/useSnackbar'
 import DropZone from '../../upload/DropZone'
 import UploadLimitExceededDialog from '../../upload/UploadLimitExceededDialog'
 import {isUploadLimitExceededError} from '../../upload/uploadErrors'
 import QuickActionCard from './QuickActionCard'
+import {QuickActionProps} from './useQuickActions'
 
-export default function DragDropProjectQuickAction() {
+export default function DragDropProjectQuickAction({
+  label,
+  icon,
+}: QuickActionProps) {
   const navigate = useNavigate()
   const {showError} = useSnackbar()
   const {isAtLimit} = useUploadLimit()
@@ -85,8 +88,8 @@ export default function DragDropProjectQuickAction() {
         <input {...getInputProps()} />
         <QuickActionCard
           dashed
-          icon={<FileUploadOutlinedIcon />}
-          label={busy ? 'Creating project…' : 'Drag & drop to start a project'}
+          icon={icon}
+          label={busy ? 'Creating project…' : label}
           onClick={open}
           disabled={busy}
           progress={

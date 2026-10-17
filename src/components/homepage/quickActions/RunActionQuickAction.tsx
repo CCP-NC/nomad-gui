@@ -1,17 +1,17 @@
 import {useState} from 'react'
 
 import RunActionDialog from '../../actions/RunActionDialog'
-import {PlayArrowOutlinedIcon} from '../../misc/icons'
 import QuickActionCard from './QuickActionCard'
+import {QuickActionProps} from './useQuickActions'
 
-export default function RunActionQuickAction() {
+export default function RunActionQuickAction({label, icon}: QuickActionProps) {
   const [open, setOpen] = useState(false)
 
   return (
     <>
       <QuickActionCard
-        icon={<PlayArrowOutlinedIcon />}
-        label='Run Action'
+        icon={icon}
+        label={label}
         onClick={() => setOpen(true)}
       />
       <RunActionDialog open={open} onClose={() => setOpen(false)} />
