@@ -15,14 +15,15 @@ function isCancelled(error: unknown) {
  * and, along the path, the structure shown by the archive tree. When the
  * archive of an entry is opened for the first time, the request is awaited, so
  * that the first render already shows the final layout. Afterwards, it is only
- * prefetched: the tree keeps showing its data while the new section loads, and
- * navigating within the archive is never blocked.
+ * started, not awaited: a pending loader replaces the page, tree included, with
+ * the route's pending component. The tree keeps showing its data while the new
+ * section loads in its own suspense boundary, and navigating within the archive
+ * is never blocked.
  */
 export async function loadArchiveRoute(
   {queryClient, api}: RouterContext,
   entryId: string,
   path: string | undefined,
-  {alwaysAwaitSection = false}: {alwaysAwaitSection?: boolean} = {},
 ) {
   const archiveOptions = getArchiveOptions(api, entryId, path)
   const isColdLoad =
@@ -30,12 +31,13 @@ export async function loadArchiveRoute(
       queryKey: queryKeys.archive.entry(entryId),
     }).length === 0
 
+  if (!isColdLoad) {
+    // errors are reported by the section that reads the query
+    void queryClient.prefetchQuery(archiveOptions)
+    return null
+  }
   try {
-    if (isColdLoad || alwaysAwaitSection) {
-      await queryClient.ensureQueryData(archiveOptions)
-    } else {
-      await queryClient.prefetchQuery(archiveOptions)
-    }
+    await queryClient.ensureQueryData(archiveOptions)
   } catch (error) {
     if (!isCancelled(error)) throw error
   }

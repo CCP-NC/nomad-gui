@@ -79,8 +79,10 @@ const buttonSx = {width: '20px', height: '20px', '& svg': {fontSize: '1rem'}}
 
 /**
  * The actions of an item of the archive tree: a repeating subsection offers to
- * add an item, a section to be removed. They are the actions of the subsection
- * on the archive page, under the same conditions and with the same changes.
+ * add an item, a section to be removed. The only item of a repeating
+ * subsection, shown in place of the list, offers both. They are the actions of
+ * the subsection on the archive page, under the same conditions and with the
+ * same changes.
  */
 export default function ArchiveTreeItemActions({
   item,
@@ -184,17 +186,18 @@ export default function ArchiveTreeItemActions({
 
   if (!editable) return null
 
-  return item.kind === 'list' ? (
+  const addButton = (
     <IconButton
       size='small'
       aria-label='Add section'
       sx={buttonSx}
       onClick={handleAdd}
-      data-testid={`tree-${item.id}-add-subsection-button`}
+      data-testid={`tree-${subSectionPath}-add-subsection-button`}
     >
       <AddCircleIcon />
     </IconButton>
-  ) : (
+  )
+  const removeButton = (
     <IconButton
       size='small'
       aria-label='Remove section'
@@ -205,4 +208,13 @@ export default function ArchiveTreeItemActions({
       <RemoveIcon />
     </IconButton>
   )
+  if (item.onlyItem) {
+    return (
+      <>
+        {addButton}
+        {removeButton}
+      </>
+    )
+  }
+  return item.kind === 'list' ? addButton : removeButton
 }

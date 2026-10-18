@@ -1132,6 +1132,8 @@ describe('archive navigation request', () => {
     )
     expect(request.archive.m_request).toMatchObject({
       include_quantities: false,
+      // the tree labels the sections by their label quantities
+      include_label_quantities: true,
       depth: 2,
     })
     // the displayed section asks for its quantities, which it would not get

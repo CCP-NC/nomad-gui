@@ -47,6 +47,9 @@ export type ArchiveTreeItem = FileTreeItem & {
   children?: ArchiveTreeItem[]
   /** The children are listed from local values: the node has local changes. */
   local?: boolean
+  /** The only item of a repeating subsection, shown in place of the list. The
+   * list is the parent path of the item. */
+  onlyItem?: boolean
 }
 
 export type ArchiveTreeChildren = {
@@ -114,7 +117,9 @@ function toRequestParts(path: string) {
  * The request of the structure of a node. A section is walked two levels deep,
  * so that the kinds of its children and whether they have children of their own
  * are known. A repeating subsection is walked one level deep: its items and
- * their children. Quantities are never loaded. The page size bounds the lists.
+ * their children. Of the quantities only those that label a section are loaded,
+ * so that items are labeled as in the section editor before they are visited.
+ * The page size bounds the lists.
  */
 function structureRequest(
   kind: ArchiveTreeItemKind,
@@ -124,6 +129,7 @@ function structureRequest(
     directive: 'plain',
     m_def_format: 'short',
     include_quantities: false,
+    include_label_quantities: true,
     depth: kind === 'section' ? 2 : 1,
     pagination,
   } as MSectionRequest['m_request']
@@ -131,8 +137,8 @@ function structureRequest(
 
 /**
  * Adds the structure of the archive tree to the content request of a section:
- * the root and the sections on the path are walked two levels deep without
- * quantities, a repeating subsection on the path is listed at the page that
+ * the root and the sections on the path are walked two levels deep with only
+ * their label quantities, a repeating subsection on the path is listed at the page that
  * contains the path. The displayed section itself keeps its content request
  * and asks for its quantities explicitly, as it would inherit their exclusion.
  */
@@ -427,6 +433,8 @@ function repeatingSubSectionItemLabel(
 
 /**
  * A list item. `definition` is the section definition of its items, if known.
+ * A list with a single item is shown as that item, labeled as the list, like
+ * the section editor does.
  */
 function listItem(
   context: Context,
@@ -434,6 +442,15 @@ function listItem(
   label: string,
   definition?: SectionDefinition,
 ): ArchiveTreeItem {
+  const children = nodeChildren(context, id, 'list', definition)
+  if (children?.pagination.total === 1 && children.items.length === 1) {
+    return {
+      ...children.items[0],
+      label,
+      onlyItem: true,
+      ...(context.addedIds.has(id) && {emphasized: true}),
+    }
+  }
   return {
     id,
     kind: 'list',
@@ -443,7 +460,7 @@ function listItem(
     href: '',
     ...(context.addedIds.has(id) && {emphasized: true}),
     ...(context.dirtyLists.has(id) && {local: true}),
-    ...withChildren(nodeChildren(context, id, 'list', definition)),
+    ...withChildren(children),
   }
 }
 

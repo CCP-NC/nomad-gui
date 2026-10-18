@@ -560,7 +560,6 @@ export default function Reference<S extends SelectOptions = SelectOptions>({
       ? getSubSectionLabel(
           sectionValue as MSectionResponse,
           sectionLabelDefinition,
-          false,
         )
       : undefined
   const canCreateReference = Boolean(

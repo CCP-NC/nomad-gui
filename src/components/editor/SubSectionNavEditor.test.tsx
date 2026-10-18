@@ -292,7 +292,9 @@ describe('SubSectionNavEditor', async () => {
     await userEvent.click(screen.getByText('Test subsection'))
 
     expect(queryClientMocks.ensureQueryData).toHaveBeenCalledTimes(1)
-    expect(screen.getAllByRole('link', {name: 'Unknown'})).toHaveLength(2)
+    // without their label quantities, the items show their index
+    expect(screen.getByRole('link', {name: '0'})).toBeInTheDocument()
+    expect(screen.getByRole('link', {name: '1'})).toBeInTheDocument()
 
     resolveArchiveResponse?.()
 

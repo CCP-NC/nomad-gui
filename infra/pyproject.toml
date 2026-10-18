@@ -15,7 +15,7 @@ dependencies = [
   "filelock",
   "fastapi",
   "httpx<1.0",
-  "nomad-lab[parsing,infrastructure]>=1.4.1",
+  "nomad-lab[parsing,infrastructure]>=2.0.0",
   "plotly",
   "starlette",
 ]
@@ -28,8 +28,7 @@ dependencies = [
 dev = ["ruff", "deptry>=0.25.1"]
 test = [
   "pytest",
-  # The archive tree needs the graph API options `include_quantities` and `depth`
-  "nomad-lab[parsing,infrastructure]>=1.4.4.dev245",
+  "nomad-lab[parsing,infrastructure]>=2.0.0",
   "nomad-eln-mirage @ git+https://github.com/FAIRmat-NFDI/nomad-eln-mirage.git@09576af9076e9bf14cf9789f0ed99067bcf2931d",
 ]
 
@@ -88,7 +87,7 @@ where = ["src"]
 # because they don't exist in this branch).
 [tool.setuptools_scm]
 root = ".."
-fallback_version = "2.0.0b3"
+fallback_version = "2.0.0"
 
 [project.entry-points.'nomad.plugin']
 gui_api = "nomad_gui.apis:gui_api"

@@ -97,6 +97,34 @@ describe('ArchiveTreeItemActions', () => {
     expect(navigate).toHaveBeenCalledWith({to: '/archive/data/items/1'})
   })
 
+  it('adds to and removes from the list of an only item', async () => {
+    const archive = setup()
+    // the only item of a list is shown in place of the list
+    const onlyItem = {...item('data/items/0', 'section'), onlyItem: true}
+    const {unmount} = renderActions(onlyItem, {path: 'data/items/0'})
+    expect(
+      screen.getByTestId('tree-data/items-add-subsection-button'),
+    ).toBeInTheDocument()
+    expect(
+      screen.getByTestId('tree-data/items/0-remove-subsection-button'),
+    ).toBeInTheDocument()
+
+    fireEvent.click(screen.getByRole('button', {name: 'Add section'}))
+    await waitFor(() =>
+      expect(archive.getValue<unknown[]>('data/items')).toHaveLength(4),
+    )
+    expect(navigate).toHaveBeenCalledWith({to: '/archive/data/items/3'})
+    unmount()
+
+    navigate.mockClear()
+    renderActions(onlyItem, {path: 'data/items/0'})
+    fireEvent.click(screen.getByRole('button', {name: 'Remove section'}))
+    await waitFor(() =>
+      expect(archive.getValue<unknown[]>('data/items')).toHaveLength(3),
+    )
+    expect(navigate).toHaveBeenCalledWith({to: '/archive/data'})
+  })
+
   it('leaves a removed section', async () => {
     const archive = setup()
     renderActions(item('data/single', 'section'), {path: 'data/single'})

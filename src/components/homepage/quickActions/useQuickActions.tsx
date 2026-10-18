@@ -50,7 +50,6 @@ export function useQuickActions(): {
 } {
   const {data: allTools} = useTools()
   useNorthTools(allTools)
-  console.log(allTools)
 
   const catalog = useMemo<QuickActionDescriptor[]>(() => {
     const fixed: QuickActionDescriptor[] = [

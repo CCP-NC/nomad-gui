@@ -22,6 +22,7 @@ function structure(kind: 'section' | 'list', pagination: unknown) {
     directive: 'plain',
     m_def_format: 'short',
     include_quantities: false,
+    include_label_quantities: true,
     depth: kind === 'section' ? 2 : 1,
     pagination,
   }
@@ -335,6 +336,45 @@ describe('tree from the store', () => {
     expect(chosen?.pagination).toEqual(page(27, 1))
     expect(chosen?.children).toHaveLength(20)
   })
+
+  it('shows a repeating subsection with one item as that item', () => {
+    const archive = setup((raw) => raw, {
+      items: [{name: 'item-0', leaves: [{name: 'leaf-0'}, {name: 'leaf-1'}]}],
+    })
+    const items = view(archive)?.items[0].children?.[1]
+    // like in the section editor, the subsection leads to its only item
+    expect(items).toMatchObject({
+      id: 'data/items/0',
+      kind: 'section',
+      label: 'items',
+      href: `${base}/data/items/0`,
+      onlyItem: true,
+      isLeaf: false,
+    })
+    // the subsections of the item are listed below it
+    expect(ids(items?.children)).toEqual([
+      {
+        'data/items/0/leaves': [
+          {'data/items/0/leaves/0': []},
+          {'data/items/0/leaves/1': []},
+        ],
+      },
+    ])
+  })
+
+  it('shows a list with one item that is not loaded as a list', () => {
+    const archive = setup((raw) => {
+      const data = raw.data as MSectionResponse
+      data.items = [null] as never
+      data.m_response = {
+        subsection_lists: {items: {pagination: {page_size: 20, total: 1}}},
+      }
+      return raw
+    })
+    const items = view(archive)?.items[0].children?.[1]
+    expect(items).toMatchObject({id: 'data/items', kind: 'list', children: []})
+    expect(items?.onlyItem).toBeUndefined()
+  })
 })
 
 describe('labels', () => {
@@ -366,10 +406,23 @@ describe('labels', () => {
     expect(labels(technical?.items[0].children)).toEqual(['single', 'items'])
   })
 
+  it('shows the index of repeating subsection items without a label', () => {
+    const archive = setup((raw) => {
+      const items = (raw.data as MSectionResponse).items as MSectionResponse[]
+      items.forEach((item) => delete item.name)
+      return raw
+    })
+    const items = archiveTreeFromStore(archive, {
+      path: '',
+      pages: new Map(),
+      hrefBase: base,
+    })?.items[0].children?.find((item) => item.id === 'data/items')
+    expect(items?.children?.map((item) => item.label)).toEqual(['0', '1'])
+  })
+
   it('uses the configured label quantity for repeating subsection items', () => {
     const archive = setup((raw) => {
-      const items = (raw.data as MSectionResponse)
-        .items as MSectionResponse[]
+      const items = (raw.data as MSectionResponse).items as MSectionResponse[]
       items.forEach((item) => {
         const definition = item.m_def as SectionDefinition
         definition.more = {label_quantity: 'title'}
@@ -411,7 +464,12 @@ describe('labels', () => {
 
 describe('unsaved changes', () => {
   const listOf = (items: ArchiveTreeItem[] | undefined) =>
-    items?.[0].children?.find((item) => item.id === 'data/items')
+    items?.[0].children?.find((item) => item.id === 'data/items') as
+      ArchiveTreeItem | undefined
+  const onlyItemOf = (items: ArchiveTreeItem[] | undefined) =>
+    (items?.[0].children as ArchiveTreeItem[] | undefined)?.find(
+      (item) => item.onlyItem && item.id.startsWith('data/items/'),
+    )
 
   it('shows added and removed items of repeating subsections', () => {
     const archive = setup((raw) => raw)
@@ -450,6 +508,27 @@ describe('unsaved changes', () => {
     expect(listOf(view(archive)?.items)?.pagination?.total).toBe(2)
   })
 
+  it('shows a list again when an item is added to its only item', () => {
+    const archive = setup((raw) => raw, {items: [{name: 'item-0'}]})
+    expect(onlyItemOf(view(archive)?.items)?.id).toBe('data/items/0')
+
+    const items = archive.getValue<MSectionResponse[]>('data/items') || []
+    archive.submitElementChange(
+      'data/items',
+      'upsert',
+      [...items, {name: 'item-1'}],
+      1,
+    )
+    const list = listOf(view(archive, 'data/items/1')?.items)
+    expect(list?.kind).toBe('list')
+    expect(
+      list?.children?.map((item) => [item.label, item.emphasized]),
+    ).toEqual([
+      ['item-0', undefined],
+      ['item-1', true],
+    ])
+  })
+
   it('shows added and removed subsections', () => {
     const archive = setup((raw) => raw)
     addDefinitions(archive.archive, {'data/other': {name: 'other'}})
@@ -478,7 +557,11 @@ describe('unsaved changes', () => {
     const archive = setup((raw) => raw)
     const items = archive.getValue<MSectionResponse[]>('data/items') || []
     archive.submitElementChange('data/items', 'remove', [items[0]], 1)
-    expect(listOf(view(archive)?.items)?.pagination?.total).toBe(1)
+    // the remaining item is shown in place of the list
+    expect(onlyItemOf(view(archive)?.items)).toMatchObject({
+      id: 'data/items/0',
+      label: 'items',
+    })
 
     archive.submitElementChange('data/items', 'remove', [], 0)
     const data = view(archive)?.items[0]
@@ -491,7 +574,7 @@ describe('unsaved changes', () => {
 
     archive.undo()
     archive.undo()
-    expect(listOf(view(archive)?.items)?.pagination?.total).toBe(1)
+    expect(onlyItemOf(view(archive)?.items)?.id).toBe('data/items/0')
   })
 
   it('shows saved changes until the raw archive is loaded again', () => {
@@ -505,7 +588,7 @@ describe('unsaved changes', () => {
     // section, the tree keeps showing the local values
     archive.clearChangeStack()
     let data = view(archive)?.items[0]
-    expect(listOf([data as ArchiveTreeItem])?.pagination?.total).toBe(1)
+    expect(onlyItemOf([data as ArchiveTreeItem])?.id).toBe('data/items/0')
     expect(
       data?.children?.map((item) => [item.label, item.emphasized]),
     ).toEqual([
@@ -524,7 +607,7 @@ describe('unsaved changes', () => {
       'items',
       'other',
     ])
-    expect(listOf([data as ArchiveTreeItem])?.pagination?.total).toBe(1)
+    expect(onlyItemOf([data as ArchiveTreeItem])?.id).toBe('data/items/0')
   })
 
   it('does not bring back sections that the server removed', () => {

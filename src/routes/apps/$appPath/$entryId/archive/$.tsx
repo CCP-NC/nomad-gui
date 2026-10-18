@@ -9,7 +9,5 @@ export const Route = createFileRoute('/apps/$appPath/$entryId/archive/$')({
   component: EntryArchive,
   pendingComponent: EntryArchiveLoading,
   loader: ({context, params}) =>
-    loadArchiveRoute(context as RouterContext, params.entryId, params._splat, {
-      alwaysAwaitSection: true,
-    }),
+    loadArchiveRoute(context as RouterContext, params.entryId, params._splat),
 })

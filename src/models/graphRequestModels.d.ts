@@ -147,6 +147,17 @@ export type Index = [unknown] | [unknown, unknown];
 export type IncludeQuantities = boolean;
 /**
  *
+ *         Only applies to archives with `include_quantities` set to `False`. If `True`,
+ *         the scalar quantities that label a walked section are still included: the
+ *         `label_quantity` of its definition or of one of its base sections, and the
+ *         quantities `label`, `name`, `type` and `id`. This allows to show sections by
+ *         their labels while loading only the structure of an archive.
+ *         Like other settings, this propagates to the children unless overridden.
+ *
+ */
+export type IncludeLabelQuantities = boolean;
+/**
+ *
  *         Indicate whether to inherit the configuration from the parent section.
  *         This field only applies to the target section only, i.e., it does not propagate to its children.
  *
@@ -1324,6 +1335,7 @@ export interface RequestConfig {
   m_def_format?: MDefFormatType;
   index?: Index;
   include_quantities?: IncludeQuantities;
+  include_label_quantities?: IncludeLabelQuantities;
   inherit_from_parent?: InheritFromParent;
   pagination?: Pagination;
   query?: Query;

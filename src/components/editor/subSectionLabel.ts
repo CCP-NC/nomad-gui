@@ -23,10 +23,14 @@ function getLabelQuantity(
   return definition?.more?.label_quantity
 }
 
+/**
+ * The label of a section from its values: the label quantity of its definition,
+ * otherwise a conventional identifying quantity. `undefined` if none of them has
+ * a value, callers choose their own fallback, e.g. the index of the item.
+ */
 export function getSubSectionLabel(
   subSection: MSectionResponse | undefined,
   sectionDef?: SectionDefinition,
-  fallbackToDefinitionName = true,
 ): string | undefined {
   if (!subSection || typeof subSection !== 'object') {
     return undefined
@@ -68,5 +72,5 @@ export function getSubSectionLabel(
     if (value) return value
   }
 
-  return fallbackToDefinitionName ? itemSectionDef?.name : undefined
+  return undefined
 }
