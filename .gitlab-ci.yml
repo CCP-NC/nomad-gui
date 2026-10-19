@@ -135,7 +135,7 @@ check dependencies:
       allow_failure: true
   allow_failure: true
 
-linting:
+react doctor:
   stage: build-and-test
   image: $NODE_IMAGE
   dependencies:
@@ -145,6 +145,19 @@ linting:
     - git fetch origin $TARGET_BRANCH
   script:
     - npm run lint:react-doctor
+  rules:
+    # Release MRs into main diff against the last release and pick up all of
+    # develop's accumulated changes, which were already checked in their own MRs.
+    - if: $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "main"
+      allow_failure: true
+    - when: on_success
+
+linting:
+  stage: build-and-test
+  image: $NODE_IMAGE
+  dependencies:
+    - install
+  script:
     - npm run check-style
     - npm run lint
     - npm run typecheck
