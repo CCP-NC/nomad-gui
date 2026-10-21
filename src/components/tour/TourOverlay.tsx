@@ -2,17 +2,22 @@ import {Popper, Portal, useTheme} from '@mui/material'
 import {useEffect, useLayoutEffect, useState} from 'react'
 
 import TourStepCard from './TourStepCard'
+import {
+  CARD_OFFSET,
+  type Rect,
+  SPOTLIGHT_PADDING,
+  VIEWPORT_MARGIN,
+  computeCardLayout,
+  getTourCardMaxWidth,
+} from './cardLayout'
 import type {TourStep} from './types'
 
-const SPOTLIGHT_PADDING = 8
 const SPOTLIGHT_RADIUS = 8
 
 type TourOverlayProps = {
   step: TourStep
   target: HTMLElement | null
 }
-
-type Rect = {top: number; left: number; width: number; height: number}
 
 function readRect(el: HTMLElement): Rect {
   const r = el.getBoundingClientRect()
@@ -49,10 +54,10 @@ function TourCenteredOverlay() {
           alignItems: 'center',
           justifyContent: 'center',
           pointerEvents: 'none',
-          padding: 16,
+          padding: VIEWPORT_MARGIN,
         }}
       >
-        <TourStepCard />
+        <TourStepCard maxHeight='100%' />
       </div>
     </Portal>
   )
@@ -127,6 +132,13 @@ function TourSpotlightOverlay({step, target}: TourSpotlightOverlayProps) {
 
   const dimOpacity = theme.palette.mode === 'dark' ? 0.7 : 0.55
 
+  const layout = computeCardLayout({
+    rect,
+    viewport,
+    cardWidth: getTourCardMaxWidth(step, theme),
+    placement: step.placement,
+  })
+
   return (
     <Portal>
       {/* Click absorber: blocks all interaction with elements behind the
@@ -196,17 +208,26 @@ function TourSpotlightOverlay({step, target}: TourSpotlightOverlayProps) {
       <Popper
         open
         anchorEl={target}
-        placement={step.placement ?? 'auto'}
+        placement={layout.placement}
         modifiers={[
-          {name: 'offset', options: {offset: [0, 16]}},
-          {name: 'preventOverflow', options: {padding: 16}},
-          {name: 'flip', options: {padding: 16}},
+          {name: 'offset', options: {offset: [0, CARD_OFFSET]}},
+          // Clamp on both axes, even if the card then covers the target:
+          // its buttons must stay reachable.
+          {
+            name: 'preventOverflow',
+            options: {padding: VIEWPORT_MARGIN, altAxis: true, tether: false},
+          },
+          {
+            name: 'flip',
+            enabled: !layout.compact,
+            options: {padding: VIEWPORT_MARGIN},
+          },
         ]}
         sx={{
           zIndex: theme.zIndex.modal + 2,
         }}
       >
-        <TourStepCard />
+        <TourStepCard maxHeight={layout.maxHeight} />
       </Popper>
     </Portal>
   )

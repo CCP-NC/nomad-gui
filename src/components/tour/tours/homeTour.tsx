@@ -1,4 +1,4 @@
-import {Alert, Box, Theme, Typography} from '@mui/material'
+import {Box, Theme, Typography} from '@mui/material'
 
 import {TipsAndUpdatesIcon} from '../../misc/icons'
 import type {TourDefinition, TourStep} from '../types'
@@ -43,10 +43,6 @@ const steps: TourStep[] = [
           We have reorganized things since you were here last. Let us walk you
           through what&apos;s new and where to find your data.
         </Typography>
-        <Alert color='info' sx={{my: 1, textAlign: 'left'}}>
-          Note that this is an early release of the new user interface. We are
-          still working on a few features and additions.
-        </Alert>
       </Box>
     ),
   },

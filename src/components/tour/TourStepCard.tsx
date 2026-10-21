@@ -14,9 +14,20 @@ import {useEffect, useState} from 'react'
 
 import {CardHeader} from '../cards/CardHeader'
 import {NavigateBeforeIcon, NavigateNextIcon} from '../misc/icons'
+import {getTourCardMaxWidth} from './cardLayout'
 import {useTour} from './useTour'
 
-export default function TourStepCard() {
+type TourStepCardProps = {
+  /**
+   * Maximum height of the card. The header and buttons stay visible and
+   * the body scrolls if the content does not fit.
+   */
+  maxHeight?: number | string
+}
+
+export default function TourStepCard({
+  maxHeight = 'calc(100dvh - 32px)',
+}: TourStepCardProps) {
   const {
     activeTourId,
     currentStep,
@@ -50,14 +61,12 @@ export default function TourStepCard() {
 
   // Mirror MUI Dialog: `maxWidth` caps the width; `fullWidth` makes the card stretch up
   // to that cap. Defaults match an `md` Dialog with `fullWidth`. `90vw` keeps the card on
-  // screen on narrow viewports.  The breakpoint for xs is 0, so we have a fallback of 444
-  // pixels as used in the MUI Dialog component
-  const maxWidth = currentStep.maxWidth ?? 'xs'
+  // screen on narrow viewports.
   const fullWidth = currentStep.fullWidth ?? true
-  const maxWidthPx = maxWidth
-    ? Math.max(theme.breakpoints.values[maxWidth], 444)
-    : undefined
-  const cappedMaxWidth = maxWidthPx ? `min(${maxWidthPx}px, 90vw)` : '90vw'
+  const maxWidthPx = getTourCardMaxWidth(currentStep, theme)
+  const cappedMaxWidth = Number.isFinite(maxWidthPx)
+    ? `min(${maxWidthPx}px, 90vw)`
+    : '90vw'
   const widthSx = fullWidth ? cappedMaxWidth : undefined
 
   const title = currentStep.title
@@ -70,6 +79,9 @@ export default function TourStepCard() {
       sx={{
         width: widthSx,
         maxWidth: cappedMaxWidth,
+        maxHeight,
+        display: 'flex',
+        flexDirection: 'column',
         pointerEvents: 'auto',
         p: 1,
       }}
@@ -99,7 +111,7 @@ export default function TourStepCard() {
           }
         />
       )}
-      <CardContent>
+      <CardContent sx={{flex: '1 1 auto', minHeight: 0, overflowY: 'auto'}}>
         {typeof currentStep.body === 'string' ? (
           <Typography color='text.primary'>{currentStep.body}</Typography>
         ) : (
