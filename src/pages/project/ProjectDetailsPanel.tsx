@@ -15,10 +15,7 @@ import {useEffect, useLayoutEffect, useRef, useState} from 'react'
 import {useResizeDetector} from 'react-resize-detector'
 
 import {useEditProjectMetadata} from '../../api/mutations'
-import {
-  getGroupsByIdsOptions,
-  getProjectEntryTypeCountOptions,
-} from '../../api/queries'
+import {getProjectEntryTypeCountOptions} from '../../api/queries'
 import useApi from '../../api/useApi'
 import ShowMoreButton from '../../components/buttons/ShowMoreButton'
 import {CheckIcon, CloseIcon, EditIcon} from '../../components/misc/icons'
@@ -27,10 +24,10 @@ import AtAGlancePanel, {
   AtAGlanceSectionHeader,
 } from '../../components/page/AtAGlancePanel'
 import {DoiChip} from '../../components/project/DoiChip'
+import ProjectAuthors from '../../components/project/ProjectAuthors'
 import {useSnackbar} from '../../components/snackbar/useSnackbar'
 import config from '../../config'
 import {UploadResponse} from '../../models/graphResponseModels'
-import {RestUserGroup} from '../../models/groupTypes'
 import {formatDate} from '../../utils/date'
 
 type ProjectDetailsPanelProps = {
@@ -55,47 +52,6 @@ function getLicenseUrl(license?: string) {
     'cc0 1.0': 'https://creativecommons.org/publicdomain/zero/1.0/',
   }
   return urls[normalized]
-}
-
-function getGroupCollaborators(groups: RestUserGroup[]) {
-  return groups.map((group) => ({
-    id: group.group_id,
-    name: group.group_name || group.group_id,
-  }))
-}
-
-function CollaboratorRow({
-  label,
-  users,
-  groups,
-}: {
-  label: string
-  users: UploadResponse['coauthors']
-  groups: {id: string; name?: string}[]
-}) {
-  return (
-    <Box sx={{display: 'flex', justifyContent: 'space-between', gap: 2}}>
-      <Typography color='text.secondary' variant='body2'>
-        {label}
-      </Typography>
-      <Stack alignItems='flex-end' spacing={0.25}>
-        {users?.map((user) => (
-          <Typography
-            key={user.user_id ?? user.email ?? user.name}
-            noWrap
-            variant='body2'
-          >
-            {user.name || user.email || 'Unnamed user'}
-          </Typography>
-        ))}
-        {groups.map((group) => (
-          <Typography key={group.id} noWrap variant='body2'>
-            {group.name || group.id}
-          </Typography>
-        ))}
-      </Stack>
-    </Box>
-  )
 }
 
 // Five lines at lineHeight 1.43 matches the height the description used to be
@@ -131,19 +87,6 @@ export default function ProjectDetailsPanel({
     useResizeDetector<HTMLElement>()
   const {data: entryTypeCount = 0} = useQuery(
     getProjectEntryTypeCountOptions(api!, project.upload_id!),
-  )
-  const groupIds = [
-    ...(project.coauthor_groups ?? []),
-    ...(project.reviewer_groups ?? []),
-  ].filter((id, index, ids) => id !== 'all' && ids.indexOf(id) === index)
-  // TODO: Have the backend return GroupResponse objects for collaborator groups,
-  // matching UserResponse collaborators, instead of requiring a second lookup by ID.
-  const {data: groups = []} = useQuery(getGroupsByIdsOptions(api!, groupIds))
-  const coauthorGroups = getGroupCollaborators(
-    groups.filter((group) => project.coauthor_groups?.includes(group.group_id)),
-  )
-  const reviewerGroups = getGroupCollaborators(
-    groups.filter((group) => project.reviewer_groups?.includes(group.group_id)),
   )
 
   useEffect(() => {
@@ -291,31 +234,7 @@ export default function ProjectDetailsPanel({
         )}
       </Stack>
       <Divider />
-      <Stack spacing={1}>
-        <AtAGlanceSectionHeader title='Collaborators' />
-        {project.coauthors?.length || coauthorGroups.length ? (
-          <CollaboratorRow
-            groups={coauthorGroups}
-            label='Co-authors'
-            users={project.coauthors}
-          />
-        ) : null}
-        {project.reviewers?.length || reviewerGroups.length ? (
-          <CollaboratorRow
-            groups={reviewerGroups}
-            label='Reviewers'
-            users={project.reviewers}
-          />
-        ) : null}
-        {!project.coauthors?.length &&
-        !project.reviewers?.length &&
-        !coauthorGroups.length &&
-        !reviewerGroups.length ? (
-          <Typography color='text.secondary' variant='body2'>
-            No collaborators
-          </Typography>
-        ) : null}
-      </Stack>
+      <ProjectAuthors project={project} />
       <Divider />
       <Stack spacing={1}>
         <AtAGlanceSectionHeader title='License' />

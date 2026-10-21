@@ -12,9 +12,6 @@ import {UploadResponse} from '../../models/graphResponseModels'
 import ProjectDetailsPanel from './ProjectDetailsPanel'
 
 const mockApi = vi.hoisted(() => ({
-  groups: vi.fn().mockResolvedValue({
-    data: [{group_id: 'group-1', group_name: 'Research group'}],
-  }),
   query: vi.fn().mockResolvedValue({
     aggregations: {
       entry_types: {
@@ -106,13 +103,16 @@ describe('ProjectDetailsPanel', () => {
     vi.clearAllMocks()
   })
 
-  it('shows grouped collaborators and project statistics', async () => {
+  it('shows authors and project statistics', async () => {
     renderPanel(
       {
         upload_id: 'project-1',
-        coauthors: [{user_id: 'user-1', name: 'Co-author'}],
-        reviewers: [{user_id: 'user-2', name: 'Reviewer'}],
-        coauthor_groups: ['group-1'],
+        main_author: {user_id: 'user-1', name: 'Main Author'},
+        coauthors: [
+          {user_id: 'user-2', name: 'First Coauthor'},
+          {user_id: 'user-3', email: 'second@example.com'},
+        ],
+        reviewers: [{user_id: 'user-4', name: 'Reviewer'}],
         n_entries: 4,
         license: 'CC BY 4.0',
         published: false,
@@ -121,9 +121,12 @@ describe('ProjectDetailsPanel', () => {
       true,
     )
 
-    expect(await screen.findByText('Co-author')).toBeInTheDocument()
-    expect(screen.getByText('Reviewer')).toBeInTheDocument()
-    expect(await screen.findByText('Research group')).toBeInTheDocument()
+    expect(screen.getByText('Main author')).toBeInTheDocument()
+    expect(screen.getByText('Main Author')).toBeInTheDocument()
+    expect(screen.getByText('Co-authors')).toBeInTheDocument()
+    expect(screen.getByText('First Coauthor')).toBeInTheDocument()
+    expect(screen.getByText('second@example.com')).toBeInTheDocument()
+    expect(screen.queryByText('Reviewer')).not.toBeInTheDocument()
     expect(screen.getByText('Entry types')).toBeInTheDocument()
     expect(await screen.findByText('2')).toBeInTheDocument()
     expect(screen.getByRole('link', {name: 'go to Settings'})).toHaveAttribute(

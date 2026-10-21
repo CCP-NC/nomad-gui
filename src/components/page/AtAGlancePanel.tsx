@@ -82,14 +82,34 @@ function CopyableDetailValue({
   )
 }
 
+function DetailValue({
+  label,
+  value,
+  copyable,
+}: {
+  label: string
+  value: string | number
+  copyable: boolean
+}) {
+  // Callers render missing values as '—', which is not worth copying.
+  return copyable && value !== '—' ? (
+    <CopyableDetailValue label={label} value={value} />
+  ) : (
+    <Typography sx={detailValueSx} variant='body2'>
+      {value}
+    </Typography>
+  )
+}
+
 export function AtAGlanceDetailRow({
   label,
   value,
   copyable = false,
 }: {
   label: string
-  value: string | number
-  /** Copies the value on click, keyboard activation, or long press. */
+  /** A list of values is stacked, one per line. */
+  value: string | number | (string | number)[]
+  /** Copies the value, or each listed value, on click, keyboard activation, or long press. */
   copyable?: boolean
 }) {
   return (
@@ -97,13 +117,19 @@ export function AtAGlanceDetailRow({
       <Typography color='text.secondary' variant='body2'>
         {label}
       </Typography>
-      {/* Callers render missing values as '—', which is not worth copying. */}
-      {copyable && value !== '—' ? (
-        <CopyableDetailValue label={label} value={value} />
+      {Array.isArray(value) ? (
+        <Stack alignItems='flex-end' spacing={0.25}>
+          {value.map((item, index) => (
+            <DetailValue
+              key={index}
+              copyable={copyable}
+              label={label}
+              value={item}
+            />
+          ))}
+        </Stack>
       ) : (
-        <Typography sx={detailValueSx} variant='body2'>
-          {value}
-        </Typography>
+        <DetailValue copyable={copyable} label={label} value={value} />
       )}
     </Box>
   )

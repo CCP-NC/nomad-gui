@@ -129,6 +129,23 @@ describe('AtAGlanceDetailRow', () => {
     expect(writeText).toHaveBeenCalledExactlyOnceWith('abc123')
   })
 
+  it('renders and copies each value of a list', async () => {
+    render(
+      <AtAGlanceDetailRow
+        label='Co-authors'
+        value={['Alice', 'Bob']}
+        copyable
+      />,
+    )
+
+    expect(screen.getByText('Co-authors')).toBeInTheDocument()
+    const buttons = screen.getAllByRole('button', {name: 'Copy Co-authors'})
+    expect(buttons).toHaveLength(2)
+
+    await userEvent.click(screen.getByText('Bob'))
+    expect(writeText).toHaveBeenCalledExactlyOnceWith('Bob')
+  })
+
   it.each([
     [
       'rows that are not copyable',

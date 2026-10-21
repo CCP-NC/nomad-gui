@@ -8,17 +8,10 @@ import AtAGlancePanel, {
   AtAGlanceDetailRow,
   AtAGlanceSectionHeader,
 } from '../../components/page/AtAGlancePanel'
+import ProjectAuthors from '../../components/project/ProjectAuthors'
 import {encodeURIPath} from '../../components/routing/utils'
 import {EntryMetadataResponse} from '../../models/graphResponseModels'
 import {formatDate} from '../../utils/date'
-
-function getAuthorName(author: unknown): string | undefined {
-  if (typeof author === 'string') return author
-  if (!author || typeof author !== 'object') return undefined
-  const user = author as {name?: unknown; email?: unknown; user_id?: unknown}
-  const value = user.name || user.email || user.user_id
-  return typeof value === 'string' ? value : undefined
-}
 
 export default function EntryDetailsPanel({
   entry,
@@ -31,9 +24,6 @@ export default function EntryDetailsPanel({
     enabled: Boolean(api && entry.upload_id),
   })
   const doiId = project?.doi?.id
-  const authors = [project?.main_author, ...(project?.coauthors ?? [])]
-    .map(getAuthorName)
-    .filter((name): name is string => !!name)
 
   return (
     <AtAGlancePanel>
@@ -76,18 +66,7 @@ export default function EntryDetailsPanel({
         />
       </Stack>
       <Divider />
-      <Stack spacing={1}>
-        <AtAGlanceSectionHeader title='Authors' />
-        {authors.length ? (
-          authors.map((name, index) => (
-            <Typography key={`${name}-${index}`} variant='body2'>
-              {name}
-            </Typography>
-          ))
-        ) : (
-          <Typography variant='body2'>—</Typography>
-        )}
-      </Stack>
+      <ProjectAuthors project={project} />
       <Divider />
       <Stack spacing={1}>
         <AtAGlanceSectionHeader title='References' />
