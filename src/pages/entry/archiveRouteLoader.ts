@@ -17,19 +17,19 @@ function isCancelled(error: unknown) {
  * that the first render already shows the final layout. Afterwards, it is only
  * started, not awaited: a pending loader replaces the page, tree included, with
  * the route's pending component. The tree keeps showing its data while the new
- * section loads in its own suspense boundary, and navigating within the archive
- * is never blocked.
+ * section is prepared in a deferred render. The previous section stays visible
+ * until the new one is ready, and navigating within the archive is never blocked.
  */
 export async function loadArchiveRoute(
   {queryClient, api}: RouterContext,
   entryId: string,
   path: string | undefined,
 ) {
-  const archiveOptions = getArchiveOptions(api, entryId, path)
   const isColdLoad =
     queryClient.getQueriesData({
       queryKey: queryKeys.archive.entry(entryId),
     }).length === 0
+  const archiveOptions = getArchiveOptions(api, entryId, path)
 
   if (!isColdLoad) {
     // errors are reported by the section that reads the query

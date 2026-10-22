@@ -20,7 +20,7 @@ import {
 } from '@mui/material'
 import {useQuery, useSuspenseQuery} from '@tanstack/react-query'
 import {useNavigate, useParams} from '@tanstack/react-router'
-import {Suspense, useCallback, useMemo, useState} from 'react'
+import {Suspense, useCallback, useDeferredValue, useMemo, useState} from 'react'
 
 import {getArchiveOptions, getSchemaPackageOptions} from '../../api/queries'
 import useApi from '../../api/useApi'
@@ -67,6 +67,8 @@ import useArchiveEditable from './useArchiveEditable'
 import useTechnicalViewToggle from './useTechnicalViewToggle'
 
 function EntryArchiveActions({
+  archivePath,
+  navigationPending,
   writable,
   hasSchemaPackage,
   technicalView,
@@ -74,6 +76,8 @@ function EntryArchiveActions({
   onBack,
   disableBack,
 }: {
+  archivePath: string
+  navigationPending: boolean
   writable: boolean
   hasSchemaPackage: boolean
   technicalView: boolean
@@ -83,7 +87,11 @@ function EntryArchiveActions({
 }) {
   return (
     <ArchiveTreeActionsRow>
-      <EditProvider enabled={writable}>
+      <EditProvider
+        enabled={writable}
+        disabled={navigationPending}
+        archivePath={archivePath}
+      >
         <PageActions
           sx={{minHeight: 48}}
           xs={{
@@ -253,12 +261,20 @@ function EntryArchiveHeader({
   )
 }
 
-function EntryArchiveInner() {
+function EntryArchiveInner({
+  entryId,
+  archivePath,
+  basePath,
+  navigationPending,
+}: {
+  entryId: string
+  archivePath: string
+  basePath: string
+  navigationPending: boolean
+}) {
   const api = useApi()
   const navigate = useNavigate()
-  const {entryId, _splat: path} = useParams({strict: false})
-  useSuspenseQuery(getArchiveOptions(api!, entryId!, path))
-  const archivePath = path || ''
+  useSuspenseQuery(getArchiveOptions(api, entryId, archivePath))
   const {writable, preview, isEditable} = useArchiveEditable()
   const {value, source, getDefinition, change} =
     useArchiveProperty<MSectionResponse>(archivePath)
@@ -325,19 +341,21 @@ function EntryArchiveInner() {
     const parentPath = parts[parts.length - 2]?.path || ''
     // TODO: For some reason scroll restoration is not working here. Works fine when
     // navigating back with router history.
-    navigate({to: `../${parentPath}`})
-  }, [navigate, archivePath])
+    navigate({to: `${basePath}/${parentPath}`})
+  }, [navigate, archivePath, basePath])
 
   return (
     <>
       <ErrorBoundary>
         <EntryArchiveActions
+          archivePath={archivePath}
+          navigationPending={navigationPending}
           writable={writable}
           hasSchemaPackage={!!schemaPackage}
           technicalView={technicalView}
           onTechnicalViewToggle={onTechnicalViewToggle}
           onBack={handleBack}
-          disableBack={path === ''}
+          disableBack={archivePath === ''}
         />
         <Card sx={{width: '100%'}}>
           <EntryArchiveHeader
@@ -398,25 +416,55 @@ function EntryArchiveInner() {
   )
 }
 
-export default function EntryArchive() {
-  const {entryId, _splat: path} = useParams({strict: false})
-  const basePath = useArchiveBasePath()
+function EntryArchivePage({
+  entryId,
+  path,
+  basePath,
+}: {
+  entryId: string
+  path: string
+  basePath: string
+}) {
+  // Keep the last section visible if rendering the next path suspends. The
+  // tree follows the requested path immediately and stays interactive.
+  const displayedPath = useDeferredValue(path)
+  const navigationPending = displayedPath !== path
+
   return (
     <SchemaDrawerProvider>
       <EntryArchiveLayout
         tree={
           // The tree loads its own data, independently of the section.
-          <ArchiveTree
-            entryId={entryId!}
-            path={path || ''}
-            basePath={basePath}
-          />
+          <ArchiveTree entryId={entryId} path={path} basePath={basePath} />
         }
       >
-        <Suspense fallback={<EntryArchiveLoadingContent />}>
-          <EntryArchiveInner />
-        </Suspense>
+        <Box aria-busy={navigationPending}>
+          {/* React 18 requires a string for the native inert attribute. */}
+          <div {...(navigationPending ? {inert: ''} : {})}>
+            <Suspense fallback={<EntryArchiveLoadingContent />}>
+              <EntryArchiveInner
+                entryId={entryId}
+                archivePath={displayedPath}
+                basePath={basePath}
+                navigationPending={navigationPending}
+              />
+            </Suspense>
+          </div>
+        </Box>
       </EntryArchiveLayout>
     </SchemaDrawerProvider>
+  )
+}
+
+export default function EntryArchive() {
+  const {entryId, _splat: path} = useParams({strict: false})
+  const basePath = useArchiveBasePath()
+  return (
+    <EntryArchivePage
+      key={entryId}
+      entryId={entryId!}
+      path={path || ''}
+      basePath={basePath}
+    />
   )
 }

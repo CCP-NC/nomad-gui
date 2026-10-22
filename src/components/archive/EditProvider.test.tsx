@@ -10,6 +10,7 @@ import EditUndo from './EditUndo'
 const mocks = vi.hoisted(() => ({
   undo: vi.fn(),
   redo: vi.fn(),
+  property: vi.fn(),
   changeStack: [] as Array<{path: string}>,
   redoStack: [] as Array<{path: string}>,
 }))
@@ -17,10 +18,10 @@ const mocks = vi.hoisted(() => ({
 vi.mock('./useArchive', () => ({
   default: () => ({changeStack: mocks.changeStack}),
   useArchiveChanges: () => ({...mocks, clearChangeStack: vi.fn()}),
-  useArchiveProperty: () => ({
-    value: undefined,
-    getDefinition: () => undefined,
-  }),
+  useArchiveProperty: (path: string) => {
+    mocks.property(path)
+    return {value: undefined, getDefinition: () => undefined}
+  },
 }))
 
 vi.mock('@tanstack/react-router', () => ({
@@ -33,7 +34,15 @@ vi.mock('../snackbar/useSnackbar', () => ({
   useSnackbar: () => ({showSnackbar: vi.fn(), showError: vi.fn()}),
 }))
 
-function Toolbar({enabled = true}: {enabled?: boolean}) {
+function Toolbar({
+  enabled = true,
+  disabled = false,
+  archivePath,
+}: {
+  enabled?: boolean
+  disabled?: boolean
+  archivePath?: string
+}) {
   const buttons = (
     <>
       <EditUndo />
@@ -42,7 +51,11 @@ function Toolbar({enabled = true}: {enabled?: boolean}) {
   )
   return (
     <ThemeProvider theme={createTheme()}>
-      <EditProvider enabled={enabled}>
+      <EditProvider
+        enabled={enabled}
+        disabled={disabled}
+        archivePath={archivePath}
+      >
         <PageActions xs={{right: buttons}} md={{right: buttons}} />
       </EditProvider>
       <input aria-label='Field' />
@@ -96,6 +109,28 @@ describe('EditProvider', () => {
     press('y')
     expect(mocks.undo).not.toHaveBeenCalled()
     expect(mocks.redo).not.toHaveBeenCalled()
+  })
+
+  it('suspends shortcuts while navigation is pending and restores them afterwards', () => {
+    const {rerender} = render(<Toolbar disabled />)
+    press('z')
+    press('z', true)
+    press('y')
+    expect(mocks.undo).not.toHaveBeenCalled()
+    expect(mocks.redo).not.toHaveBeenCalled()
+
+    rerender(<Toolbar />)
+    press('z')
+    press('y')
+    expect(mocks.undo).toHaveBeenCalledTimes(1)
+    expect(mocks.redo).toHaveBeenCalledTimes(1)
+  })
+
+  it('validates the displayed archive path, including the root', () => {
+    const {rerender} = render(<Toolbar archivePath='data/previous' />)
+    expect(mocks.property).toHaveBeenLastCalledWith('data/previous')
+    rerender(<Toolbar archivePath='' />)
+    expect(mocks.property).toHaveBeenLastCalledWith('')
   })
 
   it('updates availability when history changes', () => {

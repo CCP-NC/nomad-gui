@@ -76,11 +76,27 @@ async function saveWithLock(
 export function EditProvider({
   children,
   enabled = true,
-}: PropsWithChildren<{enabled?: boolean}>) {
-  return enabled ? <EditController>{children}</EditController> : children
+  disabled = false,
+  archivePath,
+}: PropsWithChildren<{
+  enabled?: boolean
+  disabled?: boolean
+  archivePath?: string
+}>) {
+  return enabled ? (
+    <EditController disabled={disabled} archivePath={archivePath}>
+      {children}
+    </EditController>
+  ) : (
+    children
+  )
 }
 
-function EditController({children}: PropsWithChildren) {
+function EditController({
+  children,
+  disabled,
+  archivePath,
+}: PropsWithChildren<{disabled: boolean; archivePath?: string}>) {
   const {entryId, _splat: path} = useParams({strict: false})
   const {changeStack, redoStack, undo, redo, clearChangeStack} =
     useArchiveChanges()
@@ -92,7 +108,7 @@ function EditController({children}: PropsWithChildren) {
     () => {
       if (canUndo) undo()
     },
-    undefined,
+    {enabled: !disabled},
     [canUndo, undo],
   )
   useActionHotkeys(
@@ -100,13 +116,13 @@ function EditController({children}: PropsWithChildren) {
     () => {
       if (canRedo) redo()
     },
-    undefined,
+    {enabled: !disabled},
     [canRedo, redo],
   )
 
   const archive = useArchive()
   // The overview route displays the data section without an archive path.
-  const currentSectionPath = path || 'data'
+  const currentSectionPath = archivePath ?? (path || 'data')
   const {value: currentSection, getDefinition} =
     useArchiveProperty<MSectionResponse>(currentSectionPath)
   const currentSectionDefinition =
@@ -128,6 +144,7 @@ function EditController({children}: PropsWithChildren) {
   useEffect(() => () => window.clearTimeout(saveTimeoutRef.current), [])
 
   const save = async () => {
+    if (disabled) return
     const pendingChanges = archive.changeStack
     if (pendingChanges.length === 0 || isPending || savingRef.current) return
     const missingRequiredQuantities = currentSection
@@ -147,7 +164,7 @@ function EditController({children}: PropsWithChildren) {
   }
 
   const latestSave = useLatest(save)
-  const canSave = changeStack.length > 0 && !isPending
+  const canSave = changeStack.length > 0 && !isPending && !disabled
   const shortcutHint = ` (${formatActionShortcut(ACTIONS.SAVE.id)})`
 
   useActionHotkeys(
@@ -175,7 +192,7 @@ function EditController({children}: PropsWithChildren) {
       }
       void latestSave.current()
     },
-    {eventListenerOptions: {capture: true}},
+    {enabled: !disabled, eventListenerOptions: {capture: true}},
     [latestSave],
   )
 

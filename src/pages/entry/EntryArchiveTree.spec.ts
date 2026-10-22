@@ -225,15 +225,15 @@ test.describe('Archive tree', () => {
   })
 
   test('loads only the structure when expanding a node', async ({page}) => {
-    const structureResponses: string[] = []
-    page.on('response', async (response) => {
+    const structureResponses: Promise<string>[] = []
+    page.on('response', (response) => {
       const body = response.request().postData() || ''
       if (
         response.url().endsWith('/graph/query') &&
         body.includes('include_quantities') &&
         !body.includes('include_definition')
       ) {
-        structureResponses.push(await response.text())
+        structureResponses.push(response.text())
       }
     })
 
@@ -249,40 +249,68 @@ test.describe('Archive tree', () => {
     // the subsections of an item were only referenced, its structure is loaded
     await treeToggle(page, 'item-23').click()
     await expect(treeNode(page, 'Leaves')).toBeVisible()
-    expect(structureResponses.length).toBeGreaterThan(0)
-    // only the quantities that label a section are loaded
-    expect(structureResponses.join()).toContain('"name":"leaf-0"')
-    for (const response of structureResponses) {
+    // A referenced child can be visible before its structure response finishes.
+    // Wait for the response bodies, including the labels of the loaded leaves.
+    await expect
+      .poll(async () => (await Promise.all(structureResponses)).join())
+      .toContain('"name":"leaf-0"')
+    for (const response of await Promise.all(structureResponses)) {
       expect(response).not.toContain(secretTitle)
       expect(response).not.toContain('"value":')
     }
   })
 
   test('keeps the layout in place while loading', async ({page}) => {
-    // slow down the tree, so that the archive page's loading state is visible
-    await page.route('**/graph/query', async (route) => {
-      if (route.request().postData()?.includes('include_quantities')) {
-        await new Promise((resolve) => setTimeout(resolve, 3_000))
+    // Hold the displayed section until its skeleton has been measured. A fixed
+    // delay can expire before a slower browser even renders the archive page.
+    let releaseArchive!: () => void
+    const pendingArchive = new Promise<void>((resolve) => {
+      releaseArchive = resolve
+    })
+    const archiveQueryUrl = '**/graph/query'
+    await page.route(archiveQueryUrl, async (route) => {
+      const body = route.request().postData() || ''
+      if (body.includes('"items[23]"') && body.includes('include_definition')) {
+        await pendingArchive
       }
       await route.continue()
     })
-    await page.goto(archiveUrl('data/items/23'), {waitUntil: 'commit'})
+    try {
+      await page.goto(archiveUrl('data/items/23'), {waitUntil: 'commit'})
 
-    // the tree column and its header are in place before anything is loaded
-    const column = page.getByTestId('archive-tree')
-    await expect(column.getByText('Archive', {exact: true})).toBeVisible()
-    await expect(page.getByTestId('archive-tree-loading')).toBeVisible()
-    const content = page.getByTestId('archive-content')
-    const treeBefore = await column.boundingBox()
-    const contentBefore = await content.boundingBox()
+      // The tree column and its header are in place before anything is loaded.
+      const column = page.getByTestId('archive-tree')
+      await expect(column.getByText('Archive', {exact: true})).toBeVisible()
+      await expect(page.getByTestId('archive-tree-loading')).toBeVisible()
+      const content = page.getByTestId('archive-content')
+      const treeBefore = await column.boundingBox()
+      const contentBefore = await content.boundingBox()
+      if (!treeBefore || !contentBefore) {
+        throw new Error('The archive loading layout must be visible')
+      }
 
-    await expectSelected(page, 'item-23')
-    await expect(page.getByTestId('archive-tree-loading')).toBeHidden()
-    const treeAfter = await column.boundingBox()
-    const contentAfter = await content.boundingBox()
-    expect(treeAfter?.x).toBe(treeBefore?.x)
-    expect(treeAfter?.width).toBe(treeBefore?.width)
-    expect(contentAfter?.x).toBe(contentBefore?.x)
+      releaseArchive()
+      await expectSelected(page, 'item-23')
+      await expect(page.getByTestId('archive-tree-loading')).toBeHidden()
+      await expect
+        .poll(async () => {
+          const treeAfter = await column.boundingBox()
+          const contentAfter = await content.boundingBox()
+          return {
+            treeX: treeAfter?.x,
+            treeWidth: treeAfter?.width,
+            contentX: contentAfter?.x,
+          }
+        })
+        .toEqual({
+          treeX: treeBefore.x,
+          treeWidth: treeBefore.width,
+          contentX: contentBefore.x,
+        })
+    } finally {
+      releaseArchive()
+      await page.unroute(archiveQueryUrl)
+    }
   })
 
   test('collapses and expands the tree', async ({page}) => {
