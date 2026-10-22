@@ -142,7 +142,9 @@ export default function AppBar() {
             ? <span data-tour-id='notifications'>
               <NotificationsMenu />
             </span>
-            : <ThemeSelector variant='icon' size='small' />
+            : <span data-tour-id='theme'>
+              <ThemeSelector variant='icon' size='small' />
+            </span>
           }
           <Divider orientation='vertical' sx={{height: '1rem'}} />
           <span data-tour-id='profile'>

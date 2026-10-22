@@ -47,8 +47,8 @@ export type TourStep = {
   /** Called when the step is left (advanced past or tour ends). */
   onExit?: () => void | Promise<void>
   /**
-   * How long to wait for the target element to appear before giving up
-   * and skipping the step. Defaults to 1500ms.
+   * How long to wait for the target element to appear before falling back
+   * to a centered step without a spotlight. Defaults to 1500ms.
    */
   targetTimeoutMs?: number
   /**

@@ -179,6 +179,7 @@ const steps: TourStep[] = [
   {
     id: 'groups',
     targetId: 'menu-groups',
+    onEnter: () => ensureMobileMenuOpen('menu-groups'),
     title: 'Groups',
     body: (
       <>
@@ -195,18 +196,20 @@ const steps: TourStep[] = [
   },
   {
     id: 'theme',
-    targetId: 'menu-theme',
+    targetId: 'theme',
+    // Signed-in users have no standalone theme button, so fall back to the
+    // centered card quickly instead of waiting for the global timeout.
+    targetTimeoutMs: 0,
     title: 'Responsive design & dark mode',
     body: (
       <Typography>
         The new GUI is built for tablets and phones too, useful when replacing a
-        paper notebook with a NOMAD ELN inside a clean room. Toggle between
-        light and dark; your data looks great in both.
+        paper notebook with a NOMAD ELN inside a clean room. Toggle between light
+        and dark using the theme control in the app bar when signed out, or in
+        your profile menu when signed in.
       </Typography>
     ),
-    // The following step closes the mobile menu, this reopens it when the
-    // user steps back into the menu.
-    onEnter: () => ensureMobileMenuOpen('menu-theme'),
+    onEnter: () => closeMobileMenuIfOpen(),
   },
   {
     id: 'profile',
@@ -233,12 +236,27 @@ const steps: TourStep[] = [
   {
     id: 'notifications',
     targetId: 'notifications',
+    enabled: ({auth}) => !!auth?.isAuthenticated,
     title: 'Notifications',
     body: (
       <Typography>
         Stay informed with user and system notifications. User notifications
         include activity updates, while system notifications contain important
         platform messages.
+      </Typography>
+    ),
+  },
+  {
+    id: 'quick-actions',
+    targetId: 'quick-actions',
+    enabled: ({auth}) => !!auth?.isAuthenticated,
+    title: 'Quick actions',
+    body: (
+      <Typography>
+        Jump straight into common tasks: create a project, drag & drop files to
+        start one, add an example project, run an action, or open a NORTH tool.
+        Use Customise to choose which quick actions are shown and in which
+        order.
       </Typography>
     ),
   },
@@ -257,7 +275,7 @@ const steps: TourStep[] = [
     ),
   },
   {
-    id: 'pinned-and-recent-items',
+    id: 'when-logged-in',
     enabled: ({auth}) => !auth?.isAuthenticated,
     title: 'When you are logged in',
     body: (
@@ -265,6 +283,11 @@ const steps: TourStep[] = [
         <Typography>
           Your homepage personalizes around what you use most.
         </Typography>
+        <br />
+        <Changelog
+          title='Quick actions'
+          description='Shortcuts for common tasks such as creating a project, uploading files, running an action, or opening a NORTH tool. Customise which quick actions are shown and in which order.'
+        />
         <br />
         <Changelog
           title='Pinned & recent items'

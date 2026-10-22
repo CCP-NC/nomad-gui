@@ -1,3 +1,4 @@
+import {Portal} from '@mui/material'
 import {
   ReactNode,
   useCallback,
@@ -12,7 +13,7 @@ import config from '../../config'
 import useAuth from '../../hooks/useAuth'
 import {useLocalStorage} from '../localStorage/useLocalStorage'
 import {TourContext, TourContextValue} from './TourContext'
-import TourOverlay from './TourOverlay'
+import TourOverlay, {TourBackdrop} from './TourOverlay'
 import {tourRegistry} from './tours'
 import type {TourDefinition, TourSeenMap, TourStatus, TourStep} from './types'
 
@@ -28,7 +29,10 @@ type TourProviderProps = {
 
 type Resolved = {step: TourStep; target: HTMLElement | null; index: number}
 
-export function TourProvider({children, tours = tourRegistry}: TourProviderProps) {
+export function TourProvider({
+  children,
+  tours = tourRegistry,
+}: TourProviderProps) {
   const auth = useAuth()
   const [activeTourId, setActiveTourId] = useState<string | null>(null)
   const [stepIndex, setStepIndex] = useState(0)
@@ -215,15 +219,25 @@ export function TourProvider({children, tours = tourRegistry}: TourProviderProps
       return
     }
 
-    // Target not in DOM yet — hide the overlay while we poll. Clearing
-    // `resolved` (rather than holding the previous one) is the honest
-    // signal: the user has advanced past the previous step, but the next
-    // anchor isn't ready, so showing nothing is better than showing a
-    // stale anchor.
+    // A zero timeout means "don't wait": fall back to the centered card in
+    // this same commit, so no intermediate frame is painted.
+    const timeoutMs =
+      intendedStep.targetTimeoutMs ?? TARGET_POLL_TIMEOUT_DEFAULT
+    if (timeoutMs <= 0) {
+      setResolved({step: intendedStep, target: null, index: stepIndex})
+      return
+    }
+
+    // Target not in DOM yet — hide the card while we poll (only the dim
+    // backdrop stays). Clearing `resolved` (rather than holding the
+    // previous one) is the honest signal: the user has advanced past the
+    // previous step, but the next anchor isn't ready, so showing no card
+    // is better than showing a stale anchor. If the target never appears,
+    // the step falls back to a centered card rather than disappearing from
+    // the tour.
     setResolved(null)
 
     let cancelled = false
-    const timeoutMs = intendedStep.targetTimeoutMs ?? TARGET_POLL_TIMEOUT_DEFAULT
     const startedAt = performance.now()
 
     const tick = () => {
@@ -236,13 +250,9 @@ export function TourProvider({children, tours = tourRegistry}: TourProviderProps
       if (performance.now() - startedAt > timeoutMs) {
         // eslint-disable-next-line no-console
         console.warn(
-          `[tour] target not found within ${timeoutMs}ms: ${intendedStep.targetId}`,
+          `[tour] target not found within ${timeoutMs}ms; showing step centered: ${intendedStep.targetId}`,
         )
-        if (stepIndex >= activeSteps.length - 1) {
-          finish()
-        } else {
-          setStepIndex((i) => i + 1)
-        }
+        setResolved({step: intendedStep, target: null, index: stepIndex})
         return
       }
       window.requestAnimationFrame(tick)
@@ -252,7 +262,7 @@ export function TourProvider({children, tours = tourRegistry}: TourProviderProps
     return () => {
       cancelled = true
     }
-  }, [status, tour, activeSteps, stepIndex, finish])
+  }, [status, tour, activeSteps, stepIndex])
 
   // Fire tour-level onStart / onEnd and step-level onEnter / onExit as
   // status and step change. Tracks the *intended* step (not the resolved
@@ -349,13 +359,18 @@ export function TourProvider({children, tours = tourRegistry}: TourProviderProps
   return (
     <TourContext.Provider value={value}>
       {children}
-      {status === 'running' && currentStep && resolved && (
-        <TourOverlay
-          key={currentStep.id}
-          step={currentStep}
-          target={currentTarget}
-        />
-      )}
+      {status === 'running' &&
+        (currentStep && resolved ? (
+          <TourOverlay
+            key={currentStep.id}
+            step={currentStep}
+            target={currentTarget}
+          />
+        ) : (
+          <Portal>
+            <TourBackdrop />
+          </Portal>
+        ))}
     </TourContext.Provider>
   )
 }

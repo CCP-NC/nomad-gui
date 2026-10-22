@@ -70,8 +70,8 @@ export default function TourStepCard({
   const widthSx = fullWidth ? cappedMaxWidth : undefined
 
   const title = currentStep.title
-  const step = stepIndex + 1
-  const nSteps = totalSteps
+  const step = stepIndex
+  const nSteps = totalSteps - 1
 
   return (
     <Card
@@ -95,7 +95,7 @@ export default function TourStepCard({
           title={title}
           actions={
             <>
-              {step != null && nSteps != null && (
+              {!isFirst && (
                 <Typography
                   variant='body2'
                   color='text.secondary'

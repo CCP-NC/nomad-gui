@@ -29,22 +29,34 @@ export default function TourOverlay({step, target}: TourOverlayProps) {
   return <TourSpotlightOverlay step={step} target={target} />
 }
 
-function TourCenteredOverlay() {
+/**
+ * Full-screen dim layer that also absorbs clicks. Rendered on its own
+ * while the next step's target is being resolved, so the screen stays
+ * dimmed between steps instead of flashing undimmed.
+ */
+export function TourBackdrop() {
   const theme = useTheme()
   const dimOpacity = theme.palette.mode === 'dark' ? 0.7 : 0.55
   return (
+    <div
+      data-testid='tour-click-blocker'
+      aria-hidden='true'
+      style={{
+        position: 'fixed',
+        inset: 0,
+        zIndex: theme.zIndex.modal,
+        pointerEvents: 'auto',
+        background: `rgba(0, 0, 0, ${dimOpacity})`,
+      }}
+    />
+  )
+}
+
+function TourCenteredOverlay() {
+  const theme = useTheme()
+  return (
     <Portal>
-      <div
-        data-testid='tour-click-blocker'
-        aria-hidden='true'
-        style={{
-          position: 'fixed',
-          inset: 0,
-          zIndex: theme.zIndex.modal,
-          pointerEvents: 'auto',
-          background: `rgba(0, 0, 0, ${dimOpacity})`,
-        }}
-      />
+      <TourBackdrop />
       <div
         style={{
           position: 'fixed',

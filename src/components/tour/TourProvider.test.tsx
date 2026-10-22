@@ -5,6 +5,7 @@ import {beforeEach, describe, expect, it, vi} from 'vitest'
 import {LocalStorageProvider} from '../localStorage/LocalStorageProvider'
 import {LOCAL_STORAGE_KEY} from '../userStorage/StorageBackend'
 import {TourProvider} from './TourProvider'
+import {homeTour} from './tours/homeTour'
 import type {TourDefinition, TourStepContext} from './types'
 import {useTour} from './useTour'
 
@@ -45,6 +46,20 @@ beforeEach(() => {
 })
 
 describe('TourProvider', () => {
+  it.each([false, true])(
+    'includes home notifications only when authenticated (%s)',
+    (isAuthenticated) => {
+      const notifications = homeTour.steps.find(
+        (step) => step.id === 'notifications',
+      )
+      const context = {auth: {isAuthenticated}} as TourStepContext
+      expect(notifications?.enabled?.(context)).toBe(isAuthenticated)
+      const themeSteps = homeTour.steps.filter((step) => step.id === 'theme')
+      expect(themeSteps).toHaveLength(1)
+      expect(themeSteps[0].targetId).toBe('theme')
+    },
+  )
+
   it('starts a tour at step 0 and advances through next/prev', async () => {
     const cleanup = makeTargets('a', 'b', 'c')
     const {result} = renderHook(() => useTour(), {
@@ -278,8 +293,8 @@ describe('TourProvider', () => {
     expect(result.current.activeTourId).toBeNull()
   })
 
-  it('skips a step whose target never appears (target timeout)', async () => {
-    // Only "a" and "c" exist; "b" never appears.
+  it('centers a step whose target never appears (target timeout)', async () => {
+    // Only "a" and "c" exist; "b" must fall back to a centered card.
     const cleanup = makeTargets('a', 'c')
 
     const shortTimeoutTour: TourDefinition = {
@@ -307,10 +322,47 @@ describe('TourProvider', () => {
 
     act(() => result.current.next())
 
-    // step b should be skipped after the timeout, advancing to c
-    await waitFor(() => expect(result.current.currentStep?.id).toBe('c'), {
+    await waitFor(() => expect(result.current.currentStep?.id).toBe('b'), {
       timeout: 1000,
     })
+    expect(result.current.currentTarget).toBeNull()
+    expect(screen.getByText('second')).toBeInTheDocument()
+
+    act(() => result.current.next())
+    await waitFor(() => expect(result.current.currentStep?.id).toBe('c'))
+
+    cleanup()
+  })
+
+  it('centers a missing-target step immediately when targetTimeoutMs is 0', () => {
+    const cleanup = makeTargets('a')
+
+    const zeroTimeoutTour: TourDefinition = {
+      id: 'fake',
+      version: 1,
+      steps: [
+        {id: 'a', targetId: 'a', title: 'A', body: 'first'},
+        {
+          id: 'b',
+          targetId: 'b',
+          title: 'B',
+          body: 'second',
+          targetTimeoutMs: 0,
+        },
+      ],
+    }
+
+    const {result} = renderHook(() => useTour(), {
+      wrapper: makeWrapper({fake: zeroTimeoutTour}),
+    })
+
+    act(() => result.current.start('fake'))
+    act(() => result.current.next())
+
+    // Resolved synchronously, without waiting for an animation frame.
+    expect(result.current.currentStep?.id).toBe('b')
+    expect(result.current.currentTarget).toBeNull()
+    expect(screen.getByText('second')).toBeInTheDocument()
 
     cleanup()
   })
@@ -335,7 +387,13 @@ describe('TourProvider', () => {
 
     await waitFor(() => expect(screen.getByText('A')).toBeInTheDocument())
     expect(screen.getByText('first')).toBeInTheDocument()
-    expect(screen.getByText('Step 1 of 3')).toBeInTheDocument()
+    expect(screen.queryByText(/Step \d+ of/)).not.toBeInTheDocument()
+    act(() => screen.getByRole('button', {name: /take a tour/i}).click())
+    await waitFor(() =>
+      expect(screen.getByText('Step 1 of 2')).toBeInTheDocument(),
+    )
+    act(() => screen.getByRole('button', {name: 'Back'}).click())
+    await waitFor(() => expect(screen.getByText('first')).toBeInTheDocument())
 
     cleanup()
   })

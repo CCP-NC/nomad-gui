@@ -13,7 +13,7 @@ export function HomePageQuickActions() {
   const visibleItems = items.filter((item) => item.enabled)
 
   return (
-    <Box sx={{mb: 2}}>
+    <Box sx={{mb: 2}} data-tour-id='quick-actions'>
       <PageActions
         icon={<RocketLaunchIcon />}
         title='Quick Actions'
