@@ -80,11 +80,6 @@ export default function App() {
             sx={{
               flexGrow: 1,
               minHeight: 0,
-              '&:focus-visible': {
-                outline: '3px solid',
-                outlineColor: 'primary.main',
-                outlineOffset: '-3px',
-              },
             }}
           >
             <KeepAliveOutlet />
