@@ -14,7 +14,6 @@ import {mergeRegister} from '@lexical/utils'
 import {
   Box,
   Divider,
-  IconButton,
   SxProps,
   Theme,
   Typography,
@@ -33,7 +32,6 @@ import {
 } from 'lexical'
 import {useCallback, useEffect, useRef, useState} from 'react'
 
-import {DevIcon} from '../misc/icons'
 import Nodes from './nodes/Nodes'
 import AutoLinkPlugin from './plugins/AutoLinkPlugin'
 import CodeHighlightPlugin from './plugins/CodeHighlightPlugin'
@@ -48,7 +46,6 @@ import ReferencePlugin from './plugins/ReferencePlugin'
 import TableActionMenuPlugin from './plugins/TableActionMenuPlugin'
 import TableCellResizerPlugin from './plugins/TableCellResizer'
 import ToolbarPlugin from './plugins/ToolbarPlugin'
-import TreeViewPlugin from './plugins/TreeViewPlugin'
 import theme, {contentEditableSx} from './theme'
 
 function Placeholder({value}: {value?: string}) {
@@ -102,7 +99,6 @@ function Editor({
 }: RichTextEditorProps) {
   const readonly = !editable
   const [editor] = useLexicalComposerContext()
-  const [showDev, setShowDev] = useState(false)
   const [focus, setFocus] = useState(false)
   const exitRef = useRef<HTMLSpanElement | null>(null)
   const hasInitializedValueRef = useRef(false)
@@ -179,10 +175,6 @@ function Editor({
     )
   }, [editor, value])
 
-  const handleClickDev = useCallback(() => {
-    setShowDev((prev) => !prev)
-  }, [setShowDev])
-
   const handleChange = useCallback(
     (state: EditorState, editor: LexicalEditor, tags: Set<string>) => {
       if (tags.has('initializeValue')) {
@@ -231,16 +223,6 @@ function Editor({
             withFontColor
             withInsertNodes
             withPageActions
-            actions={
-              <IconButton
-                onClick={handleClickDev}
-                size='small'
-                color={showDev ? 'primary' : 'default'}
-                aria-label='Developer tools'
-              >
-                <DevIcon />
-              </IconButton>
-            }
           />
         </Box>
       )}
@@ -302,19 +284,6 @@ function Editor({
       <HistoryPlugin />
       {!readonly && (
         <OnChangePlugin onChange={handleChange} ignoreSelectionChange />
-      )}
-      {showDev && (
-        <Box
-          sx={{
-            fontFamily: 'monospace',
-            fontSize: 10,
-            color: 'black',
-            background: 'white',
-            overflowX: 'auto',
-          }}
-        >
-          <TreeViewPlugin />
-        </Box>
       )}
       <span ref={exitRef} tabIndex={-1} data-testid='rich-text-exit' />
     </Box>
