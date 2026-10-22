@@ -132,6 +132,7 @@ def generate_config():
         'north': {'enabled': '*', 'enable_new_hub_api': '*'},
         'dashboards': {'enabled': '*'},
         'temporal': {'enabled': '*'},
+        'datacite': {'enabled': '*'},
     }
 
     def filter_config(data, filter):

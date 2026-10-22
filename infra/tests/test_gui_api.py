@@ -221,3 +221,15 @@ def test_generate_config_exposes_dashboards_enabled(monkeypatch, enabled):
     config_data = json.loads(config_js[len(prefix) : -len(suffix)])
 
     assert config_data['dashboards'] == {'enabled': enabled}
+
+
+@pytest.mark.parametrize('enabled', [True, False])
+def test_generate_config_exposes_datacite_enabled(monkeypatch, enabled):
+    monkeypatch.setattr(gui_apis.config.datacite, 'enabled', enabled)
+    monkeypatch.setattr(gui_apis.config.datacite, 'user', 'datacite-user')
+
+    config_js = generate_config()
+    prefix, suffix = 'window.nomadConfig = ', ';'
+    config_data = json.loads(config_js[len(prefix) : -len(suffix)])
+
+    assert config_data['datacite'] == {'enabled': enabled}
