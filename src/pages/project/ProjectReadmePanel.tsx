@@ -28,12 +28,6 @@ export default function ProjectReadmePanel({
   projectId,
   canWrite,
 }: ProjectReadmePanelProps) {
-  if (!canWrite) return null
-
-  return <ProjectReadmePanelContent projectId={projectId} />
-}
-
-function ProjectReadmePanelContent({projectId}: {projectId: string}) {
   const api = useApi()
   const [expanded, setExpanded] = useState(true)
   const {
@@ -57,7 +51,9 @@ function ProjectReadmePanelContent({projectId}: {projectId: string}) {
           </Alert>
         ) : readme === null ? (
           <Typography color='text.secondary' sx={{mt: 1}}>
-            You can add a readme by uploading a README.md file to the project
+            {canWrite
+              ? 'You can add a readme by uploading a README.md file to the project'
+              : 'Project does not contain a README.md file.'}
           </Typography>
         ) : readme ? (
           <>

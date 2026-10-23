@@ -15,11 +15,31 @@ describe('ProjectReadmePanel', () => {
   beforeEach(() => getMock.mockReset())
   afterEach(() => vi.restoreAllMocks())
 
-  it('is not shown or loaded when the project is read-only', () => {
+  it('shows a read-only message when the project has no README', async () => {
+    getMock.mockImplementation(async (url?: string) => {
+      if (url?.endsWith('/README.md')) throw new ApiError('Not found', 404)
+    })
+
     render(<ProjectReadmePanel projectId='project-1' canWrite={false} />)
 
-    expect(screen.queryByTestId('project-about-panel')).not.toBeInTheDocument()
-    expect(getMock).not.toHaveBeenCalled()
+    expect(
+      await screen.findByText('Project does not contain a README.md file.'),
+    ).toBeInTheDocument()
+    expect(
+      screen.queryByText(
+        'You can add a readme by uploading a README.md file to the project',
+      ),
+    ).not.toBeInTheDocument()
+  })
+
+  it('shows an available README when the project is read-only', async () => {
+    getMock.mockResolvedValue('# README contents')
+
+    render(<ProjectReadmePanel projectId='project-1' canWrite={false} />)
+
+    expect(
+      await screen.findByRole('heading', {name: 'README contents'}),
+    ).toBeInTheDocument()
   })
 
   it('asks users to upload a README when one is not available', async () => {
