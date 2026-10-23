@@ -30,6 +30,7 @@ import {useWarmCollectedSections} from '../../hooks/useWarmCollectedSections'
 import {EntryMetadataResponse} from '../../models/graphResponseModels'
 import {EntryLayoutState} from '../../models/layoutModels'
 import {EntryContextProps, entryContext} from '../entry/EntryContext'
+import EntryArchiveLoading from './EntryArchiveLoading'
 
 type EntryPageData = EntryMetadataResponse & EntryLayoutState
 type EntryQueryData = EntryMetadataResponse | ServerLayoutQueryData
@@ -60,17 +61,27 @@ function EntryPageTabs({basePath}: {basePath: string}) {
   )
 }
 
+// On archive paths, show the archive layout: the router may keep this
+// pending component until the archive has loaded.
 export function EntryPageLoading({basePath}: {basePath: string}) {
+  const pathname = useLocation({select: (location) => location.pathname})
+  const archivePath = `${basePath}/archive`
+  const isArchive =
+    pathname === archivePath || pathname.startsWith(`${archivePath}/`)
   return (
     <Page sx={{scrollbarGutter: 'stable'}}>
       <PageHeader title={<Skeleton width={240} height={56} />} />
       <EntryPageTabs basePath={basePath} />
-      <PageContent>
-        <Stack spacing={2} sx={{py: 2}}>
-          <Skeleton width={180} height={40} />
-          <Skeleton variant='rounded' height={320} />
-        </Stack>
-      </PageContent>
+      {isArchive ? (
+        <EntryArchiveLoading />
+      ) : (
+        <PageContent>
+          <Stack spacing={2} sx={{py: 2}}>
+            <Skeleton width={180} height={40} />
+            <Skeleton variant='rounded' height={320} />
+          </Stack>
+        </PageContent>
+      )}
     </Page>
   )
 }
