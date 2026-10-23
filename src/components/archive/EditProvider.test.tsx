@@ -1,9 +1,11 @@
 import {ThemeProvider, createTheme} from '@mui/material/styles'
 import {fireEvent, render, screen} from '@testing-library/react'
+import {useLayoutEffect} from 'react'
 import {beforeEach, describe, expect, it, vi} from 'vitest'
 
 import {PageActions} from '../page/PageActions'
-import {EditProvider} from './EditProvider'
+import EditActions, {EditActionsHeader} from './EditActions'
+import {EditProvider, useOptionalEdit} from './EditProvider'
 import EditRedo from './EditRedo'
 import EditUndo from './EditUndo'
 
@@ -80,6 +82,37 @@ describe('EditProvider', () => {
     mocks.changeStack = [{path: 'data/name'}, {path: 'data/location'}]
     mocks.redoStack = [{path: 'data/name'}, {path: 'data/location'}]
   })
+
+  it.each([false, true])(
+    'never commits duplicate Save buttons (initial header: %s)',
+    (header) => {
+      const counts: number[] = []
+      function ObserveControls() {
+        // Observe each provider update before passive effects can hide duplicates.
+        const edit = useOptionalEdit()
+        useLayoutEffect(() => {
+          counts.push(screen.queryAllByRole('button', {name: 'Save'}).length)
+        }, [edit])
+        return null
+      }
+      function Controls({header}: {header: boolean}) {
+        return (
+          <EditProvider>
+            <EditActions placement='fallback' />
+            {header && <EditActionsHeader />}
+            <ObserveControls />
+          </EditProvider>
+        )
+      }
+      const {rerender} = render(<Controls header={header} />)
+      rerender(<Controls header={!header} />)
+      rerender(<Controls header />)
+
+      expect(counts.length).toBeGreaterThan(1)
+      expect(counts.every((count) => count <= 1)).toBe(true)
+      expect(screen.getAllByRole('button', {name: 'Save'})).toHaveLength(1)
+    },
+  )
 
   it('undoes and redoes once per keypress with multiple responsive button layouts mounted', () => {
     render(<Toolbar />)

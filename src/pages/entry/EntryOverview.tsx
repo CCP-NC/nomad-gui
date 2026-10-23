@@ -1,6 +1,6 @@
-import {Alert, Box, Button, Card, CardContent} from '@mui/material'
+import {Alert, Box, Card, CardContent} from '@mui/material'
 import {useSuspenseQuery} from '@tanstack/react-query'
-import {Link, useParams, useSearch} from '@tanstack/react-router'
+import {useParams, useSearch} from '@tanstack/react-router'
 import {useEffect, useMemo, useRef, useState} from 'react'
 
 import {Api} from '../../api/ApiContext'
@@ -11,16 +11,12 @@ import {
 } from '../../api/queries'
 import useApi from '../../api/useApi'
 import ErrorMessage from '../../components/app/ErrorMessage'
+import EditActions from '../../components/archive/EditActions'
 import {EditProvider} from '../../components/archive/EditProvider'
-import EditRedo from '../../components/archive/EditRedo'
-import EditSave from '../../components/archive/EditSave'
-import EditUndo from '../../components/archive/EditUndo'
-import PreviewButton, {
-  PreviewMenuItem,
-} from '../../components/archive/PreviewButton'
 import {SchemaDrawerProvider} from '../../components/archive/SchemaDrawerContext'
 import SchemaPackageView from '../../components/archive/SchemaPackageView'
 import {isSchemaPackageValue} from '../../components/archive/SchemaPackageView.utils'
+import SectionInspectActions from '../../components/archive/SectionInspectActions'
 import useArchive, {
   Archive,
   requestArchiveData,
@@ -29,7 +25,6 @@ import {CardHeader} from '../../components/cards/CardHeader'
 import {calculateRequestFromLayout} from '../../components/editor/utils'
 import {LayoutItem} from '../../components/layout/Layout'
 import ErrorBoundary from '../../components/misc/ErrorBoundary'
-import {FileIcon, GoToIcon} from '../../components/misc/icons'
 import SkipLink from '../../components/navigation/SkipLink'
 import {PageActions} from '../../components/page/PageActions'
 import {PageContent} from '../../components/page/PageContent'
@@ -41,8 +36,7 @@ import {PermissionsData} from '../../utils/permissions'
 import useEntry from './EntryContext'
 import EntryDataEditor from './EntryDataEditor'
 import EntryDetailsPanel from './EntryDetailsPanel'
-import EntryLayoutSelector, {EntryLayoutMenuItems} from './EntryLayoutSelector'
-import TechnicalViewToggle, {TechnicalViewMenuItem} from './TechnicalViewToggle'
+import EntryViewMenu from './EntryViewMenu'
 import useTechnicalViewToggle from './useTechnicalViewToggle'
 
 /**
@@ -223,7 +217,12 @@ function EntrySchemaPackageOverview() {
 
   return (
     <Card sx={{width: '100%'}}>
-      <CardHeader title='Schema definitions' />
+      <CardHeader
+        title='Schema definitions'
+        actions={
+          <SectionInspectActions path='definitions' sourceOverride={value} />
+        }
+      />
       <CardContent>
         <SchemaPackageView value={value} />
       </CardContent>
@@ -235,9 +234,8 @@ export default function EntryOverview() {
   const {preview} = useSearch({strict: false})
   const {index, layout, defaultLayoutId, defaultArchiveRequest} = useEntry()
   const useServerLayouts = isServerLayoutModeEnabled()
-  const {technicalView, onTechnicalViewToggle} = useTechnicalViewToggle()
+  const {technicalView} = useTechnicalViewToggle()
   const {canWrite} = usePermissions(index as unknown as PermissionsData)
-  const mainfileUrl = `/projects/${index.upload_id}/files/${index.mainfile}`
   const writable = canWrite && index.parser_name === 'parsers/archive'
   const schemaPackageEntry = isSchemaPackageEntry(index)
 
@@ -290,72 +288,25 @@ export default function EntryOverview() {
           <Box sx={{flex: 1, minWidth: 0, width: '100%'}}>
             <EditProvider enabled={writable}>
               <PageActions
+                disableWrap
                 sx={{minHeight: 48}}
-                icon={<FileIcon />}
-                title='Entry overview'
+                title='Entry Overview'
+                subtitle='Overview of this entry, displaying metadata, visualizations, and custom layout views based on the underlying data.'
                 xs={{
                   right: (
                     <>
-                      {writable && (
-                        <>
-                          <EditUndo />
-                          <EditRedo />
-                          <EditSave />
-                        </>
+                      {!schemaPackageEntry && (
+                        <EditActions placement='fallback' />
                       )}
-                      <Button
-                        variant='contained'
-                        component={Link}
-                        to={mainfileUrl}
-                        endIcon={<GoToIcon />}
-                      >
-                        Go to File
-                      </Button>
-                    </>
-                  ),
-                  menu: (
-                    <>
-                      <EntryLayoutMenuItems />
-                      <TechnicalViewMenuItem
-                        technicalView={technicalView}
-                        onToggle={onTechnicalViewToggle}
-                      />
-                      {writable && <PreviewMenuItem />}
-                    </>
-                  ),
-                }}
-                md={{
-                  right: (
-                    <>
-                      <EntryLayoutSelector />
-                      <TechnicalViewToggle
-                        technicalView={technicalView}
-                        onToggle={onTechnicalViewToggle}
-                      />
-                      {writable && (
-                        <>
-                          <PreviewButton />
-                          <EditUndo />
-                          <EditRedo />
-                          <EditSave />
-                        </>
-                      )}
-                      <Button
-                        variant='contained'
-                        component={Link}
-                        to={mainfileUrl}
-                        endIcon={<GoToIcon />}
-                      >
-                        Go to File
-                      </Button>
+                      <EntryViewMenu showLayout />
                     </>
                   ),
                 }}
               />
+              <Box id='entry-content' tabIndex={-1} sx={{outline: 'none'}}>
+                {pageContent}
+              </Box>
             </EditProvider>
-            <Box id='entry-content' tabIndex={-1} sx={{outline: 'none'}}>
-              {pageContent}
-            </Box>
           </Box>
           <EntryDetailsPanel entry={index} />
         </Box>

@@ -4,7 +4,7 @@ import {tmpdir} from 'os'
 import path from 'path'
 
 import {users} from '../../utils/e2e.data'
-import {ProjectsRestApi} from '../../utils/e2e.helper'
+import {ProjectsRestApi, toggleEntryPreview} from '../../utils/e2e.helper'
 
 const schemaMainfile = 'custom_schema.archive.yaml'
 const dataMainfile = 'custom_data.archive.yaml'
@@ -447,8 +447,7 @@ test.describe(() => {
   }) => {
     await openEntryOverviewByMainfile(projectId, dataMainfile, page)
 
-    const previewCheckbox = page.getByRole('checkbox', {name: 'Preview'})
-    await expect(previewCheckbox).toBeVisible()
+    await expect(page.getByRole('button', {name: 'View options'})).toBeVisible()
 
     // --- Normal (edit) mode: time, name and pass render as editable inputs ---
     const timeInput = formControlByLabel(page, 'Time').getByRole('textbox')
@@ -466,7 +465,7 @@ test.describe(() => {
     await expect(page.getByText('abc')).toHaveCount(0)
 
     // --- Preview mode: quantities render as read-only typography ---
-    await previewCheckbox.click()
+    await toggleEntryPreview(page)
 
     await expect(page.getByLabel('Time', {exact: true})).toHaveText(
       '2026-07-09 13:06:44',

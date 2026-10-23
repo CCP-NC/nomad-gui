@@ -5,13 +5,14 @@ import {
   Menu,
   SxProps as MuiSxProps,
   Theme,
+  Tooltip,
   Typography,
   useTheme,
 } from '@mui/material'
 import {ReactNode, useState} from 'react'
 
 import {SxProps} from '../../utils/types'
-import {MoreVertIcon} from '../misc/icons'
+import {InfoIcon, MoreVertIcon} from '../misc/icons'
 
 export type BreakpointLayout = {
   /** Node shown on the left side of the row, after the title block.
@@ -31,6 +32,8 @@ export type BreakpointLayout = {
 
 export type PageActionsProps = {
   title?: string | ReactNode
+  /** Description shown in a tooltip on an info icon by the title. */
+  subtitle?: string | ReactNode
   icon?: ReactNode
   disableMargin?: boolean
   disableWrap?: boolean
@@ -112,6 +115,7 @@ export function getLayoutRanges(
 export function PageActions({
   icon,
   title,
+  subtitle,
   titleAdornment,
   disableMargin,
   disableWrap,
@@ -170,6 +174,16 @@ export function PageActions({
           <Typography variant='h3' component='h2' sx={{fontWeight: 600}}>
             {title}
           </Typography>
+          {subtitle && (
+            <Tooltip title={subtitle}>
+              <InfoIcon
+                tabIndex={0}
+                aria-label='Description'
+                fontSize='small'
+                sx={{color: 'text.secondary', flexShrink: 0}}
+              />
+            </Tooltip>
+          )}
           {titleAdornment}
         </Box>
       )}

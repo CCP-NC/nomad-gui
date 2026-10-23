@@ -225,4 +225,19 @@ describe('PageActions', () => {
     // resize that this component was moved off.
     expect(observe).not.toHaveBeenCalled()
   })
+
+  it('renders an info icon with tooltip when a subtitle is provided', async () => {
+    const user = userEvent.setup()
+    renderActions(
+      <PageActions
+        title='Entry Overview'
+        subtitle='Overview of this entry'
+      />,
+    )
+
+    const infoIcon = screen.getByLabelText('Description')
+    expect(infoIcon).toBeInTheDocument()
+    await user.hover(infoIcon)
+    expect(await screen.findByText('Overview of this entry')).toBeInTheDocument()
+  })
 })

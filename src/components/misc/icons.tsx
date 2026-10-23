@@ -61,8 +61,8 @@ import FileUploadOutlinedIcon from '@mui/icons-material/FileUploadOutlined'
 import FilterListIcon from '@mui/icons-material/FilterList'
 import FirstPageIcon from '@mui/icons-material/FirstPage'
 import FolderIcon from '@mui/icons-material/Folder'
-import FolderIconOutlined from '@mui/icons-material/FolderOutlined'
 import FolderOpenOutlinedIcon from '@mui/icons-material/FolderOpenOutlined'
+import FolderIconOutlined from '@mui/icons-material/FolderOutlined'
 import FormatAlignCenterIcon from '@mui/icons-material/FormatAlignCenter'
 import FormatAlignJustifyIcon from '@mui/icons-material/FormatAlignJustify'
 import FormatAlignLeftIcon from '@mui/icons-material/FormatAlignLeft'
@@ -151,6 +151,7 @@ import SyncDisabledIcon from '@mui/icons-material/SyncDisabled'
 import TableRowsIcon from '@mui/icons-material/TableRows'
 import TextFormatIcon from '@mui/icons-material/TextFormat'
 import TipsAndUpdatesIcon from '@mui/icons-material/TipsAndUpdates'
+import TuneIcon from '@mui/icons-material/Tune'
 import UndoIcon from '@mui/icons-material/Undo'
 import UploadIcon from '@mui/icons-material/Upload'
 import ViewColumnIcon from '@mui/icons-material/ViewColumn'
@@ -403,6 +404,7 @@ export {
   SyncOffIcon,
   TableRowsIcon,
   TextFormatIcon,
+  TuneIcon,
   ThemeAutoIcon,
   ThemeDarkIcon,
   ThemeLightIcon,

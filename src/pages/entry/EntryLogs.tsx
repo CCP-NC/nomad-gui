@@ -12,7 +12,7 @@ import {useMemo} from 'react'
 import {getEntryLogsOptions} from '../../api/queries'
 import useApi from '../../api/useApi'
 import JsonViewer from '../../components/fileviewer/JsonViewer'
-import {DownloadIcon, LogIcon} from '../../components/misc/icons'
+import {DownloadIcon} from '../../components/misc/icons'
 import {PageActions} from '../../components/page/PageActions'
 import {PageContent} from '../../components/page/PageContent'
 import {getDefaultMRTOptions} from '../../components/table/tableOptions'
@@ -163,8 +163,8 @@ export default function EntryLogs() {
     <PageContent>
       <PageActions
         sx={{minHeight: 48}}
-        icon={<LogIcon />}
         title='Entry Logs'
+        subtitle='View processing and parsing logs generated for this entry.'
         xs={{right: <DownloadLogsButton data={data} />}}
       />
       <LogTable data={data} />

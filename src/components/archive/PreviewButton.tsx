@@ -13,7 +13,7 @@ type PreviewSearch = {
   preview?: boolean
 }
 
-function usePreviewToggle() {
+export function usePreviewToggle() {
   const [search, setSearch] = useSearchState<PreviewSearch>()
 
   const togglePreview = useCallback(() => {

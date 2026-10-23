@@ -185,6 +185,8 @@ export function ArchiveTreeExpandButton({disabled}: {disabled?: boolean}) {
   const button = (
     <Button
       variant='outlined'
+      size='small'
+      sx={{minWidth: 32, width: 32, height: 32, p: 0.5}}
       onClick={() =>
         isDrawerMode ? setIsDrawerOpen(true) : setIsTreeExpanded(true)
       }
@@ -207,7 +209,7 @@ export function ArchiveTreeActionsRow({
   children,
 }: PropsWithChildren<{disabled?: boolean}>) {
   return (
-    <Box sx={{display: 'flex', alignItems: 'center', gap: 2}}>
+    <Box sx={{display: 'flex', alignItems: 'center', gap: {xs: 1, sm: 2}}}>
       <ArchiveTreeExpandButton disabled={disabled} />
       <Box sx={{flex: 1, minWidth: 0}}>{children}</Box>
     </Box>

@@ -24,7 +24,9 @@ export default function useArchiveEditable() {
   /** Whether the section at the given archive path is editable: only `data`. */
   const isEditable = useCallback(
     (archivePath: string) =>
-      archivePath.startsWith('data') && writable && !preview,
+      (archivePath === 'data' || archivePath.startsWith('data/')) &&
+      writable &&
+      !preview,
     [writable, preview],
   )
 

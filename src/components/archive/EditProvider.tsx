@@ -2,9 +2,11 @@ import {useParams} from '@tanstack/react-router'
 import {
   PropsWithChildren,
   createContext,
+  useCallback,
   useContext,
   useEffect,
   useRef,
+  useState,
 } from 'react'
 
 import {useArchiveEdit} from '../../api/mutations'
@@ -52,6 +54,8 @@ const EditContext = createContext<
       canSave: boolean
       tooltipTitle: string
       save: () => Promise<void>
+      headerActionsElement: HTMLElement | null
+      registerHeaderActions: (element: HTMLElement) => () => void
     }
   | undefined
 >(undefined)
@@ -102,6 +106,16 @@ function EditController({
     useArchiveChanges()
   const canUndo = changeStack.length > 0
   const canRedo = redoStack.length > 0
+  const [headerActionsElements, setHeaderActionsElements] = useState<
+    HTMLElement[]
+  >([])
+  const registerHeaderActions = useCallback((element: HTMLElement) => {
+    setHeaderActionsElements((elements) => [...elements, element])
+    return () =>
+      setHeaderActionsElements((elements) =>
+        elements.filter((item) => item !== element),
+      )
+  }, [])
 
   useActionHotkeys(
     ACTIONS.UNDO.id,
@@ -204,14 +218,26 @@ function EditController({
         : `Save changes to archive${shortcutHint}`
 
   return (
-    <EditContext.Provider value={{canSave, tooltipTitle, save}}>
+    <EditContext.Provider
+      value={{
+        canSave,
+        tooltipTitle,
+        save,
+        headerActionsElement: headerActionsElements.at(-1) ?? null,
+        registerHeaderActions,
+      }}
+    >
       {children}
     </EditContext.Provider>
   )
 }
 
+export function useOptionalEdit() {
+  return useContext(EditContext)
+}
+
 export function useEdit() {
-  const context = useContext(EditContext)
+  const context = useOptionalEdit()
   if (!context) throw new Error('useEdit requires an EditProvider')
   return context
 }

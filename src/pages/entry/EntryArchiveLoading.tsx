@@ -10,7 +10,10 @@ export function EntryArchiveLoadingContent() {
     <>
       <ArchiveTreeActionsRow disabled>
         <PageActions
+          disableWrap
           sx={{minHeight: 48}}
+          title='Entry Archive'
+          subtitle='Explore and edit the full structured data archive and schema definitions of this entry.'
         />
       </ArchiveTreeActionsRow>
       <Card sx={{width: '100%'}}>

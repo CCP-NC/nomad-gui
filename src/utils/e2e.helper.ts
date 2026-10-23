@@ -630,6 +630,20 @@ export class ProjectsRestApi extends BaseRestApi {
   }
 }
 
+/** Toggle Preview, then dismiss the View menu before continuing. */
+export async function toggleEntryPreview(page: Page) {
+  await page.getByRole('button', {name: 'View options', exact: true}).click()
+  const viewOptions = page.getByRole('menu', {
+    name: 'View options',
+    exact: true,
+  })
+  await viewOptions
+    .getByRole('menuitemcheckbox', {name: 'Preview', exact: true})
+    .click()
+  await page.keyboard.press('Escape')
+  await expect(viewOptions).toBeHidden()
+}
+
 export async function saveArchiveChanges(page: Page) {
   const saveResponse = page.waitForResponse((response) => {
     return (

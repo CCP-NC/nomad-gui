@@ -2,7 +2,11 @@ import {Locator, Page, expect, test} from '@playwright/test'
 import path from 'path'
 
 import {users} from '../../utils/e2e.data'
-import {ProjectsRestApi, saveArchiveChanges} from '../../utils/e2e.helper'
+import {
+  ProjectsRestApi,
+  saveArchiveChanges,
+  toggleEntryPreview,
+} from '../../utils/e2e.helper'
 
 let user1Api: ProjectsRestApi
 let projectIdToCleanup: string | undefined
@@ -163,7 +167,9 @@ test.describe(() => {
     await page.goto(
       `/projects/${projectIdToCleanup}/entries/${entryIdToUse}/archive/data`,
     )
-    await expect(page.getByRole('checkbox', {name: 'Preview'})).toBeVisible()
+    await expect(
+      page.getByRole('button', {name: 'Save', exact: true}),
+    ).toBeVisible()
   })
 
   for (const {quantity, label, source} of [
@@ -213,15 +219,15 @@ test.describe(() => {
 
   test('Edit boolean quantity', async ({page}) => {
     await page.getByRole('button', {name: 'Yes', exact: true}).click()
-    await page.getByRole('checkbox', {name: 'Preview'}).click()
+    await toggleEntryPreview(page)
     await expect(page.getByLabel('Edit bool')).toHaveText('true')
     await saveArchiveChanges(page)
     await page.reload()
     await expect(page.getByLabel('Edit bool')).toHaveText('true')
-    await page.getByRole('checkbox', {name: 'Preview'}).click()
+    await toggleEntryPreview(page)
 
     await page.getByRole('button', {name: 'No', exact: true}).click()
-    await page.getByRole('checkbox', {name: 'Preview'}).click()
+    await toggleEntryPreview(page)
     await expect(page.getByLabel('Edit bool')).toHaveText('false')
     await saveArchiveChanges(page)
     await page.reload()
@@ -232,7 +238,7 @@ test.describe(() => {
     const name = 'Edit number int'
     const value = '123'
     await page.getByRole('textbox', {name}).fill(value)
-    await page.getByRole('checkbox', {name: 'Preview'}).click()
+    await toggleEntryPreview(page)
     await expect(page.getByLabel(name)).toHaveText(value)
     await saveArchiveChanges(page)
     await page.reload()
@@ -243,7 +249,7 @@ test.describe(() => {
     const name = 'Edit number float'
     const value = '6.28'
     await page.getByRole('textbox', {name}).fill(value)
-    await page.getByRole('checkbox', {name: 'Preview'}).click()
+    await toggleEntryPreview(page)
     await expect(page.getByLabel(name)).toHaveText(value)
     await saveArchiveChanges(page)
     await page.reload()
@@ -258,10 +264,14 @@ test.describe(() => {
 
     for (let i = 0; i < values.length; i++) {
       await addButton.click()
-      await list.getByRole('textbox').nth(i).fill(values[i])
+      const field = list.getByRole('textbox').nth(i)
+      await field.fill(values[i])
+      // Number fields commit on Enter or blur. Do not depend on clicking a
+      // button moving focus before the next item is added in every browser.
+      await field.press('Enter')
     }
 
-    await page.getByRole('checkbox', {name: 'Preview'}).click()
+    await toggleEntryPreview(page)
     for (const value of values) {
       await expect(list.getByText(value, {exact: true})).toBeVisible()
     }
@@ -278,19 +288,19 @@ test.describe(() => {
     const unitCombobox = fieldCombobox(page, name)
     await page.getByRole('textbox', {name}).fill(value)
     await expect(unitCombobox).toHaveValue('m')
-    await page.getByRole('checkbox', {name: 'Preview'}).click()
+    await toggleEntryPreview(page)
     await expect(page.getByLabel(name)).toHaveText(value)
     await expect(unitCombobox).toHaveValue('m')
     await saveArchiveChanges(page)
     await page.reload()
     await expect(page.getByLabel(name)).toHaveText(value)
 
-    await page.getByRole('checkbox', {name: 'Preview'}).click()
+    await toggleEntryPreview(page)
     await unitCombobox.fill('mm')
     await unitCombobox.press('Enter')
     await expect(unitCombobox).toHaveValue('mm')
     await page.getByRole('textbox', {name}).fill('1500')
-    await page.getByRole('checkbox', {name: 'Preview'}).click()
+    await toggleEntryPreview(page)
     await saveArchiveChanges(page)
     await page.reload()
     await expect(unitCombobox).toHaveValue('m')
@@ -301,7 +311,7 @@ test.describe(() => {
     const name = 'Edit str'
     const value = 'http://example.com/path/to/file'
     await page.getByRole('textbox', {name}).fill(value)
-    await page.getByRole('checkbox', {name: 'Preview'}).click()
+    await toggleEntryPreview(page)
     await expect(page.getByLabel(name)).toHaveText(value)
     await saveArchiveChanges(page)
     await page.reload()
@@ -312,7 +322,7 @@ test.describe(() => {
     const name = 'Edit url'
     const value = 'http://example.com/path/to/file'
     await page.getByRole('textbox', {name}).fill(value)
-    await page.getByRole('checkbox', {name: 'Preview'}).click()
+    await toggleEntryPreview(page)
     await expect(page.getByLabel(name)).toHaveText(value)
     await saveArchiveChanges(page)
     await page.reload()
@@ -327,7 +337,7 @@ test.describe(() => {
     await page.getByRole('option', {name: value, exact: true}).click()
     await expect(combobox).toHaveValue(value)
 
-    await page.getByRole('checkbox', {name: 'Preview'}).click()
+    await toggleEntryPreview(page)
     await expect(page.getByLabel(name)).toHaveText(value)
     await saveArchiveChanges(page)
     await page.reload()
@@ -339,7 +349,7 @@ test.describe(() => {
     const value = 'Green'
     await page.getByRole('radio', {name: value}).click()
 
-    await page.getByRole('checkbox', {name: 'Preview'}).click()
+    await toggleEntryPreview(page)
     await expect(page.getByLabel(name)).toHaveText(value)
     await saveArchiveChanges(page)
     await page.reload()
@@ -371,7 +381,7 @@ test.describe(() => {
     await page.getByRole('option', {name: value, exact: true}).click()
     await expect(combobox).toHaveValue(value)
 
-    await page.getByRole('checkbox', {name: 'Preview'}).click()
+    await toggleEntryPreview(page)
     await expect(page.getByLabel(name)).toHaveText(value)
     await saveArchiveChanges(page)
     await page.reload()
@@ -478,7 +488,7 @@ test.describe(() => {
       await expect(input).toHaveValue(sectionLabel)
 
       // Preview mode links to the target using its label.
-      await page.getByRole('checkbox', {name: 'Preview'}).click()
+      await toggleEntryPreview(page)
       const link = fieldFormControl(page, label).getByRole('link')
       await expect(link).toHaveText(sectionLabel)
       await expect(link).toHaveAttribute(
@@ -527,11 +537,11 @@ test.describe(() => {
     await expect(page.getByTestId('hdf5-reference-preview')).toBeHidden()
 
     // Preview mode: the reference is rendered as a link to the file.
-    await page.getByRole('checkbox', {name: 'Preview'}).click()
+    await toggleEntryPreview(page)
     const link = fieldFormControl(page, name).getByRole('link')
     await expect(link).toHaveText(value)
     await expect(link).toHaveAttribute('href', fileHref)
-    await page.getByRole('checkbox', {name: 'Preview'}).click()
+    await toggleEntryPreview(page)
 
     await saveArchiveChanges(page)
     await page.reload()

@@ -122,8 +122,7 @@ function treePagination(page: Page, id: string) {
 }
 
 async function undo(page: Page) {
-  // page actions are rendered once per breakpoint
-  await page.getByRole('button', {name: 'Undo'}).locator('visible=true').click()
+  await page.getByRole('button', {name: /^Undo \(/}).click()
 }
 
 async function expectSelected(page: Page, name: string) {
@@ -261,6 +260,13 @@ test.describe('Archive tree', () => {
   })
 
   test('keeps the layout in place while loading', async ({page}) => {
+    // Load the parent entry first. A direct cold load can show the entry's
+    // pending component instead of the archive's pending component.
+    await page.goto(`/projects/${projectId}/entries/${entryId}`)
+    await expect(
+      page.getByRole('button', {name: 'View options', exact: true}),
+    ).toBeVisible()
+
     // Hold the displayed section until its skeleton has been measured. A fixed
     // delay can expire before a slower browser even renders the archive page.
     let releaseArchive!: () => void
@@ -270,13 +276,13 @@ test.describe('Archive tree', () => {
     const archiveQueryUrl = '**/graph/query'
     await page.route(archiveQueryUrl, async (route) => {
       const body = route.request().postData() || ''
-      if (body.includes('"items[23]"') && body.includes('include_definition')) {
+      if (body.includes('include_definition')) {
         await pendingArchive
       }
       await route.continue()
     })
     try {
-      await page.goto(archiveUrl('data/items/23'), {waitUntil: 'commit'})
+      await page.getByRole('tab', {name: 'Archive', exact: true}).click()
 
       // The tree column and its header are in place before anything is loaded.
       const column = page.getByTestId('archive-tree')
@@ -290,7 +296,7 @@ test.describe('Archive tree', () => {
       }
 
       releaseArchive()
-      await expectSelected(page, 'item-23')
+      await expect(treeLink(page, 'Data')).toBeVisible()
       await expect(page.getByTestId('archive-tree-loading')).toBeHidden()
       await expect
         .poll(async () => {
@@ -309,7 +315,8 @@ test.describe('Archive tree', () => {
         })
     } finally {
       releaseArchive()
-      await page.unroute(archiveQueryUrl)
+      // Let held handlers finish before removing routes, including on failure.
+      await page.unrouteAll({behavior: 'wait'})
     }
   })
 
@@ -436,7 +443,9 @@ test.describe('Archive tree', () => {
 
   test('shows unsaved changes', async ({page}) => {
     await openArchive(page, 'data')
-    await expect(page.getByRole('checkbox', {name: 'Preview'})).toBeVisible()
+    await expect(
+      page.getByRole('button', {name: 'Save', exact: true}),
+    ).toBeVisible()
 
     // add an item through the section panel, which navigates to it
     await page.getByTestId('data/items-add-subsection-button').click()
@@ -462,7 +471,9 @@ test.describe('Archive tree', () => {
 
   test('adds and removes sections in the tree', async ({page}) => {
     await openArchive(page, 'data')
-    await expect(page.getByRole('checkbox', {name: 'Preview'})).toBeVisible()
+    await expect(
+      page.getByRole('button', {name: 'Save', exact: true}),
+    ).toBeVisible()
     const treeColumn = page.getByTestId('archive-tree')
 
     // only sections below `data` can be changed

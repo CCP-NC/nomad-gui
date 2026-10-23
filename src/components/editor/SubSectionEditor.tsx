@@ -19,6 +19,7 @@ export interface SubSectionEditorProps {
   writable?: boolean
   isBrowsing?: boolean
   onIsBrowsingChange?: (isBrowsing: boolean) => void
+  showSchemaNotice?: boolean
   technicalView?: boolean
 }
 
@@ -31,6 +32,7 @@ export default function SubSectionEditor({
   writable = true,
   isBrowsing,
   onIsBrowsingChange,
+  showSchemaNotice = true,
   technicalView = false,
 }: SubSectionEditorProps) {
   const {property, editable = true} = layout as SubSection
@@ -87,7 +89,7 @@ export default function SubSectionEditor({
     <>
       {canSwitchSubtype && (
         <>
-          {isBrowsingSubtype && (
+          {showSchemaNotice && isBrowsingSubtype && (
             <Alert severity='info' sx={{mb: 2}}>
               <AlertTitle sx={{fontWeight: 'bold'}}>Section schema</AlertTitle>
               Browse available schemas. Fields are read-only until you confirm

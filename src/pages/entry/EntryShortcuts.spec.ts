@@ -70,7 +70,7 @@ async function saveWithShortcut(
   page.on('request', recordRequest)
 
   // Keep the real backend request in flight while pressing Save again.
-  // Responsive toolbar copies and repeated keypresses must share one save.
+  // Repeated keypresses while a save is pending must share one request.
   let releaseSave!: () => void
   const pendingSave = new Promise<void>((resolve) => {
     releaseSave = resolve
@@ -186,13 +186,13 @@ test.describe('Entry shortcuts', () => {
         })
         await expect(undo).toBeDisabled()
         await expect(redo).toBeDisabled()
-        // Hidden responsive buttons must not register extra global handlers.
+        // Responsive layouts share one set of controls and global handlers.
         await expect(
           page.getByRole('button', {name: /^Undo \(/, includeHidden: true}),
-        ).toHaveCount(2)
+        ).toHaveCount(1)
         await expect(
           page.getByRole('button', {name: /^Redo \(/, includeHidden: true}),
-        ).toHaveCount(2)
+        ).toHaveCount(1)
         await title.fill('Edited title')
         await location.fill('Edited location')
         await location.blur()
@@ -265,14 +265,14 @@ test.describe('Entry shortcuts', () => {
         await expect(visibleSave(page)).toBeVisible()
         await expect(visibleSave(page)).toBeDisabled()
 
-        // Both toolbar layouts stay mounted; only one is visible at a time.
+        // The same Save control is used at both viewport sizes.
         await expect(
           page.getByRole('button', {
             name: 'Save',
             exact: true,
             includeHidden: true,
           }),
-        ).toHaveCount(2)
+        ).toHaveCount(1)
 
         const editor = noteEditor(page)
         await expect(editor).toContainText('Original note')

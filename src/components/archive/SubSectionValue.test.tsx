@@ -1,9 +1,17 @@
-import {act, fireEvent, render, screen, waitFor} from '@testing-library/react'
+import {
+  act,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from '@testing-library/react'
 import {Provider, createStore} from 'jotai'
 import {describe, expect, it, vi} from 'vitest'
 
 import {MSectionResponse} from '../../models/graphResponseModels'
 import {Property, Section} from '../../utils/metainfo'
+import {createMatchMedia} from '../../utils/test.helper'
 import {ArchiveProperty, useArchiveProperty} from '../archive/useArchive'
 import {pendingSectionCreationFocusAtom} from '../editor/sectionCreationFocus'
 import {Item} from '../layout/Layout'
@@ -20,13 +28,17 @@ vi.mock('../archive/useSubSectionPath', async (importOriginal) => ({
   default: vi.fn((property: string) => property),
 }))
 
-const mockArchiveProperty = (dataWithDefs: MSectionResponse) => {
+const mockArchiveProperty = (
+  dataWithDefs: MSectionResponse,
+  source?: MSectionResponse,
+) => {
   vi.mocked(useArchiveProperty).mockImplementation((path: string) => {
     const property = path.split('/').pop() as string
     const definition = (dataWithDefs.m_def as Section).all_properties[property]
     const value = dataWithDefs[property]
     return {
       value,
+      source: path === 'test_path' ? source : value,
       loading: false,
       change: vi.fn(),
       getDefinition: () => definition,
@@ -468,7 +480,7 @@ describe('SubSectionValue', () => {
       // window.matchMedia (unavailable in jsdom); the empty default annotations
       // are irrelevant to this test, so drop them.
       delete (dataWithDefs.m_def as Section).m_annotations
-      mockArchiveProperty(dataWithDefs)
+      mockArchiveProperty(dataWithDefs, data)
       return render(
         <SchemaDrawerProvider>
           <Item
@@ -499,6 +511,25 @@ describe('SubSectionValue', () => {
 
       // The drawer renders the section's schema details once opened.
       expect(await screen.findByText('Schema')).toBeInTheDocument()
+    })
+
+    it('opens section JSON from the right-hand card tools without a back button', async () => {
+      vi.stubGlobal('matchMedia', createMatchMedia(1920))
+      renderInCard({value1: 'val1'})
+      const json = await screen.findByRole('button', {name: 'View JSON'})
+      const header = json.closest<HTMLElement>('.MuiCardHeader-root')!
+      expect(json.closest('.MuiCardHeader-action')).not.toBeNull()
+      expect(within(header).getByText('Data')).toBeInTheDocument()
+      expect(
+        within(header).getByRole('button', {name: 'View section schema'}),
+      ).toBeInTheDocument()
+      expect(
+        screen.queryByRole('button', {name: 'Go to parent section'}),
+      ).not.toBeInTheDocument()
+      fireEvent.click(json)
+      const dialog = screen.getByRole('dialog', {name: 'JSON Source'})
+      expect(within(dialog).getByText(/val1/)).toBeInTheDocument()
+      vi.unstubAllGlobals()
     })
 
     it('does not render a schema button without a SchemaDrawerProvider', async () => {

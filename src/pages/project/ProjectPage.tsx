@@ -347,6 +347,7 @@ export default function ProjectPage() {
   return (
     <Page>
       <PageHeader
+        sx={{borderBottomWidth: {xs: 0, sm: 1}}}
         title={
           <PageActions
             disableMargin

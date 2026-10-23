@@ -22,7 +22,10 @@ import {SchemaIcon} from '../misc/icons'
 import PlotSectionFigure from '../plot/PlotSectionFigure'
 import usePlotSection from '../plot/usePlotSection'
 import Action from '../values/actions/Action'
+import {EditActionsHeader} from './EditActions'
+import {useOptionalEdit} from './EditProvider'
 import {useSchemaDrawer} from './SchemaDrawerContext'
+import SectionInspectActions from './SectionInspectActions'
 import SectionProvider from './SectionProvider'
 
 const initialQuantityCount = 8
@@ -294,29 +297,33 @@ export default function SubSectionValue({
   const missingSection = isNil(value)
   const schemaDrawer = useSchemaDrawer()
   const {registerHeaderAction} = useLayoutProps()
+  const edit = useOptionalEdit()
+  const showEditActions = path === 'data' && !!edit
 
-  // When rendered inside a layout card (e.g. the "Data" card on the overview
-  // page), inject a schema info button into that card's header. No-op on pages
-  // without a layout card, such as the archive browser.
+  // Layout cards share the Archive browser's edit and inspection controls.
   useEffect(() => {
     if (!registerHeaderAction) return
-    if (!schemaDrawer || !definition || missingSection) {
-      registerHeaderAction(null)
-      return
-    }
     registerHeaderAction(
-      <Tooltip title='View section schema'>
-        <IconButton
-          size='small'
-          aria-label='View section schema'
-          onClick={() => schemaDrawer.openSchemaDrawer(definition)}
+      !missingSection && definition ? (
+        <Box
+          sx={{display: 'flex', alignItems: 'center', gap: 1, flexWrap: 'wrap'}}
         >
-          <SchemaIcon fontSize='small' />
-        </IconButton>
-      </Tooltip>,
+          {showEditActions && (
+            <>
+              <EditActionsHeader />
+              <Divider
+                orientation='vertical'
+                flexItem
+                sx={{mx: 0.5, my: 0.5}}
+              />
+            </>
+          )}
+          <SectionInspectActions path={path} definition={definition} />
+        </Box>
+      ) : null,
     )
     return () => registerHeaderAction(null)
-  }, [registerHeaderAction, schemaDrawer, definition, missingSection])
+  }, [registerHeaderAction, definition, missingSection, path, showEditActions])
 
   // Get all property definitions that should be visible based the definitions and
   // annotations. Also resolves whether the quantity should be editable.

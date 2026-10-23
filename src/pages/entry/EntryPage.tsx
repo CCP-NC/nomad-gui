@@ -2,7 +2,7 @@ import {Skeleton, Stack} from '@mui/material'
 import {useQuery} from '@tanstack/react-query'
 import type {UseQueryOptions} from '@tanstack/react-query'
 import {Outlet, useLocation, useParams, useSearch} from '@tanstack/react-router'
-import {useCallback, useMemo, useState} from 'react'
+import {ReactNode, useCallback, useMemo, useState} from 'react'
 
 import {
   ServerLayoutQueryData,
@@ -31,6 +31,7 @@ import {EntryMetadataResponse} from '../../models/graphResponseModels'
 import {EntryLayoutState} from '../../models/layoutModels'
 import {EntryContextProps, entryContext} from '../entry/EntryContext'
 import EntryArchiveLoading from './EntryArchiveLoading'
+import EntryFileActions from './EntryFileActions'
 
 type EntryPageData = EntryMetadataResponse & EntryLayoutState
 type EntryQueryData = EntryMetadataResponse | ServerLayoutQueryData
@@ -44,17 +45,25 @@ function EntryPageTabs({basePath}: {basePath: string}) {
       <PageTab
         href={basePath}
         label='Overview'
+        preserveSearch
         icon={<FormatListBulletedIcon />}
       />
       <PageTab
         href={`${basePath}/archive`}
         label='Archive'
+        preserveSearch
         icon={<ArchiveIcon />}
       />
-      <PageTab href={`${basePath}/logs`} label='Logs' icon={<LogIcon />} />
+      <PageTab
+        href={`${basePath}/logs`}
+        label='Logs'
+        icon={<LogIcon />}
+        preserveSearch
+      />
       <PageTab
         href={`${basePath}/connectivity`}
         label='Connectivity'
+        preserveSearch
         icon={<PolylineIcon />}
       />
     </PageTabs>
@@ -70,7 +79,10 @@ export function EntryPageLoading({basePath}: {basePath: string}) {
     pathname === archivePath || pathname.startsWith(`${archivePath}/`)
   return (
     <Page sx={{scrollbarGutter: 'stable'}}>
-      <PageHeader title={<Skeleton width={240} height={56} />} />
+      <PageHeader
+        title={<Skeleton width={240} height={56} />}
+        sx={{borderBottomWidth: {xs: 0, sm: 1}}}
+      />
       <EntryPageTabs basePath={basePath} />
       {isArchive ? (
         <EntryArchiveLoading />
@@ -175,6 +187,15 @@ function LoadedEntryPage({
       <entryContext.Provider value={entryContextData}>
         <PageTransition key={basePath} animate={animateEntry}>
           <PageHeader
+            sx={{borderBottomWidth: {xs: 0, sm: 1}}}
+            actions={
+              !!entryData.upload_id &&
+              !!entryData.mainfile && (
+                <EntryFileActions
+                  to={`/projects/${entryData.upload_id}/files/${entryData.mainfile}`}
+                />
+              )
+            }
             title={
               <PageHeaderValueTitle
                 label='Entry type'

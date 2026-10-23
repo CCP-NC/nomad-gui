@@ -14,7 +14,6 @@ import useApi from '../../api/useApi'
 import {useArchiveProperty} from '../../components/archive/useArchive'
 import {CardHeader} from '../../components/cards/CardHeader'
 import {WorkflowView} from '../../components/editor/WorkflowViewer'
-import {PolylineIcon} from '../../components/misc/icons'
 import {PageActions} from '../../components/page/PageActions'
 import {PageContent} from '../../components/page/PageContent'
 import TableText from '../../components/table/TableText'
@@ -284,8 +283,8 @@ export default function EntryConnectivity() {
     <PageContent>
       <PageActions
         sx={{minHeight: 48}}
-        icon={<PolylineIcon />}
-        title='Entry connectivity'
+        title='Entry Connectivity'
+        subtitle='Inspect references, workflows, and connections between this entry and other entries or resources.'
       />
       {connectivityArchive && connectivityArchive.workflow2 ? (
         <Card sx={{width: '100%', mt: 2}}>

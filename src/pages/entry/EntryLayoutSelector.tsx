@@ -6,20 +6,20 @@ import {
   MenuItem,
   Select,
 } from '@mui/material'
+import {useId} from 'react'
 
 import useEntry from './EntryContext'
 
 export default function EntryLayoutSelector() {
   const {layout, setLayout, matchingLayouts} = useEntry()
+  const id = useId()
 
   return (
-    <FormControl
-      key='layout'
-      size='small'
-      sx={{m: 1, minWidth: 120, height: 32}}
-    >
-      <InputLabel>Layout</InputLabel>
+    <FormControl size='small' fullWidth>
+      <InputLabel id={`${id}-label`}>Layout</InputLabel>
       <Select
+        id={id}
+        labelId={`${id}-label`}
         value={layout.id}
         label='Layout'
         onChange={(event) => setLayout(event.target.value)}
