@@ -1,5 +1,4 @@
 import {
-  Box,
   CircularProgress,
   IconButton,
   Tooltip,
@@ -293,6 +292,7 @@ export default function ProjectPage() {
       onChange={handleProjectNameInput}
       inputRef={projectNameInputRef}
       actions={projectNameActions}
+      actionsPlacement='inline'
       fullWidth
     >
       <Text
@@ -351,34 +351,26 @@ export default function ProjectPage() {
         title={
           <PageActions
             disableMargin
-            xs={{
+            sm={{
               left: (
-                <PageHeaderTitle
-                  sx={{
-                    mt: 0,
-                    flex: '1 1 0',
-                    minWidth: 0,
-                    maxWidth: 'none',
-                  }}
-                >
-                  {projectNameValue}
-                </PageHeaderTitle>
-              ),
-              right: (
-                <Box
-                  sx={{
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: 1,
-                    minWidth: 0,
-                    flexWrap: 'wrap',
-                  }}
-                >
+                <>
+                  {/* Own row on xs, shares the row with the actions from sm.
+                      Done with sx instead of an sm layout so the name input
+                      and its ref are only mounted once. */}
+                  <PageHeaderTitle
+                    sx={{
+                      mt: 0,
+                      minWidth: 0,
+                      flex: {sm: '1 1 100%', md: '1 1 0'},
+                    }}
+                  >
+                    {projectNameValue}
+                  </PageHeaderTitle>
                   {ownershipActionButton}
                   {projectStatus}
-                  {processingActions}
-                </Box>
+                </>
               ),
+              right: processingActions,
             }}
           />
         }
