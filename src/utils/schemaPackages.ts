@@ -75,8 +75,7 @@ function touchSchemaPackage(schemaPackage: SchemaPackageInfo) {
 
   while (schemaPackageCache.size > maxCachedSchemaPackages) {
     const oldestEntryId = schemaPackageCache.keys().next().value as
-      | string
-      | undefined
+      string | undefined
     if (!oldestEntryId) {
       break
     }
@@ -114,24 +113,29 @@ export function isCustomSchemaDefinition(
 export function isPotentialSchemaPackageEntry(entry: UploadEntryLike) {
   return Boolean(
     entry.entry_id &&
-      entry.mainfile &&
-      archiveMainfilePattern.test(entry.mainfile) &&
-      (!entry.parser_name || entry.parser_name === 'parsers/archive'),
+    entry.mainfile &&
+    archiveMainfilePattern.test(entry.mainfile) &&
+    (!entry.parser_name || entry.parser_name === 'parsers/archive'),
   )
 }
 
 export function getUploadedCreateDefinition(
   schemaPackage: SchemaPackageInfo,
   section: Section,
+  currentUploadId?: string,
 ) {
   const definitionPath = getDefinitionPathInPackage(schemaPackage, section)
   if (!definitionPath) {
     return section.m_def
   }
 
+  const uploadReference =
+    currentUploadId && currentUploadId !== schemaPackage.uploadId
+      ? `../uploads/${encodeURIComponent(schemaPackage.uploadId)}`
+      : '../upload'
   const archiveReference = schemaPackage.mainfile
-    ? `../upload/raw/${encodePath(schemaPackage.mainfile)}`
-    : `../upload/archive/${schemaPackage.entryId}`
+    ? `${uploadReference}/raw/${encodePath(schemaPackage.mainfile)}`
+    : `${uploadReference}/archive/${schemaPackage.entryId}`
 
   return `${archiveReference}#/definitions${definitionPath}`
 }
@@ -256,7 +260,11 @@ async function fetchSchemaPackageByEntryId(
     return undefined
   }
 
-  const graphScope = buildSchemaPackageGraphScope(uploadId, entryId, rawDefinitions)
+  const graphScope = buildSchemaPackageGraphScope(
+    uploadId,
+    entryId,
+    rawDefinitions,
+  )
   const schemaPackage = {
     cacheKey: `${uploadId}:${entryId}`,
     uploadId,
@@ -337,9 +345,13 @@ export async function fetchSchemaPackagesBatch(
         const rawArchive = getArchiveFromGraphResponse(response.source, entryId)
         const rawDefinitions = rawArchive?.definitions as JSONObject | undefined
         const metadata = (rawArchive?.metadata as JSONObject | undefined) || {}
-        const resolvedEntry = response.entries?.[entryId] as EntryResponse | undefined
+        const resolvedEntry = response.entries?.[entryId] as
+          EntryResponse | undefined
 
-        if (!rawDefinitions || !Array.isArray(rawDefinitions.section_definitions)) {
+        if (
+          !rawDefinitions ||
+          !Array.isArray(rawDefinitions.section_definitions)
+        ) {
           continue
         }
 
@@ -350,7 +362,11 @@ export async function fetchSchemaPackagesBatch(
           continue
         }
 
-        const graphScope = buildSchemaPackageGraphScope(uploadId, entryId, rawDefinitions)
+        const graphScope = buildSchemaPackageGraphScope(
+          uploadId,
+          entryId,
+          rawDefinitions,
+        )
         const schemaPackage = {
           cacheKey: `${uploadId}:${entryId}`,
           uploadId,

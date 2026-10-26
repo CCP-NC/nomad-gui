@@ -122,13 +122,19 @@ export const queryKeys = {
   },
   entrySchemas: {
     all: ['entry-schemas', 'uploaded'] as const,
-    uploaded: (owner?: string, search?: string, uploadId?: string) =>
+    uploaded: (
+      owner?: string,
+      search?: string,
+      uploadId?: string,
+      currentUploadId?: string,
+    ) =>
       [
         'entry-schemas',
         'uploaded',
         owner || 'user',
         search || '',
         uploadId || '',
+        currentUploadId || '',
       ] as const,
   },
   schemaPackage: {

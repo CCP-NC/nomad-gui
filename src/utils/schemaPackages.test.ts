@@ -139,6 +139,11 @@ describe('schemaPackages', () => {
     expect(getUploadedCreateDefinition(first!, section)).toBe(
       '../upload/raw/schema.archive.yaml#/definitions/section_definitions/0',
     )
+    expect(
+      getUploadedCreateDefinition(first!, section, 'different-upload'),
+    ).toBe(
+      '../uploads/upload-1/raw/schema.archive.yaml#/definitions/section_definitions/0',
+    )
   })
 
   it('bypasses the in-memory package cache when explicitly refreshed', async () => {
@@ -251,17 +256,20 @@ describe('schemaPackages', () => {
       entries: {},
     })
     const api = {graph} as unknown as Api
-    addFetchedMetainfoToGlobalCache('deadbeefdeadbeefdeadbeefdeadbeefdeadbeef', {
-      section_definitions: [
-        {
-          name: 'FetchedSection',
-          definition_id: 'deadbeefdeadbeefdeadbeefdeadbeefdeadbeef',
-          quantities: [],
-          sub_sections: [],
-          base_sections: [],
-        },
-      ],
-    })
+    addFetchedMetainfoToGlobalCache(
+      'deadbeefdeadbeefdeadbeefdeadbeefdeadbeef',
+      {
+        section_definitions: [
+          {
+            name: 'FetchedSection',
+            definition_id: 'deadbeefdeadbeefdeadbeefdeadbeefdeadbeef',
+            quantities: [],
+            sub_sections: [],
+            base_sections: [],
+          },
+        ],
+      },
+    )
 
     await fetchSchemaPackageForEntry(api, 'entry-1')
     expect(getCachedSchemaPackages()).toHaveLength(1)

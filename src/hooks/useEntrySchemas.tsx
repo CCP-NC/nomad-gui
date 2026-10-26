@@ -108,6 +108,7 @@ export function useUploadedEntrySchemas(
       search,
       options?.enabled ?? true,
       uploadId,
+      options?.uploadId,
     ),
   )
   const {data, isLoading, isError, error} = uploadedSchemasQuery

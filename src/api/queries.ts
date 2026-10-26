@@ -1441,9 +1441,15 @@ export function getUploadedEntrySchemasOptions(
   search = '',
   enabled = true,
   uploadId?: string,
+  currentUploadId?: string,
 ) {
   return queryOptions({
-    queryKey: queryKeys.entrySchemas.uploaded(owner, search, uploadId),
+    queryKey: queryKeys.entrySchemas.uploaded(
+      owner,
+      search,
+      uploadId,
+      currentUploadId,
+    ),
     enabled,
     staleTime: 5 * 60 * 1000,
     queryFn: async (): Promise<{schemas: EntrySchema[]; total: number}> => {
@@ -1555,7 +1561,11 @@ export function getUploadedEntrySchemasOptions(
               categoryId: category.id,
               categoryLabel: category.label,
               section,
-              m_def: getUploadedCreateDefinition(schemaPackage, section),
+              m_def: getUploadedCreateDefinition(
+                schemaPackage,
+                section,
+                currentUploadId,
+              ),
               m_def_id: getSectionDefinitionId(section),
               template: getSchemaTemplate(section),
             }
