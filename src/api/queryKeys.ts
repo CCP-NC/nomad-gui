@@ -146,6 +146,7 @@ export const queryKeys = {
   northTools: ['north-tools'] as const,
 
   // search
+  searchEntriesAll: ['search-entries'] as const,
   searchEntries: (search: RequestBody) => ['search-entries', search] as const,
   searchQuantityDefinition: (name: string) =>
     ['search-quantity-definition', name] as const,

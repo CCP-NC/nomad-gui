@@ -25,6 +25,10 @@ import {
   PAGE_MARGIN_RIGHT,
 } from '../../components/page/constants'
 import useFilesTree from '../../components/page/useFilesTree'
+import {
+  entryLinkProcessingMessage,
+  isEntryLinkDisabled,
+} from '../../components/project/entryLinkProcessing'
 import {useNewFolderDialog} from '../../components/project/useNewFolderDialog'
 import {encodeURIPath} from '../../components/routing/utils'
 import {usePermissions} from '../../hooks/usePermissions'
@@ -67,6 +71,37 @@ export function ProjectFilePreview({
     <Paper sx={{padding: 2, ...sx}}>
       <FilePreview file={relativeFileUrl} projectId={projectId} size={-1} />
     </Paper>
+  )
+}
+
+type GoToEntryButtonProps = {
+  projectId: string
+  entryId?: string
+  disabled?: boolean
+}
+
+function GoToEntryButton({projectId, entryId, disabled}: GoToEntryButtonProps) {
+  if (disabled) {
+    return (
+      <Tooltip title={entryLinkProcessingMessage}>
+        <span>
+          <Button variant='contained' endIcon={<GoToIcon />} disabled>
+            Go to Entry
+          </Button>
+        </span>
+      </Tooltip>
+    )
+  }
+
+  return (
+    <Button
+      variant='contained'
+      component={Link}
+      to={`/projects/${projectId}/entries/${entryId}`}
+      endIcon={<GoToIcon />}
+    >
+      Go to Entry
+    </Button>
   )
 }
 
@@ -186,14 +221,11 @@ function ProjectFilesInner() {
                         </>
                       )}
                       {files?.entry && (
-                        <Button
-                          variant='contained'
-                          component={Link}
-                          to={`/projects/${projectId}/entries/${(files as FileResponse).entry?.entry_id}`}
-                          endIcon={<GoToIcon />}
-                        >
-                          Go to Entry
-                        </Button>
+                        <GoToEntryButton
+                          projectId={projectId}
+                          entryId={(files as FileResponse).entry?.entry_id}
+                          disabled={isEntryLinkDisabled(project)}
+                        />
                       )}
                     </>
                   ),
@@ -212,14 +244,11 @@ function ProjectFilesInner() {
                         />
                       )}
                       {files?.entry && (
-                        <Button
-                          variant='contained'
-                          component={Link}
-                          to={`/projects/${projectId}/entries/${(files as FileResponse).entry?.entry_id}`}
-                          endIcon={<GoToIcon />}
-                        >
-                          Go to Entry
-                        </Button>
+                        <GoToEntryButton
+                          projectId={projectId}
+                          entryId={(files as FileResponse).entry?.entry_id}
+                          disabled={isEntryLinkDisabled(project)}
+                        />
                       )}
                     </>
                   ),

@@ -53,6 +53,8 @@ export type SearchPageProps = {
    * default row links are relative.
    */
   getRowLink?: (row: EntryResponse) => RowLink | undefined
+  /** Returns why a result row is disabled, or undefined if it is enabled. */
+  getRowDisabledReason?: (row: EntryResponse) => string | undefined
   projectId?: string
   /** Whether to show a column marking entries included from other projects. */
   showIncluded?: boolean
@@ -75,6 +77,7 @@ const SearchPage = React.memo<SearchPageProps>(
     header,
     headerBoxSx,
     getRowLink,
+    getRowDisabledReason,
     projectId,
     showIncluded,
   }) => {
@@ -196,6 +199,7 @@ const SearchPage = React.memo<SearchPageProps>(
                 projectId={projectId}
                 showIncluded={showIncluded}
                 getRowLink={getRowLink}
+                getRowDisabledReason={getRowDisabledReason}
               />
             </Box>
           </Box>

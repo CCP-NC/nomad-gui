@@ -90,6 +90,11 @@ export type SearchResultsProps = {
    * route that has the entries as its children.
    */
   getRowLink?: (row: EntryResponse) => RowLink | undefined
+  /**
+   * Returns why a result row is disabled, or undefined if it is enabled.
+   * Disabled rows cannot be opened and show the reason as a tooltip on hover.
+   */
+  getRowDisabledReason?: (row: EntryResponse) => string | undefined
   'data-testid'?: string
   projectId?: string
   /** Whether to show a column marking entries included from other projects. */
@@ -104,6 +109,7 @@ export const SearchResults = React.memo<SearchResultsProps>(
     onSelectedChanged,
     title,
     getRowLink: getRowLinkOverride,
+    getRowDisabledReason,
     'data-testid': testID = 'search-results',
     PaperProps,
     projectId,
@@ -148,8 +154,16 @@ export const SearchResults = React.memo<SearchResultsProps>(
     }, [selected, apiQuery])
 
     const getRowLink = useCallback(
-      (row: EntryResponse) => getSearchResultRowLink(row.entry_id),
-      [],
+      (row: EntryResponse) =>
+        getRowLinkOverride
+          ? getRowLinkOverride(row)
+          : getSearchResultRowLink(row.entry_id),
+      [getRowLinkOverride],
+    )
+
+    const isDisabledRow = useCallback(
+      (row: EntryResponse) => !!getRowDisabledReason?.(row),
+      [getRowDisabledReason],
     )
 
     // `items` is the current format, the `options` dict (with include/exclude)
@@ -371,6 +385,8 @@ export const SearchResults = React.memo<SearchResultsProps>(
           paginationType='page'
           paginationAPIType='cursor'
           getRowLink={getRowLink}
+          isDisabledRow={isDisabledRow}
+          getRowTooltip={getRowDisabledReason}
           getRowLinkLabel={(row) => `Open entry ${row.entry_id}`}
           onRowHover={(row) => prefetchEntry(row.entry_id as string)}
           onRowHoverEnd={(row) => cancelEntryPrefetch(row.entry_id as string)}

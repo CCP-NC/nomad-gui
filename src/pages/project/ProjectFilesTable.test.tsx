@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event'
 import {act} from 'react'
 import {beforeEach, describe, expect, it, vi} from 'vitest'
 
+import {entryLinkProcessingMessage} from '../../components/project/entryLinkProcessing'
 import {DirectoryResponse} from '../../models/graphResponseModels'
 import {ENV} from '../../utils/env'
 import {renderWithRouter, waitFor} from '../../utils/test.helper'
@@ -427,6 +428,46 @@ describe('ProjectFilesTable – entry navigation', () => {
 
     expect(mockPrefetchEntry).toHaveBeenNthCalledWith(1, 'entry-id')
     expect(mockPrefetchEntry).toHaveBeenNthCalledWith(2, 'entry-id')
+  })
+
+  describe('while the project is processing', () => {
+    const processingProps = {
+      ...defaultProps,
+      data,
+      project: {...defaultProps.project, process_running: true},
+    }
+
+    it('disables the entry chip and explains why', async () => {
+      await renderWithRouter(<ProjectFilesTable {...processingProps} />)
+
+      expect(
+        screen.queryByRole('link', {name: 'open entry overview'}),
+      ).toBeNull()
+      const entryChip = screen.getByLabelText('open entry overview')
+      expect(entryChip).toHaveClass('Mui-disabled')
+
+      const user = userEvent.setup()
+      await user.hover(entryChip.parentElement!)
+      expect(await screen.findByRole('tooltip')).toHaveTextContent(
+        entryLinkProcessingMessage,
+      )
+      expect(mockPrefetchEntry).not.toHaveBeenCalled()
+
+      // Clicking the disabled chip does not open the file either
+      await user.click(entryChip.parentElement!)
+      expect(mockNavigate).not.toHaveBeenCalled()
+    })
+
+    it('disables the open entry menu item and explains why', async () => {
+      await renderWithRouter(<ProjectFilesTable {...processingProps} />)
+
+      const user = userEvent.setup()
+      await openRowMenu(user)
+      const openEntry = screen.getByRole('menuitem', {name: /open entry/i})
+      expect(openEntry).toHaveAttribute('aria-disabled', 'true')
+      expect(openEntry).toHaveTextContent(entryLinkProcessingMessage)
+      expect(openEntry).not.toHaveAttribute('href')
+    })
   })
 })
 

@@ -76,11 +76,7 @@ const enableProjectNameFuzzySearch = false
 export const ACTIONS_DEFAULT_PAGE_SIZE = 20
 
 export type PersonalAccessTokenSummaryFilter =
-  | 'all'
-  | 'active'
-  | 'revoked'
-  | 'expired'
-  | 'expiringSoon'
+  'all' | 'active' | 'revoked' | 'expired' | 'expiringSoon'
 
 export type PersonalAccessTokensSearch = {
   order_by?: string
@@ -306,8 +302,7 @@ export function applyServerLayoutGraphResponse(
   archiveOverride?: ReturnType<typeof getArchive>,
 ) {
   const entryData = graphResponse.entries?.[entryId] as
-    | (EntryResponse & EntryLayoutState)
-    | undefined
+    (EntryResponse & EntryLayoutState) | undefined
   if (!entryData?.archive) {
     return
   }
@@ -853,8 +848,7 @@ export async function fetchArchiveStructure(
     ),
   )
   const entry = (response?.source ?? response)?.entries?.[entryId] as
-    | EntryResponse
-    | undefined
+    EntryResponse | undefined
   archive.mergeSource((entry?.archive ?? {}) as MSectionResponse)
   return {entryId, nodeId, page}
 }
@@ -1348,11 +1342,15 @@ export function getNorthToolsOptions(api: Api) {
   })
 }
 
-export function getSearchEntriesOptions(api: Api, search: RequestBody) {
+export function getSearchEntriesOptions(
+  api: Api,
+  search: RequestBody,
+  noLoading: boolean = false,
+) {
   return queryOptions({
     queryKey: queryKeys.searchEntries(search),
     staleTime: shortStaleTime,
-    queryFn: () => api.query(search, {returnRequest: true}),
+    queryFn: () => api.query(search, {returnRequest: true, noLoading}),
   })
 }
 

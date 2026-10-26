@@ -200,6 +200,11 @@ function getSearchErrorMessage(error: unknown): string {
     : 'Search failed. Please try again.'
 }
 
+export type SearchCallOptions = {
+  /** Skip the app-wide loading indicator, e.g. for background refreshes. */
+  noLoading?: boolean
+}
+
 type HitsRequest = {
   query: any
   pagination: any
@@ -1857,6 +1862,7 @@ const SearchContextInner = React.memo(
         callbackAgg: any = undefined,
         callbackHits: any = undefined,
         global: any = true,
+        options: SearchCallOptions = {},
       ) => {
         if (!api) return
 
@@ -1986,7 +1992,7 @@ const SearchContextInner = React.memo(
         apiQueue.current.push(timestamp)
         setApiQuery(search?.query)
         queryClient
-          .fetchQuery(getSearchEntriesOptions(api, search))
+          .fetchQuery(getSearchEntriesOptions(api, search, options.noLoading))
           .then((response: any) => {
             return resolve({
               response,
@@ -2053,6 +2059,7 @@ const SearchContextInner = React.memo(
         callbackHits: any = undefined,
         forceUpdate: any = false,
         global: any = true,
+        options: SearchCallOptions = {},
       ) => {
         if (disableUpdate.current) {
           disableUpdate.current = false
@@ -2102,6 +2109,7 @@ const SearchContextInner = React.memo(
               callbackAgg,
               callbackHits,
               global,
+              options,
             )
           } else {
             apiCallDebounced(
@@ -2116,6 +2124,7 @@ const SearchContextInner = React.memo(
               callbackAgg,
               callbackHits,
               global,
+              options,
             )
           }
         } else {
@@ -2126,51 +2135,71 @@ const SearchContextInner = React.memo(
       [apiCall, apiCallDebounced, filtersData],
     )
 
+    const handleAggsResponse = useCallback(
+      (data: any, error: any, update: any) =>
+        update && !error && updateAggsResponse(data),
+      [updateAggsResponse],
+    )
+
+    const handleHitsResponse = useCallback(
+      (results: any, error: any, update: any, search: any) => {
+        if (!update) return
+        if (error) {
+          setSearchError(getSearchErrorMessage(error))
+          setResults({pagination: {}, loading: false})
+          return
+        }
+
+        setSearchError(undefined)
+        setApiData(results.response)
+        const normalized = normalizeSearchResults(results)
+        const extend = search?.pagination?.page_after_value
+        setResults((old: any) => {
+          const newResults: any = old ? {...old} : {}
+          const duplicatePage =
+            !!extend && old?.pagination?.page_after_value === extend
+          if (extend && !duplicatePage) {
+            newResults.data = appendUniqueSearchResults(
+              newResults.data || [],
+              normalized.data,
+            )
+          } else if (extend) {
+            newResults.data = newResults.data || []
+          } else {
+            newResults.data = normalized.data
+          }
+          newResults.pagination = combinePagination(
+            search.pagination,
+            normalized.pagination,
+          )
+          newResults.setPagination = setPagination
+          newResults.loading = false
+          return newResults
+        })
+      },
+      [setPagination, setResults, setSearchError, setApiData],
+    )
+
+    // The arguments of the latest search, used to repeat it on refresh
+    const latestSearch = useRef({
+      query,
+      aggs,
+      pagination,
+      required,
+      resultsUsed,
+    })
+
     // When query, aggregation or pagination changes, update the search context
     useEffect(() => {
+      latestSearch.current = {query, aggs, pagination, required, resultsUsed}
       apiCallInterMediate(
         query,
         aggs,
         pagination,
         required,
         resultsUsed,
-        (data: any, error: any, update: any) =>
-          update && !error && updateAggsResponse(data),
-        (results: any, error: any, update: any, search: any) => {
-          if (!update) return
-          if (error) {
-            setSearchError(getSearchErrorMessage(error))
-            setResults({pagination: {}, loading: false})
-            return
-          }
-
-          setSearchError(undefined)
-          setApiData(results.response)
-          const normalized = normalizeSearchResults(results)
-          const extend = search?.pagination?.page_after_value
-          setResults((old: any) => {
-            const newResults: any = old ? {...old} : {}
-            const duplicatePage =
-              !!extend && old?.pagination?.page_after_value === extend
-            if (extend && !duplicatePage) {
-              newResults.data = appendUniqueSearchResults(
-                newResults.data || [],
-                normalized.data,
-              )
-            } else if (extend) {
-              newResults.data = newResults.data || []
-            } else {
-              newResults.data = normalized.data
-            }
-            newResults.pagination = combinePagination(
-              search.pagination,
-              normalized.pagination,
-            )
-            newResults.setPagination = setPagination
-            newResults.loading = false
-            return newResults
-          })
-        },
+        handleAggsResponse,
+        handleHitsResponse,
         false,
         true,
       )
@@ -2181,74 +2210,34 @@ const SearchContextInner = React.memo(
       required,
       resultsUsed,
       apiCallInterMediate,
-      updateAggsResponse,
-      setPagination,
-      setResults,
-      setApiData,
+      handleAggsResponse,
+      handleHitsResponse,
     ])
+
+    // Repeats the latest search, e.g. when the searched data has changed
+    const refresh = useCallback(
+      (options?: SearchCallOptions) => {
+        const {query, aggs, pagination, required, resultsUsed} =
+          latestSearch.current
+        apiCallInterMediate(
+          query,
+          aggs,
+          pagination,
+          required,
+          resultsUsed,
+          handleAggsResponse,
+          handleHitsResponse,
+          true,
+          true,
+          options,
+        )
+      },
+      [apiCallInterMediate, handleAggsResponse, handleHitsResponse],
+    )
 
     // The context contains a set of functions that can be used to hook into
     // different data.
     const values = useMemo(() => {
-      // Hook for refreshing the results.
-      const useRefresh = () => {
-        const query = useQuery()
-        const aggs = useAggs()
-        const pagination = usePagination()
-        const required = useRequired()
-        const resultsUsed = useResultsUsed()
-
-        const refresh = useCallback(() => {
-          apiCallInterMediate(
-            query,
-            aggs,
-            pagination,
-            required,
-            resultsUsed,
-            (data: any, error: any, update: any) =>
-              update && !error && updateAggsResponse(data),
-            (results: any, error: any, update: any, search: any) => {
-              if (!update) return
-              if (error) {
-                setSearchError(getSearchErrorMessage(error))
-                setResults({pagination: {}, loading: false})
-                return
-              }
-
-              setSearchError(undefined)
-              setApiData(results.response)
-              const normalized = normalizeSearchResults(results)
-              const extend = search?.pagination?.page_after_value
-              setResults((old: any) => {
-                const newResults: any = old ? {...old} : {}
-                const duplicatePage =
-                  !!extend && old?.pagination?.page_after_value === extend
-                if (extend && !duplicatePage) {
-                  newResults.data = appendUniqueSearchResults(
-                    newResults.data || [],
-                    normalized.data,
-                  )
-                } else if (extend) {
-                  newResults.data = newResults.data || []
-                } else {
-                  newResults.data = normalized.data
-                }
-                newResults.pagination = combinePagination(
-                  search.pagination,
-                  normalized.pagination,
-                )
-                newResults.setPagination = setPagination
-                newResults.loading = false
-                return newResults
-              })
-            },
-            true,
-            true,
-          )
-        }, [aggs, pagination, required, query, resultsUsed])
-        return refresh
-      }
-
       // Hook for imperatively requesting aggregation data. By using this hook you
       // can track the state of individual calls and perform callbacks.
       const useAggCall = (name: any, id: any) => {
@@ -2508,7 +2497,7 @@ const SearchContextInner = React.memo(
         useFilterState,
         useFilters,
         useResetFilters,
-        useRefresh,
+        refresh,
         useFilterLocked,
         useFiltersLocked,
         useFiltersLockedState,
@@ -2585,6 +2574,7 @@ const SearchContextInner = React.memo(
       useSetFilters,
       useUpdateFilter,
       apiCallInterMediate,
+      refresh,
       apiCall,
       aggsFamily,
       updateAggsResponse,

@@ -13,12 +13,18 @@ import {DType} from '../../legacy/utils'
 import {mockTools, mockWindowOpen, northApiMock} from '../north/northTestUtils'
 import UnitProvider from '../units/UnitProvider'
 import {SearchContext} from './SearchContext'
-import {SearchResults} from './SearchResults'
+import {SearchResults, SearchResultsProps} from './SearchResults'
 
 vi.mock('../routing/useRoute', () => ({
   default: () => ({
     navigate: vi.fn(),
   }),
+}))
+
+const mockNavigate = vi.fn()
+vi.mock('@tanstack/react-router', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@tanstack/react-router')>()),
+  useNavigate: () => mockNavigate,
 }))
 
 vi.mock('../../hooks/useTools', () => ({
@@ -447,5 +453,80 @@ describe('test row actions', () => {
         'north/voila?upload_id=test_upload_id',
       )
     })
+  })
+})
+
+describe('test row links', () => {
+  const processingMessage = 'This project is still processing.'
+
+  beforeEach(() => {
+    vi.clearAllMocks()
+  })
+
+  const renderResults = (props: SearchResultsProps = {}) => {
+    const queryClient = new QueryClient()
+    const ui = (props: SearchResultsProps) => (
+      <QueryClientProvider client={queryClient}>
+        <Provider>
+          <UnitProvider>
+            <SearchContext
+              id='entries'
+              initialSearchQuantities={initialSearchQuantities}
+              initialColumns={[{search_quantity: 'my_boolean', selected: true}]}
+            >
+              <SearchResults {...props} />
+            </SearchContext>
+          </UnitProvider>
+        </Provider>
+      </QueryClientProvider>
+    )
+    const {rerender} = render(ui(props))
+    return {rerender: (props: SearchResultsProps) => rerender(ui(props))}
+  }
+
+  test('links rows relatively by default', async () => {
+    renderResults()
+    await userEvent.click(screen.getByText('True'))
+    expect(mockNavigate).toHaveBeenCalledWith({to: 'entry-1'})
+  })
+
+  test('uses the row link override', async () => {
+    renderResults({
+      getRowLink: (row) => ({to: `/apps/entries/${row.entry_id}`}),
+    })
+    await userEvent.click(screen.getByText('True'))
+    expect(mockNavigate).toHaveBeenCalledWith({to: '/apps/entries/entry-1'})
+  })
+
+  test('does not show a tooltip for enabled rows', async () => {
+    renderResults({getRowDisabledReason: () => undefined})
+    const row = screen.getByRole('row', {name: 'Open entry entry-1'})
+    await userEvent.hover(row)
+    expect(screen.queryByRole('tooltip')).toBeNull()
+  })
+
+  test('disables rows with a reason and shows it when hovering the row', async () => {
+    const {rerender} = renderResults({
+      getRowDisabledReason: () => processingMessage,
+    })
+
+    expect(screen.queryByRole('row', {name: 'Open entry entry-1'})).toBeNull()
+    await userEvent.click(screen.getByText('True'))
+    expect(mockNavigate).not.toHaveBeenCalled()
+
+    await userEvent.hover(screen.getByText('True'))
+    expect(await screen.findByRole('tooltip')).toHaveTextContent(
+      processingMessage,
+    )
+
+    await userEvent.unhover(screen.getByText('True'))
+    await waitFor(() => expect(screen.queryByRole('tooltip')).toBeNull())
+
+    // The tooltip closes by itself once the hovered row is no longer disabled
+    await userEvent.hover(screen.getByText('True'))
+    await screen.findByRole('tooltip')
+    rerender({getRowDisabledReason: () => undefined})
+    await waitFor(() => expect(screen.queryByRole('tooltip')).toBeNull())
+    expect(screen.getByRole('row', {name: 'Open entry entry-1'})).toBeVisible()
   })
 })

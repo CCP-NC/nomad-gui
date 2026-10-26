@@ -24,7 +24,10 @@ export type GraphResponseWithSource = GraphResponse & {
 }
 
 export type Api = {
-  query(search: RequestBody, config: {returnRequest: boolean}): Promise<unknown>
+  query(
+    search: RequestBody,
+    config: {returnRequest: boolean; noLoading?: boolean},
+  ): Promise<unknown>
   suggestions(
     quantities: {name: string; size?: number}[],
     input: string,

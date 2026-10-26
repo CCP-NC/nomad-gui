@@ -5,6 +5,7 @@ import {Provider} from 'jotai'
 import {useMemo} from 'react'
 import {describe, expect, it, vi} from 'vitest'
 
+import {queryKeys} from '../../api/queryKeys'
 import {Filter} from '../../legacy/components/search/Filter'
 import {DType} from '../../legacy/utils'
 import UnitProvider from '../units/UnitProvider'
@@ -39,6 +40,23 @@ function ResultsProbe() {
     <output data-testid='results-state'>
       {JSON.stringify({data, pagination})}
     </output>
+  )
+}
+
+function RefreshProbe({queryClient}: {queryClient: QueryClient}) {
+  const {refresh} = useSearchContext()
+  return (
+    <button
+      onClick={async () => {
+        await queryClient.invalidateQueries({
+          queryKey: queryKeys.searchEntriesAll,
+          refetchType: 'none',
+        })
+        refresh({noLoading: true})
+      }}
+    >
+      refresh
+    </button>
   )
 }
 
@@ -86,6 +104,53 @@ describe('SearchContext results lifecycle', () => {
       {entry_id: 'entry-2'},
       {entry_id: 'entry-3'},
     ])
+  })
+
+  it('refreshes cached results without the loading indicator', async () => {
+    let resultData = [{entry_id: 'entry-1'}]
+    api.query.mockImplementation(async (search) => ({
+      response: {
+        data: resultData,
+        pagination: {
+          page_size: search.pagination.page_size,
+          total: resultData.length,
+        },
+        aggregations: {},
+      },
+    }))
+
+    const queryClient = new QueryClient({
+      defaultOptions: {queries: {retry: false}},
+    })
+    render(
+      <QueryClientProvider client={queryClient}>
+        <Provider>
+          <UnitProvider>
+            <SearchContext
+              initialSearchQuantities={{}}
+              initialColumns={[{search_quantity: 'entry_id', selected: true}]}
+              initialPagination={{page_size: 20}}
+            >
+              <ResultsProbe />
+              <RefreshProbe queryClient={queryClient} />
+            </SearchContext>
+          </UnitProvider>
+        </Provider>
+      </QueryClientProvider>,
+    )
+    await waitFor(() =>
+      expect(screen.getByTestId('results-state')).toHaveTextContent('entry-1'),
+    )
+    expect(api.query).toHaveBeenCalledTimes(1)
+    expect(api.query.mock.calls[0][1]).not.toMatchObject({noLoading: true})
+
+    resultData = [{entry_id: 'entry-1'}, {entry_id: 'entry-2'}]
+    await userEvent.click(screen.getByRole('button', {name: 'refresh'}))
+    await waitFor(() =>
+      expect(screen.getByTestId('results-state')).toHaveTextContent('entry-2'),
+    )
+    expect(api.query).toHaveBeenCalledTimes(2)
+    expect(api.query.mock.calls[1][1]).toMatchObject({noLoading: true})
   })
 
   it('requests hits after an aggregation-only request completes first', async () => {

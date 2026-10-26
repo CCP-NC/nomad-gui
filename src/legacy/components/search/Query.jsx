@@ -461,10 +461,9 @@ const useQueryStyles = makeStyles((theme) => ({
  * Displays the current query and actions for it.
  */
 const Query = React.memo(() => {
-  const {useResetFilters, useRefresh, useApiData} = useSearchContext()
+  const {useResetFilters, refresh, useApiData} = useSearchContext()
   const styles = useQueryStyles()
   const resetFilters = useResetFilters()
-  const refresh = useRefresh()
   const apiData = useApiData()
 
   return (

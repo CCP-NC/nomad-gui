@@ -1,12 +1,12 @@
 import {
   Box,
   Button,
-  createTheme,
   TableCellProps,
   TextFieldProps,
   Theme,
   ThemeProvider,
   Typography,
+  createTheme,
   useTheme,
 } from '@mui/material'
 import {Stack} from '@mui/system'
@@ -38,6 +38,7 @@ import {
   useCallback,
   useEffect,
   useMemo,
+  useRef,
   useState,
 } from 'react'
 
@@ -45,6 +46,7 @@ import {parseFromValuesOrFunc} from '../../utils/utils'
 import {MoreVertIcon} from '../misc/icons'
 import styles from './ControlledDataTable.module.css'
 import RowContextMenu from './RowContextMenu'
+import RowTooltip, {RowTooltipHandle} from './RowTooltip'
 import TableText from './TableText'
 import {
   RowLink,
@@ -152,6 +154,8 @@ export type TableProps<TData extends BaseTableData> = {
    * rows cannot be clicked and their context menu is disabled.
    */
   isDisabledRow?: (data: TData) => boolean
+  /** If defined, rows show the returned tooltip while hovered. */
+  getRowTooltip?: (data: TData) => ReactNode | undefined
   /** The items for the row's context menu. */
   rowContextMenuItems?: (data: TData) => ReactNode[]
   /** Additional row actions, rendered in front of the rows context menu button. */
@@ -247,6 +251,7 @@ export default function ControlledDataTable<TData extends Record<string, any>>({
   noDataMessage,
   getRowId,
   isDisabledRow = () => false,
+  getRowTooltip,
   onPaginationChange,
   onSelectedChange,
   pagination,
@@ -276,6 +281,11 @@ export default function ControlledDataTable<TData extends Record<string, any>>({
 
   const theme = useTheme()
   const buildRowNavigation = useRowNavigation()
+  const rowTooltip = useRef<RowTooltipHandle>(null)
+  const getRowTooltipTitle = useCallback(
+    (data: unknown) => getRowTooltip?.(data as TData),
+    [getRowTooltip],
+  )
   const enhancedColumns: MRT_ColumnDef<TData>[] = useMemo(() => {
     return columns.map((column) => {
       const originalColumn = format(column)
@@ -761,11 +771,22 @@ export default function ControlledDataTable<TData extends Record<string, any>>({
       const link = !disabled ? getRowLink?.(row.original) : undefined
       const navHandlers = link ? buildRowNavigation(link) : undefined
       const clickable = !disabled && !!(link || onRowClick)
+      const hasTooltip = !!getRowTooltip?.(row.original)
+      const showTooltip = (event: React.MouseEvent<HTMLTableRowElement>) =>
+        rowTooltip.current?.show(event.currentTarget, row.original)
       const hoverHandler =
-        onRowHover && !disabled ? () => onRowHover(row.original) : undefined
+        (onRowHover && !disabled) || hasTooltip
+          ? (event: React.MouseEvent<HTMLTableRowElement>) => {
+              if (!disabled) onRowHover?.(row.original)
+              if (hasTooltip) showTooltip(event)
+            }
+          : undefined
       const hoverEndHandler =
-        onRowHoverEnd && !disabled
-          ? () => onRowHoverEnd(row.original)
+        (onRowHoverEnd && !disabled) || hasTooltip
+          ? () => {
+              if (!disabled) onRowHoverEnd?.(row.original)
+              if (hasTooltip) rowTooltip.current?.hide()
+            }
           : undefined
       const focusHandler =
         onRowFocus && !disabled ? () => onRowFocus(row.original) : undefined
@@ -852,6 +873,9 @@ export default function ControlledDataTable<TData extends Record<string, any>>({
   return (
     <ThemeProvider theme={tableTheme}>
       <MaterialReactTable table={table} />
+      {getRowTooltip && (
+        <RowTooltip ref={rowTooltip} getTitle={getRowTooltipTitle} />
+      )}
     </ThemeProvider>
   )
 }

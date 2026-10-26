@@ -31,6 +31,10 @@ import {
 } from '../../components/misc/icons'
 import useSelect from '../../components/navigation/useSelect'
 import {PageActions} from '../../components/page/PageActions'
+import {
+  entryLinkProcessingMessage,
+  isEntryLinkDisabled,
+} from '../../components/project/entryLinkProcessing'
 import {useProjectAutoReprocess} from '../../components/project/useProjectAutoReprocess'
 import {encodeURIPath, getRawFileUrl} from '../../components/routing/utils'
 import {useSnackbar} from '../../components/snackbar/useSnackbar'
@@ -42,7 +46,11 @@ import {isOverwriteConflictError} from '../../components/upload/uploadErrors'
 import useAuth from '../../hooks/useAuth'
 import useEntryServerLayoutPrefetch from '../../hooks/useEntryServerLayoutPrefetch'
 import {usePermissions} from '../../hooks/usePermissions'
-import {DirectoryResponse, FileResponse} from '../../models/graphResponseModels'
+import {
+  DirectoryResponse,
+  FileResponse,
+  UploadResponse,
+} from '../../models/graphResponseModels'
 import {refreshBrowserAuth} from '../../utils/authCookie'
 import {ENV} from '../../utils/env'
 import {getParentFolderPath} from '../../utils/filePaths'
@@ -56,9 +64,21 @@ import ProjectFilesDeleteDialog, {
 import {DirectoryOrFileIcon} from './ProjectFilesNav'
 import ProjectFilesRenameFileOrFolder from './ProjectFilesRenameFileOrFolder'
 
+const entryChipLabel = (
+  <Box sx={{display: 'inline-flex', alignItems: 'center', gap: 0.5}}>
+    entry
+    <OpenInNewIcon
+      fontSize='small'
+      sx={(theme: Theme) => ({
+        color: `${theme.palette.primary.contrastText} !important`,
+      })}
+    />
+  </Box>
+)
+
 type ProjectFilesTableProps = {
   projectId: string
-  project: PermissionsData
+  project: PermissionsData & Pick<UploadResponse, 'process_running'>
   path: string
   navigatePath?: (path: string) => string
   data: DirectoryResponse | FileResponse
@@ -121,6 +141,7 @@ export default function ProjectFilesTable({
   const {isPage, entity} = useSelect()
   const {prefetchEntry} = useEntryServerLayoutPrefetch()
   const {canWrite} = usePermissions(project)
+  const entryLinksDisabled = isEntryLinkDisabled(project)
   const encodedPath = encodeURIPath(path)
   const [batchProgress, setBatchProgress] = useState<number | null>(null)
   const [dirProgress, setDirProgress] = useState<number | null>(null)
@@ -323,37 +344,36 @@ export default function ProjectFilesTable({
               <Box
                 sx={{display: 'inline-flex', alignItems: 'center', gap: 0.25}}
               >
-                <Chip
-                  component={Link}
-                  to={`/projects/${projectId}/entries/${cell.row.original.entry.entry_id}`}
-                  color='primary'
-                  onMouseEnter={() =>
-                    prefetchEntry(cell.row.original.entry?.entry_id)
-                  }
-                  onFocus={() =>
-                    prefetchEntry(cell.row.original.entry?.entry_id)
-                  }
-                  label={
-                    <Box
-                      sx={{
-                        display: 'inline-flex',
-                        alignItems: 'center',
-                        gap: 0.5,
-                      }}
-                    >
-                      entry
-                      <OpenInNewIcon
-                        fontSize='small'
-                        sx={(theme: Theme) => ({
-                          color: `${theme.palette.primary.contrastText} !important`,
-                        })}
+                {entryLinksDisabled ? (
+                  // The span keeps clicks on the disabled chip from opening the file
+                  <Tooltip title={entryLinkProcessingMessage}>
+                    <span onClick={(event) => event.stopPropagation()}>
+                      <Chip
+                        color='primary'
+                        label={entryChipLabel}
+                        aria-label='open entry overview'
+                        size='small'
+                        disabled
                       />
-                    </Box>
-                  }
-                  clickable
-                  aria-label='open entry overview'
-                  size='small'
-                />
+                    </span>
+                  </Tooltip>
+                ) : (
+                  <Chip
+                    component={Link}
+                    to={`/projects/${projectId}/entries/${cell.row.original.entry.entry_id}`}
+                    color='primary'
+                    onMouseEnter={() =>
+                      prefetchEntry(cell.row.original.entry?.entry_id)
+                    }
+                    onFocus={() =>
+                      prefetchEntry(cell.row.original.entry?.entry_id)
+                    }
+                    label={entryChipLabel}
+                    clickable
+                    aria-label='open entry overview'
+                    size='small'
+                  />
+                )}
               </Box>
             )}
           </Box>
@@ -367,7 +387,7 @@ export default function ProjectFilesTable({
         Cell: ({cell}) => approxInteger(cell.getValue<number>()),
       },
     ],
-    [prefetchEntry, projectId],
+    [entryLinksDisabled, prefetchEntry, projectId],
   )
 
   const rowContextMenuItems = useCallback(
@@ -442,25 +462,43 @@ export default function ProjectFilesTable({
       ]
       if (row.entry) {
         contextMenuItems.unshift(
-          <MenuItem
-            key='open entry'
-            component={Link}
-            to={
-              row.entry
-                ? `/projects/${projectId}/entries/${row.entry.entry_id}`
-                : '#'
-            }
-          >
-            <ListItemIcon>
-              <ArticleOutlinedIcon fontSize='small' />
-            </ListItemIcon>
-            <ListItemText>Open entry</ListItemText>
-          </MenuItem>,
+          entryLinksDisabled ? (
+            // Disabled menu items cannot show a tooltip, hence the secondary text
+            <MenuItem key='open entry' disabled>
+              <ListItemIcon>
+                <ArticleOutlinedIcon fontSize='small' />
+              </ListItemIcon>
+              <ListItemText
+                primary='Open entry'
+                secondary={entryLinkProcessingMessage}
+                slotProps={{secondary: {sx: {whiteSpace: 'normal'}}}}
+              />
+            </MenuItem>
+          ) : (
+            <MenuItem
+              key='open entry'
+              component={Link}
+              to={`/projects/${projectId}/entries/${row.entry.entry_id}`}
+            >
+              <ListItemIcon>
+                <ArticleOutlinedIcon fontSize='small' />
+              </ListItemIcon>
+              <ListItemText>Open entry</ListItemText>
+            </MenuItem>
+          ),
         )
       }
       return contextMenuItems
     },
-    [canWrite, navigatePath, projectId, handleDownload, isLoading, path],
+    [
+      canWrite,
+      entryLinksDisabled,
+      navigatePath,
+      projectId,
+      handleDownload,
+      isLoading,
+      path,
+    ],
   )
 
   const toolbarSelectActions = useCallback(

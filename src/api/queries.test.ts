@@ -586,11 +586,7 @@ describe('getPersonalAccessTokensOptions', () => {
           page: 1,
           page_size: 15,
           summaryFilter: summaryFilter as
-            | 'all'
-            | 'active'
-            | 'revoked'
-            | 'expired'
-            | 'expiringSoon',
+            'all' | 'active' | 'revoked' | 'expired' | 'expiringSoon',
         }).queryFn!(undefined as never)
 
         const calledUrl = api.get.mock.calls[0][0] as string
@@ -901,8 +897,25 @@ describe('getSearchEntriesOptions', () => {
     const result = await getSearchEntriesOptions(api as never, search as never)
       .queryFn!(undefined as never)
 
-    expect(api.query).toHaveBeenCalledWith(search, {returnRequest: true})
+    expect(api.query).toHaveBeenCalledWith(search, {
+      returnRequest: true,
+      noLoading: false,
+    })
     expect(result).toBe(expectedResponse)
+  })
+
+  it('can skip the loading indicator', async () => {
+    const api = {query: vi.fn().mockResolvedValue({})}
+    const search = {query: {entry_type: 'Sample'}}
+
+    await getSearchEntriesOptions(api as never, search as never, true).queryFn!(
+      undefined as never,
+    )
+
+    expect(api.query).toHaveBeenCalledWith(search, {
+      returnRequest: true,
+      noLoading: true,
+    })
   })
 
   it('uses a cache key that includes the search body', () => {
