@@ -1,16 +1,19 @@
+import {MenuItem} from '@mui/material'
 import {
+  Link,
   Outlet,
   createMemoryHistory,
   createRootRoute,
   createRoute,
   createRouter,
 } from '@tanstack/react-router'
-import {act, screen} from '@testing-library/react'
+import {act, screen, waitFor} from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import {useState} from 'react'
 import {describe, expect, it, vi} from 'vitest'
 
 import {renderRouterProvider} from '../../utils/test.helper'
+import RowContextMenu from '../table/RowContextMenu'
 import KeepAliveOutlet from './KeepAliveOutlet'
 
 // jsdom does not implement scrolling; the router's scroll restoration calls
@@ -18,6 +21,7 @@ import KeepAliveOutlet from './KeepAliveOutlet'
 window.scrollTo = vi.fn()
 
 const appRender = vi.fn()
+const layoutMount = vi.fn()
 
 function CounterPage({testId}: {testId: string}) {
   const [count, setCount] = useState(0)
@@ -48,26 +52,39 @@ function createTestRouter(initialPath: string) {
     path: '/entry',
     component: () => <CounterPage testId='entry' />,
   })
-  // Layout route with keep-alive and nested tabs, mirroring the project page.
+  // Layout route with nested tabs, mirroring the project page: only the
+  // entries tab opts in to keep-alive.
   const layoutRoute = createRoute({
     getParentRoute: () => rootRoute,
     path: '/project/$projectId',
-    staticData: {keepAlive: true},
-    component: () => (
-      <div data-testid='layout'>
-        <Outlet />
-      </div>
-    ),
+    component: function ProjectLayout() {
+      useState(layoutMount)
+      return (
+        <div data-testid='layout'>
+          <Outlet />
+        </div>
+      )
+    },
   })
   const entriesTabRoute = createRoute({
     getParentRoute: () => layoutRoute,
     path: '/entries',
+    staticData: {keepAlive: true},
     component: () => <CounterPage testId='entries-tab' />,
   })
   const filesTabRoute = createRoute({
     getParentRoute: () => layoutRoute,
     path: '/files',
-    component: () => <CounterPage testId='files-tab' />,
+    component: () => (
+      <>
+        <CounterPage testId='files-tab' />
+        <RowContextMenu>
+          <MenuItem component={Link} to={'/entry' as never}>
+            Open entry
+          </MenuItem>
+        </RowContextMenu>
+      </>
+    ),
   })
   // Keep-alive route whose match id varies with search params via loaderDeps.
   const searchRoute = createRoute({
@@ -181,7 +198,7 @@ describe('KeepAliveOutlet', () => {
     expect(screen.getByTestId('app-b-count')).toHaveTextContent('2')
   })
 
-  it('preserves a nested tab when keep-alive is set on its layout route', async () => {
+  it('keeps the layout alive when left from an opted-in nested route', async () => {
     const user = userEvent.setup()
     const router = await renderRouter('/project/p1/entries')
 
@@ -198,6 +215,53 @@ describe('KeepAliveOutlet', () => {
     await navigate(router, '/project/p1/entries')
     expect(screen.getByTestId('entries-tab-count')).toHaveTextContent('1')
     expect(screen.getByTestId('entries-tab')).toBeVisible()
+    expect(layoutMount).toHaveBeenCalledTimes(1)
+  })
+
+  it('does not keep the layout alive when left from another nested route', async () => {
+    const user = userEvent.setup()
+    const router = await renderRouter('/project/p1/files')
+
+    await user.click(await screen.findByText('increment files-tab'))
+    await navigate(router, '/entry')
+    await screen.findByTestId('entry')
+    expect(screen.queryByTestId('layout')).not.toBeInTheDocument()
+
+    await navigate(router, '/project/p1/files')
+    expect(await screen.findByTestId('files-tab-count')).toHaveTextContent('0')
+    expect(layoutMount).toHaveBeenCalledTimes(2)
+  })
+
+  it('switches between nested routes without remounting the layout', async () => {
+    const router = await renderRouter('/project/p1/files')
+    await screen.findByTestId('files-tab')
+
+    await navigate(router, '/project/p1/entries')
+    await screen.findByTestId('entries-tab')
+    await navigate(router, '/project/p1/files')
+    await screen.findByTestId('files-tab')
+    await navigate(router, '/project/p1/entries')
+    await screen.findByTestId('entries-tab')
+    expect(layoutMount).toHaveBeenCalledTimes(1)
+  })
+
+  it('leaves no overlay on screen after a row menu link', async () => {
+    const user = userEvent.setup()
+    const {container} = await renderRouterProvider(
+      createTestRouter('/project/p1/files'),
+    )
+
+    await user.click(await screen.findByRole('button', {name: 'Row actions'}))
+    await user.click(await screen.findByRole('menuitem', {name: 'Open entry'}))
+    await screen.findByTestId('entry')
+
+    // The menu closes with an exit transition, which a frozen page could not
+    // finish: its portaled backdrop would block the new page.
+    await waitFor(() => {
+      expect(document.querySelector('.MuiModal-root')).toBeNull()
+      expect(document.body.style.overflow).not.toBe('hidden')
+      expect(container).not.toHaveAttribute('aria-hidden')
+    })
   })
 
   it('lets nested tabs switch normally inside a revived layout', async () => {
@@ -217,6 +281,7 @@ describe('KeepAliveOutlet', () => {
     expect(await screen.findByTestId('entries-tab-count')).toHaveTextContent(
       '0',
     )
+    expect(layoutMount).toHaveBeenCalledTimes(1)
   })
 
   it('keeps one cache entry when loaderDeps change the match id', async () => {

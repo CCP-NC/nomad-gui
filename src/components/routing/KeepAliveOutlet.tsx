@@ -1,4 +1,4 @@
-import {Outlet, useMatches} from '@tanstack/react-router'
+import {AnyRoute, Outlet, useMatches, useRouter} from '@tanstack/react-router'
 import {PropsWithChildren, useEffect, useRef, useState} from 'react'
 
 import {Freeze} from './Freeze'
@@ -12,13 +12,39 @@ const MAX_KEEP_ALIVE_ENTRIES = 3
 
 interface ChildMatch {
   key: string
+  /** Whether the route has a cache slot, see {@link keepAliveSlots}. */
   keepAlive: boolean
+  /** Whether leaving the route now would keep it alive. */
+  retain: boolean
   hasError: boolean
 }
 
 interface CacheEntry {
   key: string
   lastActive: number
+}
+
+const slotsByRouter = new WeakMap<object, Set<string>>()
+
+/**
+ * The ids of the top-level routes that render through a keep-alive cache
+ * slot: those that opt in themselves or have a descendant route that does.
+ */
+function keepAliveSlots(router: {routesById: object}) {
+  let slots = slotsByRouter.get(router)
+  if (!slots) {
+    slots = new Set()
+    for (const route of Object.values(router.routesById) as AnyRoute[]) {
+      if (route.isRoot || !route.options.staticData?.keepAlive) continue
+      let topLevel = route
+      while (topLevel.parentRoute && !topLevel.parentRoute.isRoot) {
+        topLevel = topLevel.parentRoute
+      }
+      slots.add(topLevel.id)
+    }
+    slotsByRouter.set(router, slots)
+  }
+  return slots
 }
 
 /**
@@ -35,10 +61,13 @@ interface CacheEntry {
  * so the outlet reconciles the same component tree in place and state
  * survives.
  *
- * Keep-alive can also be set on a layout route (e.g. the project page):
- * the whole layout subtree, including whichever nested child route is
- * active, is then preserved. Navigation between the layout's own children
- * happens inside the live subtree and behaves as usual.
+ * Keep-alive can also be set on a nested route (e.g. the entries tab of the
+ * project page). Its top-level ancestor then renders through a cache slot,
+ * but is only kept alive when left while the opted-in route is active; left
+ * from any other child route, it unmounts as with a plain outlet. Caching
+ * always happens at the top-level match, as only the root outlet survives
+ * navigations to routes outside the layout. Navigation between the layout's
+ * own children happens inside the live subtree and behaves as usual.
  *
  * Cache entries are keyed by routeId + pathname rather than match id:
  * match ids also contain a hash of `loaderDeps`, which would fragment the
@@ -46,6 +75,7 @@ interface CacheEntry {
  */
 export default function KeepAliveOutlet() {
   'use no memo'
+  const slots = keepAliveSlots(useRouter())
 
   // The match this outlet renders: matches[0] is the root match, matches[1]
   // its direct child. All top-level routes are direct children of the root
@@ -56,7 +86,10 @@ export default function KeepAliveOutlet() {
       return match
         ? {
             key: `${match.routeId}|${match.pathname}`,
-            keepAlive: !!match.staticData.keepAlive,
+            keepAlive: slots.has(match.routeId),
+            retain: matches
+              .slice(1)
+              .some((descendant) => !!descendant.staticData.keepAlive),
             hasError: match.status === 'error',
           }
         : undefined
@@ -75,11 +108,13 @@ export default function KeepAliveOutlet() {
     setPrevChild(child)
     if (departing !== undefined || (child?.keepAlive && !prevChild)) {
       setEntries((prev) => {
-        // An errored route must not be revived: drop it so that returning to
-        // it remounts and retries from scratch.
-        let next = departing?.hasError
-          ? prev.filter((entry) => entry.key !== departing.key)
-          : prev
+        // A route left from a child that does not opt in is not kept alive,
+        // and an errored route must not be revived: drop it so that returning
+        // to it remounts (and retries) from scratch.
+        let next =
+          departing && (departing.hasError || !departing.retain)
+            ? prev.filter((entry) => entry.key !== departing.key)
+            : prev
         if (!child?.keepAlive) {
           return next
         }

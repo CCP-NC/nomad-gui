@@ -29,7 +29,9 @@ declare module '@tanstack/react-router' {
     /**
      * Keep this route's component tree mounted (frozen and hidden) after
      * navigating away, so that returning to it preserves all component state
-     * and DOM. Implemented by KeepAliveOutlet; defaults to false.
+     * and DOM. On a nested route, its top-level ancestor is kept alive when
+     * left while this route is active. Implemented by KeepAliveOutlet;
+     * defaults to false.
      */
     keepAlive?: boolean
   }
