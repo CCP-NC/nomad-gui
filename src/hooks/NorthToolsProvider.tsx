@@ -1,6 +1,7 @@
 import React, {PropsWithChildren, useCallback, useMemo, useState} from 'react'
 
 import useApi from '../api/useApi'
+import {encodeURIPath} from '../components/routing/utils'
 import config from '../config'
 import {getAbsoluteUrl} from '../utils/utils'
 import {
@@ -142,10 +143,15 @@ export function NorthToolsProvider({children}: NorthToolsProviderProps) {
   )
 
   const openTool = useCallback(
-    (toolName: string, path?: string, toolUrl?: string, projectId?: string) => {
+    async (
+      toolName: string,
+      path?: string,
+      toolUrl?: string,
+      projectId?: string,
+    ) => {
+      const tool = tools[toolName]
       if (enableNewHubApi) {
         let url = `${northBase}/user-redirect/${toolName}`
-        const tool = tools[toolName]
         if (tool?.with_path && projectId && path) {
           const params = new URLSearchParams()
           params.append('upload_id', projectId)
@@ -155,19 +161,26 @@ export function NorthToolsProvider({children}: NorthToolsProviderProps) {
         window.open(url, toolName)
         return
       }
-      let url = toolUrl || toolStates[toolName]?.toolURL
+      // The cached URL is only set when the tool was launched from this page
+      // and points to the folder of the project it was launched for. Otherwise
+      // ask the API again: for a running tool it only returns the URL parts
+      // without restarting it.
+      let url =
+        toolUrl || (projectId ? undefined : toolStates[toolName]?.toolURL)
+      if (!url && tool) {
+        url = (await launch(tool, projectId)).toolUrl
+      }
       if (path) {
         const match = url?.match(/\/uploads\/.*/)
-        if (
-          ['jupyter', 'amptools', 'pyiron', 'voila'].includes(toolName) &&
-          match
-        ) {
+        if (['jupyter', 'apmtools', 'pyiron'].includes(toolName) && match) {
           url = `${url}?file-browser-path=${match[0]}/${path}`
+        } else if (match) {
+          url = `${url}/${encodeURIPath(path)}`
         }
       }
       if (url) window.open(url, toolName)
     },
-    [toolStates, tools],
+    [toolStates, tools, launch],
   )
 
   const getStatus = useCallback(

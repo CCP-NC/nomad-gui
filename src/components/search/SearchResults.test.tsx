@@ -306,7 +306,7 @@ describe('test row actions', () => {
     )
   })
 
-  const renderWithActions = (options: Record<string, unknown>) => {
+  const renderWithActions = (actions: Record<string, unknown>) => {
     const queryClient = new QueryClient()
     render(
       <QueryClientProvider client={queryClient}>
@@ -317,7 +317,7 @@ describe('test row actions', () => {
                 id='entries'
                 initialSearchQuantities={initialSearchQuantities}
                 initialColumns={[column]}
-                initialRows={{actions: {enabled: true, options}}}
+                initialRows={{actions: {enabled: true, ...actions}}}
               >
                 <SearchResults />
               </SearchContext>
@@ -330,10 +330,12 @@ describe('test row actions', () => {
 
   test('north action launches the tool at the resolved file path', async () => {
     renderWithActions({
-      launch: {
-        type: 'north',
-        tool_name: 'jupyter',
-        filepath: 'data.notebook_file#X',
+      options: {
+        launch: {
+          type: 'north',
+          tool_name: 'jupyter',
+          filepath: 'data.notebook_file#X',
+        },
       },
     })
 
@@ -350,10 +352,100 @@ describe('test row actions', () => {
 
   test('url action renders a link to the resolved href', async () => {
     renderWithActions({
-      open: {type: 'url', path: 'my_url'},
+      options: {open: {type: 'url', path: 'my_url'}},
     })
     screen.getByText('Actions')
     const link = screen.getByRole('link')
     expect(link.getAttribute('href')).toBe('https://example.com')
+  })
+
+  test('actions given as items are rendered', async () => {
+    renderWithActions({
+      items: [{type: 'url', path: 'my_url'}],
+    })
+    screen.getByText('Actions')
+    const link = screen.getByRole('link')
+    expect(link.getAttribute('href')).toBe('https://example.com')
+  })
+
+  describe('voila', () => {
+    const voilaAction = {
+      items: [
+        {
+          type: 'north',
+          tool_name: 'voila',
+          filepath: 'data.notebook_file#X',
+        },
+      ],
+    }
+
+    beforeEach(() => {
+      mockUseTools.mockReturnValue({
+        data: {
+          ...mockTools,
+          voila: {
+            ...mockTools.jupyter,
+            name: 'voila',
+            title: 'voila',
+            path_prefix: 'voila/render',
+          },
+        },
+      } as unknown as ReturnType<typeof useTools>)
+    })
+
+    test('appends the file path to the tool URL', async () => {
+      mockedUseApi.mockReturnValue(
+        northApiMock('stopped', `uploads/${projectId}`, 'voila'),
+      )
+      renderWithActions(voilaAction)
+
+      await userEvent.click(
+        screen.getByRole('button', {name: /open in voila/i}),
+      )
+
+      await waitFor(() => {
+        expect(mockWindowOpen).toHaveBeenCalledWith(
+          'https://north-base.com/user/test/voila/voila/render/uploads/test-id/test.ipynb',
+          'voila',
+        )
+      })
+    })
+
+    test('shows the configured icon', () => {
+      mockedUseApi.mockReturnValue(
+        northApiMock('stopped', `uploads/${projectId}`, 'voila'),
+      )
+      renderWithActions({
+        items: [{...voilaAction.items[0], icon: 'rocket_launch'}],
+      })
+
+      const button = screen.getByRole('button', {name: /open in voila/i})
+      expect(
+        button.querySelector('[data-testid="RocketLaunchIcon"]'),
+      ).not.toBeNull()
+    })
+
+    test('opens a tool that was started elsewhere', async () => {
+      const api = northApiMock('running', `uploads/${projectId}`, 'voila')
+      mockedUseApi.mockReturnValue(api)
+      renderWithActions(voilaAction)
+
+      await userEvent.click(
+        screen.getByRole('button', {name: /open in voila/i}),
+      )
+      await userEvent.click(
+        await screen.findByRole('button', {name: /open voila/i}),
+      )
+
+      await waitFor(() => {
+        expect(mockWindowOpen).toHaveBeenCalledWith(
+          'https://north-base.com/user/test/voila/voila/render/uploads/test-id/test.ipynb',
+          'voila',
+        )
+      })
+      expect(api.post).toHaveBeenCalledWith(
+        'north/voila?upload_id=test_upload_id',
+      )
+    })
   })
 })

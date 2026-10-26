@@ -35,9 +35,13 @@ export const mockTools = {
   } as unknown as Tool,
 } as Record<string, Tool>
 
-export function northResponse(state: State, upload_mount_dir?: string) {
+export function northResponse(
+  state: State,
+  upload_mount_dir?: string,
+  tool = 'jupyter',
+) {
   return {
-    tool: 'jupyter',
+    tool,
     username: 'test',
     upload_mount_dir,
     upload_id_is_mounted: true,
@@ -60,11 +64,18 @@ export function northResponse(state: State, upload_mount_dir?: string) {
 export function northApiMock(
   initialState: State,
   upload_mount_dir?: string,
+  tool?: string,
 ): Api {
   return {
-    get: vi.fn().mockResolvedValue(northResponse(initialState)),
-    post: vi.fn().mockResolvedValue(northResponse('running', upload_mount_dir)),
-    delete: vi.fn().mockResolvedValue(northResponse('stopped')),
+    get: vi
+      .fn()
+      .mockResolvedValue(northResponse(initialState, undefined, tool)),
+    post: vi
+      .fn()
+      .mockResolvedValue(northResponse('running', upload_mount_dir, tool)),
+    delete: vi
+      .fn()
+      .mockResolvedValue(northResponse('stopped', undefined, tool)),
   } as unknown as Api
 }
 

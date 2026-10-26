@@ -11,6 +11,7 @@ import {
   SearchContext,
   createHitsRequestBatches,
   mergeRequiredWithColumns,
+  mergeRequiredWithRowActions,
   useSearchContext,
 } from './SearchContext'
 
@@ -156,6 +157,75 @@ describe('mergeRequiredWithColumns', () => {
 
   it('does not create a projection when no columns are configured', () => {
     expect(mergeRequiredWithColumns(undefined, undefined)).toBeUndefined()
+  })
+})
+
+describe('mergeRequiredWithRowActions', () => {
+  it('adds the quantities read by row actions', () => {
+    expect(
+      mergeRequiredWithRowActions(
+        {include: ['entry_id', 'mainfile']},
+        {
+          actions: {
+            enabled: true,
+            items: [
+              {type: 'north', filepath: 'data.notebook_file'},
+              {type: 'north', filepath: 'data.other_file#my.schema.Section'},
+              {type: 'url', path: 'results.url'},
+            ],
+          },
+        },
+      ),
+    ).toEqual({
+      include: [
+        'entry_id',
+        'mainfile',
+        'data.notebook_file*',
+        'upload_id',
+        'data.other_file#my.schema.Section',
+        'results.url',
+      ],
+    })
+  })
+
+  it('supports the deprecated options format', () => {
+    expect(
+      mergeRequiredWithRowActions(
+        {include: ['entry_id']},
+        {
+          actions: {
+            enabled: true,
+            options: {launch: {type: 'north', filepath: 'data.file'}},
+          },
+        },
+      ),
+    ).toEqual({include: ['entry_id', 'data.file*', 'upload_id']})
+  })
+
+  it('leaves exclude-only requirements unchanged', () => {
+    const required = {exclude: ['quantities', 'sections', 'files']}
+
+    expect(
+      mergeRequiredWithRowActions(required, {
+        actions: {
+          enabled: true,
+          items: [{type: 'north', filepath: 'data.file'}],
+        },
+      }),
+    ).toBe(required)
+  })
+
+  it('ignores disabled row actions', () => {
+    const required = {include: ['entry_id']}
+
+    expect(
+      mergeRequiredWithRowActions(required, {
+        actions: {
+          enabled: false,
+          items: [{type: 'north', filepath: 'data.file'}],
+        },
+      }),
+    ).toBe(required)
   })
 })
 

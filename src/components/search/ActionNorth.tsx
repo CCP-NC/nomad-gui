@@ -6,8 +6,12 @@ import useAuth from '../../hooks/useAuth'
 import {useNorthTools} from '../../hooks/useNorthTools'
 import {useTools} from '../../hooks/useTools'
 import {parseJMESPath} from '../../legacy/utils'
-import {LaunchIcon} from '../misc/icons'
+import {LaunchIcon, RocketLaunchIcon} from '../misc/icons'
 import {useOpenInNorthDialog} from '../north/useOpenInNorthDialog'
+
+const actionIcons: Record<string, typeof LaunchIcon> = {
+  rocket_launch: RocketLaunchIcon,
+}
 
 export interface ActionNorthConfig {
   tool_name: string
@@ -39,6 +43,7 @@ export default function ActionNorth<TData>({
 
   const {open: openConfirmDialog, dialog} = useOpenInNorthDialog({
     path: safeFilepath ?? '',
+    projectId,
   })
 
   const handleLaunch = async (e: React.MouseEvent) => {
@@ -49,7 +54,7 @@ export default function ActionNorth<TData>({
     )
     if (state === 'stopped') {
       const {toolURL} = await launchTool(action.tool_name, projectId)
-      openTool(action.tool_name, safeFilepath, toolURL)
+      await openTool(action.tool_name, safeFilepath, toolURL, projectId)
     } else if (uploadid_is_mounted === false) {
       openConfirmDialog({
         toolName: action.tool_name,
@@ -75,6 +80,7 @@ export default function ActionNorth<TData>({
     }
   }
 
+  const Icon = (action.icon && actionIcons[action.icon]) || LaunchIcon
   const toolAvailable = !!getTool(action.tool_name)
 
   const disabled = !toolAvailable || !safeFilepath || !isAuthenticated
@@ -95,7 +101,7 @@ export default function ActionNorth<TData>({
             onClick={handleLaunch}
             disabled={disabled}
           >
-            <LaunchIcon />
+            <Icon />
           </IconButton>
         </span>
       </Tooltip>

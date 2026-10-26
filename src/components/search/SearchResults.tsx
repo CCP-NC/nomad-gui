@@ -62,6 +62,7 @@ type SearchContextType = {
     }
     actions?: {
       enabled: boolean
+      items?: ActionDefinition[]
     }
     details?: {
       enabled: boolean
@@ -151,8 +152,13 @@ export const SearchResults = React.memo<SearchResultsProps>(
       [],
     )
 
+    // `items` is the current format, the `options` dict (with include/exclude)
+    // is deprecated but still supported.
     const actionDefinitions = useMemo(
-      () => filterOptions(rows?.actions) as Record<string, ActionDefinition>,
+      (): Record<string, ActionDefinition> =>
+        rows?.actions?.items
+          ? Object.fromEntries(rows.actions.items.entries())
+          : filterOptions(rows?.actions),
       [rows?.actions],
     )
 

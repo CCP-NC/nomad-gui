@@ -317,6 +317,51 @@ export function mergeRequiredWithColumns(
   }
 }
 
+type RowActionConfig = {type?: string; filepath?: string; path?: string}
+
+/**
+ * Ensures include projections contain the quantities read by row actions: the
+ * file path of NORTH actions (plus the upload id they launch the tool for) and
+ * the link of URL actions. Dynamic `data.*` quantities without a schema suffix
+ * fail the API validation, so they are added as wildcard patterns instead.
+ */
+export function mergeRequiredWithRowActions(
+  required: MetadataRequired | undefined,
+  rows:
+    | {
+        actions?: {
+          enabled?: boolean
+          items?: RowActionConfig[]
+          options?: Record<string, RowActionConfig>
+        }
+      }
+    | undefined,
+): MetadataRequired | undefined {
+  const actions = rows?.actions
+  if (!required?.include || !actions?.enabled) {
+    return required
+  }
+
+  const actionQuantities = (
+    actions.items ?? Object.values(actions.options ?? {})
+  ).flatMap((action) => {
+    const path = action.type === 'north' ? action.filepath : action.path
+    if (typeof path !== 'string') return []
+    const {quantity, error} = parseJMESPath(path)
+    if (error || !quantity) return []
+    const dynamic = quantity.startsWith('data.') && !quantity.includes('#')
+    return [
+      dynamic ? `${quantity}*` : quantity,
+      ...(action.type === 'north' ? ['upload_id'] : []),
+    ]
+  })
+
+  return {
+    ...required,
+    include: [...new Set([...required.include, ...actionQuantities])],
+  }
+}
+
 /**
  * React context that provides access to the search state implemented with
  * Recoil.js. The purpose of this context is to hide the Recoil.js
@@ -419,12 +464,15 @@ const SearchContextInner = React.memo(
 
     const requiredWithColumns = useMemo(
       () =>
-        mergeRequiredWithColumns(
-          initialRequired,
-          initialColumns,
-          initialSearchQuantities,
+        mergeRequiredWithRowActions(
+          mergeRequiredWithColumns(
+            initialRequired,
+            initialColumns,
+            initialSearchQuantities,
+          ),
+          initialRows,
         ),
-      [initialRequired, initialColumns, initialSearchQuantities],
+      [initialRequired, initialColumns, initialSearchQuantities, initialRows],
     )
 
     // Initialize the set of filters that are available in this context

@@ -538,6 +538,13 @@ export default function ControlledDataTable<TData extends Record<string, any>>({
         '& .MuiTableRow-root': {
           backgroundColor: `${theme.palette.background.paper} !important`,
         },
+        // MRT paints pinned cells with a darkened base background and a divider
+        // shadow: render them like the other cells (and like the unpinned row
+        // actions column) instead.
+        '& .MuiTableCell-root[data-pinned="true"]:before': {
+          backgroundColor: theme.palette.background.paper,
+          boxShadow: 'none',
+        },
       },
     },
     renderToolbarAlertBannerContent: ({groupedAlert, table}) => {

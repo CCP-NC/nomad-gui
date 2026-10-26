@@ -49,7 +49,7 @@ export type NorthToolsContextValue = {
     path?: string,
     toolUrl?: string,
     projectId?: string,
-  ) => void
+  ) => Promise<void>
   getTool: (toolName: string) => Tool
   getToolsByExtensions: (extensions: string[]) => string[]
   getStatus: (toolName: string, projectId?: string) => Promise<ToolStateData>
