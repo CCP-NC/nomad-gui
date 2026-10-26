@@ -8,6 +8,7 @@ description = "NOMAD plugin containing the default graphical user interface."
 authors = [
   { name = "NOMAD Authors", email = "support@nomad-lab.eu" },
 ]
+version = "2.0.1"
 dynamic = ["version"]
 requires-python = ">=3.10"
 dependencies = [
@@ -15,7 +16,7 @@ dependencies = [
   "filelock",
   "fastapi",
   "httpx<1.0",
-  "nomad-lab[parsing,infrastructure]>=2.0.0",
+  "nomad-lab[parsing,infrastructure]>=2.0.1",
   "plotly",
   "starlette",
 ]
@@ -28,7 +29,7 @@ dependencies = [
 dev = ["ruff", "deptry>=0.25.1"]
 test = [
   "pytest",
-  "nomad-lab[parsing,infrastructure]>=2.0.0",
+  "nomad-lab[parsing,infrastructure]>=2.0.1",
   "nomad-eln-mirage @ git+https://github.com/FAIRmat-NFDI/nomad-eln-mirage.git@09576af9076e9bf14cf9789f0ed99067bcf2931d",
 ]
 
@@ -87,7 +88,7 @@ where = ["src"]
 # because they don't exist in this branch).
 [tool.setuptools_scm]
 root = ".."
-fallback_version = "2.0.0"
+fallback_version = "2.0.1"
 
 [project.entry-points.'nomad.plugin']
 gui_api = "nomad_gui.apis:gui_api"
