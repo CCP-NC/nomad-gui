@@ -69,6 +69,19 @@ const LAST_CRUMB_SX = {
   whiteSpace: 'nowrap',
 } as const
 
+/** The home crumb's box, shared by the link and by the current page on `/` so
+ *  the icon does not move between the two. */
+const HOME_CRUMB_SX = {
+  display: 'flex',
+  alignItems: 'center',
+  justifyContent: 'center',
+  width: 36,
+  height: 36,
+  // An inline icon sits on the text baseline of the `<b>` around it, which
+  // leaves descender space below it and shifts it up out of centre.
+  '& svg': {display: 'block'},
+} as const
+
 /** Spacing lives *inside* the separator's box rather than on its margins, so
  *  the measured width of one separator is the complete cost of one join.
  *  Margins fall outside `getBoundingClientRect` and could only be recovered
@@ -271,7 +284,13 @@ export default function Breadcrumbs() {
   }
 
   const slots: Array<
-    | {kind: 'crumb'; key: string; item: BreadcrumbItem; isLast: boolean}
+    | {
+        kind: 'crumb'
+        key: string
+        item: BreadcrumbItem
+        isLast: boolean
+        isHome: boolean
+      }
     | {kind: 'ellipsis'; key: string}
   > = []
   visible.forEach((item, index) => {
@@ -283,6 +302,7 @@ export default function Breadcrumbs() {
       key: `${index}-${item.path}`,
       item,
       isLast: index === visible.length - 1,
+      isHome: item.path === '/',
     })
   })
 
@@ -339,23 +359,29 @@ export default function Breadcrumbs() {
                   />
                 </Box>
               ) : (
-                <Box component='li' sx={slot.isLast ? LAST_CRUMB_SX : CRUMB_SX}>
+                <Box
+                  component='li'
+                  sx={slot.isLast && !slot.isHome ? LAST_CRUMB_SX : CRUMB_SX}
+                >
                   {slot.isLast ? (
-                    <b aria-current='page'>{slot.item.label}</b>
+                    <Box
+                      component='b'
+                      aria-current='page'
+                      sx={slot.isHome ? HOME_CRUMB_SX : undefined}
+                    >
+                      {slot.item.label}
+                    </Box>
                   ) : (
                     <Link
                       component={RouterLink}
                       to={slot.item.path}
                       underline='hover'
-                      aria-label={slot.item.path === '/' ? 'Home' : undefined}
+                      aria-label={slot.isHome ? 'Home' : undefined}
                       sx={
-                        slot.item.path === '/'
+                        slot.isHome
                           ? {
+                              ...HOME_CRUMB_SX,
                               display: 'inline-flex',
-                              alignItems: 'center',
-                              justifyContent: 'center',
-                              width: 36,
-                              height: 36,
                               borderRadius: 1,
                               '&:focus-visible': {
                                 outline: '2px solid',
@@ -400,7 +426,12 @@ export default function Breadcrumbs() {
               data-crumb-probe
               sx={CRUMB_SX}
             >
-              <b>{item.label}</b>
+              <Box
+                component='b'
+                sx={item.path === '/' ? HOME_CRUMB_SX : undefined}
+              >
+                {item.label}
+              </Box>
             </Box>
           ))}
           <Box component='span' data-separator-probe sx={SEPARATOR_SX}>
