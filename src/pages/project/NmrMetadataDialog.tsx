@@ -128,6 +128,16 @@ function stemMetadataPath(mainfile: string): {dir: string; fileName: string} {
   return {dir, fileName: `${stem}_metadata.archive.json`}
 }
 
+function encodePathSegments(rawPath: string): string {
+  return rawPath
+    .split('/')
+    .filter((seg) => seg.length > 0)
+    .map((seg) => encodeURIComponent(seg))
+    .join('/')
+}
+
+const EMPTY_PATHS: string[] = []
+
 function buildElnJson(
   shared: SharedMeta,
   entry: PerEntryMeta,
@@ -138,6 +148,7 @@ function buildElnJson(
     main_entry: mainEntries[0] || entry.mainfile,
     main_entries: mainEntries,
     license: shared.license,
+    trigger_update_main_metadata: true,
   }
   if (shared.doi.trim()) data.doi = shared.doi.trim()
   if (shared.orcid_id.trim()) data.orcid_id = shared.orcid_id.trim()
@@ -178,7 +189,7 @@ export type NmrMetadataDialogProps = {
 export const NmrMetadataDialog: React.FC<NmrMetadataDialogProps> = ({
   open,
   projectId,
-  initialMagresPaths = [],
+  initialMagresPaths = EMPTY_PATHS,
   onClose,
 }) => {
   const api = useApi()
@@ -202,8 +213,9 @@ export const NmrMetadataDialog: React.FC<NmrMetadataDialogProps> = ({
     setLoading(true)
     try {
       // 1. Discover all .magres files in this project
+      const encodedProjectId = encodeURIComponent(projectId)
       const entriesRes = (await api.get(
-        `/uploads/${projectId}/entries?page_size=200`,
+        `/uploads/${encodedProjectId}/entries?page_size=200`,
       )) as {data?: Array<Record<string, any>>}
       const apiEntries = entriesRes?.data || []
       const magresMap = new Map<string, string | undefined>()
@@ -254,7 +266,7 @@ export const NmrMetadataDialog: React.FC<NmrMetadataDialogProps> = ({
           let perData: Record<string, any> | null = null
           try {
             const rawPer = await api.get(
-              `/uploads/${projectId}/raw/${fullPath}`,
+              `/uploads/${encodedProjectId}/raw/${encodePathSegments(fullPath)}`,
             )
             perData =
               (typeof rawPer === 'string' ? JSON.parse(rawPer) : rawPer)
@@ -338,8 +350,9 @@ export const NmrMetadataDialog: React.FC<NmrMetadataDialogProps> = ({
 
   const waitForUploadIdle = async () => {
     if (!api) return
+    const encodedProjectId = encodeURIComponent(projectId)
     for (let attempt = 0; attempt < 30; attempt++) {
-      const res = (await api.get(`/uploads/${projectId}`)) as {
+      const res = (await api.get(`/uploads/${encodedProjectId}`)) as {
         data?: {process_running?: boolean}
       }
       if (!res?.data?.process_running) return
@@ -354,7 +367,9 @@ export const NmrMetadataDialog: React.FC<NmrMetadataDialogProps> = ({
     triggerProcessing: boolean,
   ) => {
     if (!api || files.length === 0) return
-    const cleanDir = dir ? `${dir.replace(/^\/+|\/+$/g, '')}/` : ''
+    const encodedProjectId = encodeURIComponent(projectId)
+    const encodedDir = encodePathSegments(dir)
+    const cleanDir = encodedDir ? `${encodedDir}/` : ''
 
     for (let attempt = 0; attempt < 20; attempt++) {
       await waitForUploadIdle()
@@ -367,7 +382,7 @@ export const NmrMetadataDialog: React.FC<NmrMetadataDialogProps> = ({
       }
       try {
         await api.put(
-          `uploads/${projectId}/raw/${cleanDir}`,
+          `uploads/${encodedProjectId}/raw/${cleanDir}`,
           fd,
           {},
           {
@@ -393,6 +408,7 @@ export const NmrMetadataDialog: React.FC<NmrMetadataDialogProps> = ({
     setSaving(true)
     setSaveStatus('Checking upload status...')
     try {
+      const encodedProjectId = encodeURIComponent(projectId)
       const allPaths = entries.map((e) => e.mainfile)
       const filesByDir = new Map<
         string,
@@ -405,6 +421,19 @@ export const NmrMetadataDialog: React.FC<NmrMetadataDialogProps> = ({
       }
 
       if (sameForAll || entries.length === 1) {
+        // Remove any stale per-entry ELNs so they cannot override shared metadata
+        await waitForUploadIdle()
+        for (const entry of entries) {
+          const {dir, fileName} = stemMetadataPath(entry.mainfile)
+          const fullPath = dir ? `${dir}/${fileName}` : fileName
+          try {
+            await api.delete(
+              `uploads/${encodedProjectId}/raw/${encodePathSegments(fullPath)}?trigger_processing=false`,
+            )
+          } catch {
+            // Ignore 404 when no per-entry ELN exists
+          }
+        }
         const jsonContent = buildElnJson(shared, entries[0], allPaths)
         addFile('', 'metadata.archive.json', jsonContent)
       } else {

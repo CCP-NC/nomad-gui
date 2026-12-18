@@ -249,11 +249,23 @@ export default function ProjectFilesTable({
         }
         setPendingFiles(null)
         setOverwriteFileNames(null)
-        const uploadedMagres = entries.flatMap(([dir, dirFiles]) =>
-          dirFiles
+        const uploadedMagres = entries.flatMap(([dir, dirFiles]) => {
+          const decodedDir = dir
+            ? dir
+                .split('/')
+                .map((seg) => {
+                  try {
+                    return decodeURIComponent(seg)
+                  } catch {
+                    return seg
+                  }
+                })
+                .join('/')
+            : ''
+          return dirFiles
             .filter((f) => f.name.toLowerCase().endsWith('.magres'))
-            .map((f) => (dir ? `${dir}/${f.name}` : f.name)),
-        )
+            .map((f) => (decodedDir ? `${decodedDir}/${f.name}` : f.name))
+        })
         if (uploadedMagres.length > 0 && projectId) {
           dispatchNmrFilesUploaded(String(projectId), uploadedMagres)
         }

@@ -31,6 +31,7 @@ import {
   Tooltip,
   Typography,
 } from '@mui/material'
+import {useNavigate, useRouter} from '@tanstack/react-router'
 import React, {useMemo, useState} from 'react'
 
 import {EntryResponse} from '../../../models/graphResponseModels'
@@ -46,7 +47,7 @@ import {
 export type FlattenedNmrSiteRow = {
   rowKey: string
   entryId: string
-  entryLink?: string
+  entryLink?: RowLink
   chemicalName: string
   formula: string
   matchedGroups: number[]
@@ -102,13 +103,6 @@ function getEntryFormula(entry: EntryResponse): string {
   )
 }
 
-function resolveHref(link: RowLink | undefined, entryId: string): string {
-  if (link && typeof link === 'object' && 'to' in link && typeof link.to === 'string') {
-    return link.to
-  }
-  return `entry/id/${entryId}`
-}
-
 export function extractMatchedSites(
   entries: EntryResponse[],
   rawSectionQuery: unknown,
@@ -139,7 +133,7 @@ export function extractMatchedSites(
       rows.push({
         rowKey: `${entryId}:${site.site_label || idx}:${idx}`,
         entryId,
-        entryLink: resolveHref(getRowLink?.(entry), entryId),
+        entryLink: getRowLink?.(entry),
         chemicalName,
         formula,
         matchedGroups,
@@ -192,9 +186,12 @@ function downloadCsv(rows: FlattenedNmrSiteRow[]): void {
     'efg_cq_mhz',
     'efg_eta',
   ]
-  const esc = (v: unknown) => {
-    const s = v === null || v === undefined ? '' : String(v)
-    return s.includes(',') || s.includes('"') || s.includes('\n')
+  const esc = (v: unknown, guardFormula = false) => {
+    let s = v === null || v === undefined ? '' : String(v)
+    if (guardFormula && /^[=+\-@\t\r]/.test(s)) {
+      s = `'${s}`
+    }
+    return s.includes(',') || s.includes('"') || s.includes('\n') || s.includes('\r')
       ? `"${s.replace(/"/g, '""')}"`
       : s
   }
@@ -202,28 +199,26 @@ function downloadCsv(rows: FlattenedNmrSiteRow[]): void {
     headers.join(','),
     ...rows.map((r) =>
       [
-        r.entryId,
-        r.chemicalName,
-        r.formula,
-        r.siteLabel,
-        r.element,
-        r.isotopeLabel,
-        r.multiplicity,
-        r.atomIndex ?? '',
-        (r.equivalentAtomIndices || []).join(';'),
-        r.atomTypes.join(';'),
-        r.matchedGroups.filter((g) => g > 0).join(';'),
-        r.msIso ?? '',
-        r.msAniso ?? '',
-        r.msAsym ?? '',
-        r.msSpan ?? '',
-        r.msSkew ?? '',
-        r.efgVzz ?? '',
-        r.efgCqMHz ?? '',
-        r.efgEta ?? '',
-      ]
-        .map(esc)
-        .join(','),
+        esc(r.entryId, true),
+        esc(r.chemicalName, true),
+        esc(r.formula, true),
+        esc(r.siteLabel, true),
+        esc(r.element, true),
+        esc(r.isotopeLabel, true),
+        esc(r.multiplicity),
+        esc(r.atomIndex ?? ''),
+        esc((r.equivalentAtomIndices || []).join(';')),
+        esc(r.atomTypes.join(';'), true),
+        esc(r.matchedGroups.filter((g) => g > 0).join(';')),
+        esc(r.msIso ?? ''),
+        esc(r.msAniso ?? ''),
+        esc(r.msAsym ?? ''),
+        esc(r.msSpan ?? ''),
+        esc(r.msSkew ?? ''),
+        esc(r.efgVzz ?? ''),
+        esc(r.efgCqMHz ?? ''),
+        esc(r.efgEta ?? ''),
+      ].join(','),
     ),
   ]
   const blob = new Blob([lines.join('\n')], {type: 'text/csv;charset=utf-8'})
@@ -246,6 +241,8 @@ export const NmrSitesTable: React.FC<NmrSitesTableProps> = ({
   groupCount,
   onOpenIsotopeSettings,
 }) => {
+  const router = useRouter()
+  const navigate = useNavigate()
   const [sortKey, setSortKey] = useState<SortKey>('msIso')
   const [sortDir, setSortDir] = useState<'asc' | 'desc'>('asc')
   const [page, setPage] = useState(0)
@@ -277,9 +274,16 @@ export const NmrSitesTable: React.FC<NmrSitesTableProps> = ({
     return copy
   }, [rows, sortKey, sortDir])
 
+  const maxPage = Math.max(0, Math.ceil(sortedRows.length / rowsPerPage) - 1)
+  const effectivePage = Math.min(page, maxPage)
+
   const pageRows = useMemo(
-    () => sortedRows.slice(page * rowsPerPage, (page + 1) * rowsPerPage),
-    [sortedRows, page, rowsPerPage],
+    () =>
+      sortedRows.slice(
+        effectivePage * rowsPerPage,
+        (effectivePage + 1) * rowsPerPage,
+      ),
+    [sortedRows, effectivePage, rowsPerPage],
   )
 
   return (
@@ -419,10 +423,32 @@ export const NmrSitesTable: React.FC<NmrSitesTableProps> = ({
             </TableRow>
           </TableHead>
           <TableBody>
-            {pageRows.map((row) => (
+            {pageRows.map((row) => {
+              const resolvedHref = row.entryLink
+                ? router.buildLocation(row.entryLink).href
+                : undefined
+              return (
               <TableRow key={row.rowKey} hover>
                 <TableCell>
-                  <Link href={row.entryLink} underline='hover' sx={{fontWeight: 500}}>
+                  <Link
+                    href={resolvedHref}
+                    underline='hover'
+                    sx={{fontWeight: 500, cursor: 'pointer'}}
+                    onClick={(event: React.MouseEvent<HTMLAnchorElement>) => {
+                      if (
+                        !row.entryLink ||
+                        event.button !== 0 ||
+                        event.ctrlKey ||
+                        event.metaKey ||
+                        event.shiftKey ||
+                        event.altKey
+                      ) {
+                        return
+                      }
+                      event.preventDefault()
+                      void navigate(row.entryLink)
+                    }}
+                  >
                     {row.chemicalName}
                   </Link>
                   {row.formula && row.formula !== row.chemicalName && (
@@ -509,7 +535,8 @@ export const NmrSitesTable: React.FC<NmrSitesTableProps> = ({
                   {formatNum(row.efgEta, 3)}
                 </TableCell>
               </TableRow>
-            ))}
+              )
+            })}
           </TableBody>
         </Table>
       </TableContainer>
@@ -517,7 +544,7 @@ export const NmrSitesTable: React.FC<NmrSitesTableProps> = ({
       <TablePagination
         component='div'
         count={rows.length}
-        page={page}
+        page={effectivePage}
         onPageChange={(_: unknown, p: number) => setPage(p)}
         rowsPerPage={rowsPerPage}
         onRowsPerPageChange={(e: React.ChangeEvent<HTMLInputElement>) => {
