@@ -23,7 +23,7 @@ jobs:
           cache: 'npm'
 
       - name: Install frontend dependencies
-        run: npm ci
+        run: npm ci --legacy-peer-deps
 
       - name: Install matterviz from pinned git commit (NMR tensor support)
         run: ./scripts/install_matterviz_git.sh
