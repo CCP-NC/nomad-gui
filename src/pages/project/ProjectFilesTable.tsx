@@ -57,6 +57,7 @@ import {getParentFolderPath} from '../../utils/filePaths'
 import {PermissionsData} from '../../utils/permissions'
 import {approxInteger, getRelativePath, makeFile} from '../../utils/utils'
 import {DirectoryResponseWithName, FileResponseWithName} from './ProjectFiles'
+import {dispatchNmrFilesUploaded} from './NmrMetadataDialog'
 import ProjectFilesCopyMoveFileDialog from './ProjectFilesCopyMoveFileDialog'
 import ProjectFilesDeleteDialog, {
   ProjectFileRow,
@@ -248,6 +249,14 @@ export default function ProjectFilesTable({
         }
         setPendingFiles(null)
         setOverwriteFileNames(null)
+        const uploadedMagres = entries.flatMap(([dir, dirFiles]) =>
+          dirFiles
+            .filter((f) => f.name.toLowerCase().endsWith('.magres'))
+            .map((f) => (dir ? `${dir}/${f.name}` : f.name)),
+        )
+        if (uploadedMagres.length > 0 && projectId) {
+          dispatchNmrFilesUploaded(String(projectId), uploadedMagres)
+        }
       } catch (error) {
         if (isOverwriteConflictError(error)) {
           const remainingFiles = entries

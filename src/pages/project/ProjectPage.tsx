@@ -1,4 +1,6 @@
 import {
+  Box,
+  Button,
   CircularProgress,
   IconButton,
   Tooltip,
@@ -24,6 +26,7 @@ import {
   EditIcon,
   FormatListBulletedIcon,
   SaveIcon,
+  ScienceIcon,
   SettingsIcon,
 } from '../../components/misc/icons'
 import {RecentItemProps} from '../../components/navigation/RecentItems'
@@ -39,6 +42,10 @@ import Text from '../../components/values/primitives/Text'
 import {usePermissions} from '../../hooks/usePermissions'
 import {UploadResponse} from '../../models/graphResponseModels'
 import {Route as projectRoute} from '../../routes/projects/$projectId'
+import {
+  NMR_UPLOADED_EVENT,
+  NmrMetadataDialog,
+} from './NmrMetadataDialog'
 import OwnershipActionButton from './ProjectOwnershipActionButton'
 
 export default function ProjectPage() {
@@ -100,8 +107,24 @@ export default function ProjectPage() {
   const projectNameEditButtonRef = useRef<HTMLButtonElement>(null)
   const wasEditingProjectName = useRef(false)
   const [isSavingName, setIsSavingName] = useState(false)
+  const [nmrMetadataOpen, setNmrMetadataOpen] = useState(false)
+  const [justUploadedMagres, setJustUploadedMagres] = useState<string[]>([])
   const {mutateAsync: editProjectName, isPending: isSavingProjectName} =
     useProjectNameEdit()
+
+  useEffect(() => {
+    const handler = (event: Event) => {
+      const detail = (
+        event as CustomEvent<{projectId?: string; magresPaths?: string[]}>
+      ).detail
+      if (detail?.projectId === projectId && detail.magresPaths?.length) {
+        setJustUploadedMagres(detail.magresPaths)
+        setNmrMetadataOpen(true)
+      }
+    }
+    window.addEventListener(NMR_UPLOADED_EVENT, handler)
+    return () => window.removeEventListener(NMR_UPLOADED_EVENT, handler)
+  }, [projectId])
 
   const {add: addRecent} = useRecent<RecentItemProps>('projects.recent')
   useEffect(() => {
@@ -318,21 +341,36 @@ export default function ProjectPage() {
   )
 
   const processingActions = (
-    <ProjectProcessingActions
-      processRunning={process_status === 'PENDING'}
-      processInfo={{
-        process_status: process_status,
-        last_status_message: last_status_message,
-        errors: errors,
-        warnings: warnings,
-        complete_time: complete_time,
-        n_entries: n_entries,
-        processing_successful: processing_successful,
-        processing_failed: processing_failed,
-      }}
-      projectId={projectId}
-      disabled={!permissions.canWrite}
-    />
+    <Box sx={{display: 'flex', alignItems: 'center', gap: 1}}>
+      {permissions.canWrite && (
+        <Button
+          size='small'
+          variant='outlined'
+          startIcon={<ScienceIcon />}
+          onClick={() => {
+            setJustUploadedMagres([])
+            setNmrMetadataOpen(true)
+          }}
+        >
+          NMR Metadata
+        </Button>
+      )}
+      <ProjectProcessingActions
+        processRunning={process_status === 'PENDING'}
+        processInfo={{
+          process_status: process_status,
+          last_status_message: last_status_message,
+          errors: errors,
+          warnings: warnings,
+          complete_time: complete_time,
+          n_entries: n_entries,
+          processing_successful: processing_successful,
+          processing_failed: processing_failed,
+        }}
+        projectId={projectId}
+        disabled={!permissions.canWrite}
+      />
+    </Box>
   )
 
   const ownershipActionButton =
@@ -396,6 +434,12 @@ export default function ProjectPage() {
         )}
       </PageTabs>
       <Outlet />
+      <NmrMetadataDialog
+        open={nmrMetadataOpen}
+        projectId={projectId}
+        initialMagresPaths={justUploadedMagres}
+        onClose={() => setNmrMetadataOpen(false)}
+      />
     </Page>
   )
 }

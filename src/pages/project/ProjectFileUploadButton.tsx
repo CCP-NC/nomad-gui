@@ -22,6 +22,7 @@ import {useSnackbar} from '../../components/snackbar/useSnackbar'
 import UploadDialog from '../../components/upload/UploadDialog'
 import {isOverwriteConflictError} from '../../components/upload/uploadErrors'
 import {ENV} from '../../utils/env'
+import {dispatchNmrFilesUploaded} from './NmrMetadataDialog'
 
 // cf. https://mui.com/material-ui/react-button/#file-upload
 const VisuallyHiddenInput = styled('input')({
@@ -96,6 +97,15 @@ export default function ProjectFileUploadButton({
       setUploadProgress(100)
       setPendingFiles(null)
       setOverwriteFileNames(null)
+      const uploadedMagres = Array.from(files)
+        .filter((f) => f.name.toLowerCase().endsWith('.magres'))
+        .map((f) => {
+          const cleanTarget = targetPath.replace(/^\/+|\/+$/g, '')
+          return cleanTarget ? `${cleanTarget}/${f.name}` : f.name
+        })
+      if (uploadedMagres.length > 0) {
+        dispatchNmrFilesUploaded(projectId, uploadedMagres)
+      }
     } catch (error) {
       if (isOverwriteConflictError(error)) {
         setPendingFiles(files)
