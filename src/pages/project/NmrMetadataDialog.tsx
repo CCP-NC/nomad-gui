@@ -187,6 +187,7 @@ export const NmrMetadataDialog: React.FC<NmrMetadataDialogProps> = ({
 
   const [loading, setLoading] = useState(false)
   const [saving, setSaving] = useState(false)
+  const [saveStatus, setSaveStatus] = useState<string | null>(null)
   const [shared, setShared] = useState<SharedMeta>({
     license: 'CC BY 4.0',
     doi: '',
@@ -335,27 +336,43 @@ export const NmrMetadataDialog: React.FC<NmrMetadataDialogProps> = ({
     )
   }
 
+  const waitForUploadIdle = async () => {
+    if (!api) return
+    for (let attempt = 0; attempt < 30; attempt++) {
+      const res = (await api.get(`/uploads/${projectId}`)) as {
+        data?: {process_running?: boolean}
+      }
+      if (!res?.data?.process_running) return
+      setSaveStatus('Waiting for current upload processing to finish...')
+      await new Promise((resolve) => setTimeout(resolve, 1000))
+    }
+  }
+
+  const putMetadataFile = async (dir: string, fileName: string, content: string) => {
+    if (!api) return
+    const fd = new FormData()
+    fd.append('file', new File([content], fileName, {type: 'application/json'}))
+    const cleanDir = dir ? `${dir.replace(/^\/+|\/+$/g, '')}/` : ''
+    await api.put(
+      `uploads/${projectId}/raw/${cleanDir}?overwrite_if_exists=true&trigger_processing=false`,
+      fd,
+      {},
+      {overwrite_if_exists: true, trigger_processing: false},
+    )
+  }
+
   const handleSave = async () => {
     if (!api || entries.length === 0) return
     setSaving(true)
+    setSaveStatus('Checking upload status...')
     try {
+      await waitForUploadIdle()
+      setSaveStatus('Saving metadata files...')
       const allPaths = entries.map((e) => e.mainfile)
 
       if (sameForAll || entries.length === 1) {
         const jsonContent = buildElnJson(shared, entries[0], allPaths)
-        const fd = new FormData()
-        fd.append(
-          'file',
-          new File([jsonContent], 'metadata.archive.json', {
-            type: 'application/json',
-          }),
-        )
-        await api.put(
-          `uploads/${projectId}/raw/`,
-          fd,
-          {},
-          {overwrite_if_exists: true, trigger_processing: false},
-        )
+        await putMetadataFile('', 'metadata.archive.json', jsonContent)
       } else {
         // Also update shared metadata.archive.json with shared fields so future
         // reloads retain shared defaults, plus write each per-entry ELN.
@@ -364,37 +381,16 @@ export const NmrMetadataDialog: React.FC<NmrMetadataDialogProps> = ({
           emptyPerEntry(allPaths[0]),
           allPaths,
         )
-        const sharedFd = new FormData()
-        sharedFd.append(
-          'file',
-          new File([sharedContent], 'metadata.archive.json', {
-            type: 'application/json',
-          }),
-        )
-        await api.put(
-          `uploads/${projectId}/raw/`,
-          sharedFd,
-          {},
-          {overwrite_if_exists: true, trigger_processing: false},
-        )
+        await putMetadataFile('', 'metadata.archive.json', sharedContent)
 
         for (const entry of entries) {
           const {dir, fileName} = stemMetadataPath(entry.mainfile)
           const perContent = buildElnJson(shared, entry, [entry.mainfile])
-          const fd = new FormData()
-          fd.append(
-            'file',
-            new File([perContent], fileName, {type: 'application/json'}),
-          )
-          await api.put(
-            `uploads/${projectId}/raw/${dir}`,
-            fd,
-            {},
-            {overwrite_if_exists: true, trigger_processing: false},
-          )
+          await putMetadataFile(dir, fileName, perContent)
         }
       }
 
+      setSaveStatus('Triggering reprocessing...')
       await api.post(`/uploads/${projectId}/action/process`)
       queryClient.invalidateQueries({
         queryKey: queryKeys.project.files(projectId),
@@ -410,6 +406,7 @@ export const NmrMetadataDialog: React.FC<NmrMetadataDialogProps> = ({
       })
     } finally {
       setSaving(false)
+      setSaveStatus(null)
     }
   }
 
@@ -763,6 +760,11 @@ export const NmrMetadataDialog: React.FC<NmrMetadataDialogProps> = ({
       </DialogContent>
 
       <DialogActions>
+        {saveStatus && (
+          <Typography variant='caption' color='text.secondary' sx={{mr: 'auto', ml: 1}}>
+            {saveStatus}
+          </Typography>
+        )}
         <Button onClick={onClose} disabled={saving}>
           Cancel
         </Button>
