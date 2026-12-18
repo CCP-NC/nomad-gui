@@ -27,7 +27,7 @@ fi
 
 (
   cd "${TMP_DIR}/matterviz"
-  pnpm install --frozen-lockfile
+  pnpm install --no-frozen-lockfile
   pnpm run package:dist
   pnpm pack --pack-destination "${TMP_DIR}/pkg"
 )
