@@ -152,6 +152,7 @@ const NmrIsotopeContext = createContext<NmrIsotopeContextValue | null>(null)
 export const NmrIsotopeProvider: React.FC<{children: React.ReactNode}> = ({
   children,
 }) => {
+  const existing = useContext(NmrIsotopeContext)
   const [overrides, setOverrides] = useState<IsotopeSelectionMap>(() =>
     loadStoredIsotopes(),
   )
@@ -200,6 +201,10 @@ export const NmrIsotopeProvider: React.FC<{children: React.ReactNode}> = ({
     () => ({overrides, getSelectedIsotope, setElementIsotope, applyPreset}),
     [overrides, getSelectedIsotope, setElementIsotope, applyPreset],
   )
+
+  if (existing) {
+    return React.createElement(React.Fragment, null, children)
+  }
 
   return React.createElement(NmrIsotopeContext.Provider, {value}, children)
 }

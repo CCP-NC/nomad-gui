@@ -9,6 +9,7 @@ import {
 import {getArchive, requestArchiveData} from '../components/archive/useArchive'
 import {parseSectionPath} from '../components/archive/utils'
 import {Workflow} from '../components/editor/WorkflowViewer'
+import type {NmrEntryArchive} from '../components/entry/nmr/nmrArchiveAdapter'
 import {getRequired} from '../components/editor/utils'
 import {addRequest} from '../components/editor/utils'
 import {defaultPagination} from '../components/routing/usePagination'
@@ -242,6 +243,7 @@ export function getEntryWithServerLayoutOptions(
                     entry_name: '*',
                     upload_name: '*',
                     entry_references: '*',
+                    quantities: '*',
                     section_defs: '*',
                     last_processing_time: '*',
                     nomad_version: '*',
@@ -958,6 +960,55 @@ export function getEntryLogsOptions(api: Api, entryId: string) {
       })
       return (data?.entries?.[entryId] as EntryResponse)?.archive
         ?.processing_logs as ProcessingLog[]
+    },
+  })
+}
+
+const NMR_ENTRY_OVERVIEW_REQUIRED = {
+  metadata: '*',
+  results: {
+    material: {
+      elements: '*',
+      chemical_formula_hill: '*',
+      chemical_formula_reduced: '*',
+      chemical_formula_descriptive: '*',
+      symmetry: '*',
+    },
+    method: '*',
+    properties: {
+      spectroscopic: '*',
+    },
+  },
+  data: {
+    program: '*',
+    'model_system[0]': '*',
+    model_method: '*',
+    'outputs[0]': {
+      magnetic_shieldings: '*',
+      electric_field_gradients: '*',
+    },
+    ccpnc_metadata: '*',
+    metadata_eln_reference: '*',
+  },
+  workflow2: {
+    name: '*',
+    tasks: {
+      name: '*',
+    },
+  },
+}
+
+export function getNmrEntryOverviewOptions(api: Api, entryId: string) {
+  return queryOptions({
+    queryKey: queryKeys.entryNmrOverview(entryId),
+    staleTime: shortStaleTime,
+    queryFn: async () => {
+      const response = (await api.post(
+        `entries/${entryId}/archive/query`,
+        {required: NMR_ENTRY_OVERVIEW_REQUIRED},
+        {noLoading: true},
+      )) as {data?: {archive?: NmrEntryArchive}}
+      return response?.data?.archive ?? {}
     },
   })
 }

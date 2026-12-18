@@ -20,10 +20,14 @@ import {rehypePost, remarkLoadContent} from './src/dev/mdx/plugins'
 
 const require = createRequire(import.meta.url)
 const pdfjsDir = path.dirname(require.resolve('pdfjs-dist/package.json'))
+const mattervizElementsDir = path.dirname(require.resolve('matterviz/elements'))
 
 const cMapsDir = normalizePath(path.join(pdfjsDir, 'cmaps'))
 const standardFontsDir = normalizePath(
   path.join(pdfjsDir, 'standard_fonts'),
+)
+const mattervizWasmGlob = normalizePath(
+  path.join(mattervizElementsDir, 'assets/*.wasm'),
 )
 
 // https://vitejs.dev/config/
@@ -61,6 +65,14 @@ export default defineConfig((env) => ({
       targets: [
         {src: cMapsDir, dest: ''},
         {src: standardFontsDir, dest: ''},
+        // matterviz/elements bundles pre-hashed workers (e.g. moyo-worker) that
+        // fetch their sibling WASM by its original hashed filename; copying it
+        // preserves that exact path alongside Vite's re-hashed asset output.
+        {
+          src: mattervizWasmGlob,
+          dest: 'assets',
+          rename: {stripBase: true},
+        },
       ],
     }),
     svgrPlugin(),

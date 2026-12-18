@@ -23,6 +23,8 @@ import useArchive, {
 } from '../../components/archive/useArchive'
 import {CardHeader} from '../../components/cards/CardHeader'
 import {calculateRequestFromLayout} from '../../components/editor/utils'
+import {NmrEntryOverview} from '../../components/entry/nmr/NmrEntryOverview'
+import {SSNMR_LAYOUT_ID} from '../../components/entry/nmr/nmrArchiveAdapter'
 import {LayoutItem} from '../../components/layout/Layout'
 import ErrorBoundary from '../../components/misc/ErrorBoundary'
 import SkipLink from '../../components/navigation/SkipLink'
@@ -247,6 +249,10 @@ export default function EntryOverview() {
       <>
         {schemaPackageEntry ? (
           <EntrySchemaPackageOverview />
+        ) : layout.id === SSNMR_LAYOUT_ID ? (
+          <ErrorBoundary>
+            <NmrEntryOverview entry={index} />
+          </ErrorBoundary>
         ) : layout.overview?.children?.length === 0 ? (
           <Alert severity='info'>No items to display.</Alert>
         ) : (
@@ -264,6 +270,7 @@ export default function EntryOverview() {
     )
   }, [
     schemaPackageEntry,
+    index,
     writable,
     preview,
     layout,

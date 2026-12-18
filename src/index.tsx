@@ -16,6 +16,7 @@ import DevTools from './components/devTools/DevTools'
 import {LocalStorageProvider} from './components/localStorage/LocalStorageProvider'
 import {NotificationsProvider} from './components/notifications/useNotifications'
 import Router from './components/routing/Router'
+import {NmrIsotopeProvider} from './components/search/nmr/nmrIsotopes'
 import SnackBar from './components/snackbar/Snackbar'
 import SnackbarProvider from './components/snackbar/SnackbarProvider'
 import Theme from './components/theme/Theme'
@@ -48,8 +49,10 @@ root.render(
                           <TourProvider>
                             <DevTools enabled>
                               <NorthToolsProvider>
-                                <Router />
-                                <SnackBar />
+                                <NmrIsotopeProvider>
+                                  <Router />
+                                  <SnackBar />
+                                </NmrIsotopeProvider>
                               </NorthToolsProvider>
                             </DevTools>
                           </TourProvider>

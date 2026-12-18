@@ -25,6 +25,9 @@ jobs:
       - name: Install frontend dependencies
         run: npm ci
 
+      - name: Install matterviz from pinned git commit (NMR tensor support)
+        run: ./scripts/install_matterviz_git.sh
+
       - name: Build deployed GUI bundle
         run: |
           echo '// will be replaced by backend' > public/config.js

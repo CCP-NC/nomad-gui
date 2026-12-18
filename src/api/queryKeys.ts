@@ -20,6 +20,8 @@ import type {GroupsQuery, PersonalAccessTokensSearch} from './queries'
 export const queryKeys = {
   // entries
   entry: (entryId: string) => ['entry', entryId] as const,
+  entryNmrOverview: (entryId: string) =>
+    ['entry', entryId, 'nmr-overview'] as const,
   entryServerLayout: (entryId: string) =>
     ['entry', entryId, 'server-layout'] as const,
   entryLogs: (entryId: string) => ['logs', entryId] as const,

@@ -2,6 +2,7 @@ import {cloneDeep} from 'lodash-es'
 import {useMemo} from 'react'
 
 import {compileLayout, evaluateQuery} from '../components/editor/utils'
+import {SSNMR_LAYOUT_ID} from '../components/entry/nmr/nmrArchiveAdapter'
 import {LayoutItem} from '../components/layout/Layout'
 import catalysisLayout from '../components/layout/layouts/catalysis.json'
 import defaultLayout from '../components/layout/layouts/default.json'
@@ -16,6 +17,25 @@ import {EntryMetadataResponse} from '../models/graphResponseModels'
 import {EntryLayoutState, Layout} from '../models/layoutModels'
 
 type EntryPageData = EntryMetadataResponse & EntryLayoutState
+
+const SSNMR_LAYOUT: Layout = {
+  id: SSNMR_LAYOUT_ID,
+  label: 'ssNMR Overview',
+  priority: -1,
+  overview: {
+    type: 'container',
+    children: [],
+  },
+}
+
+export function isNmrEntry(entryData: EntryMetadataResponse | undefined): boolean {
+  const quantities = (entryData as {quantities?: unknown} | undefined)
+    ?.quantities
+  return (
+    Array.isArray(quantities) &&
+    quantities.includes('results.properties.spectroscopic.nmr_sites')
+  )
+}
 
 export function isServerLayoutModeEnabled() {
   return Boolean(config.ui?.entry?.server_layouts)
@@ -84,14 +104,18 @@ export function useEntryLayouts(entryData: EntryPageData) {
 
   const {matchingLayouts, error} = useMemo(() => {
     try {
-      if (useServerLayouts && !isMaterial) {
+      const baseLayouts =
+        useServerLayouts && !isMaterial
+          ? resolveServerLayouts(entryData.matching_layouts)
+          : getMatchingLayouts(layouts, entryData)
+      if (isNmrEntry(entryData)) {
         return {
-          matchingLayouts: resolveServerLayouts(entryData.matching_layouts),
+          matchingLayouts: [SSNMR_LAYOUT, ...baseLayouts],
           error: null,
         }
       }
       return {
-        matchingLayouts: getMatchingLayouts(layouts, entryData),
+        matchingLayouts: baseLayouts,
         error: null,
       }
     } catch (e) {
@@ -100,7 +124,7 @@ export function useEntryLayouts(entryData: EntryPageData) {
         error: e as Error,
       }
     }
-  }, [entryData, layouts, useServerLayouts])
+  }, [entryData, isMaterial, layouts, useServerLayouts])
 
   return {
     matchingLayouts,

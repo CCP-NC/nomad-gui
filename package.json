@@ -51,6 +51,7 @@
     "lexical": "^0.20.2",
     "lodash-es": "^4.17.21",
     "material-react-table": "^2.13.2",
+    "matterviz": "^0.11.0",
     "minimatch": "^10.0.1",
     "ngl": "^2.4.0",
     "oidc-client-ts": "^3.1.0",
