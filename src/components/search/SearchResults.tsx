@@ -1,9 +1,12 @@
 import {
   Alert,
   Box,
+  Button,
   CircularProgress,
   Paper,
   PaperProps,
+  ToggleButton,
+  ToggleButtonGroup,
   Typography,
 } from '@mui/material'
 import {isEmpty} from 'lodash'
@@ -15,6 +18,7 @@ import EntryDownloadButton from '../../legacy/components/entry/EntryDownloadButt
 import {filterOptions} from '../../legacy/utils'
 import {Column} from '../../models/configModels'
 import {EntryResponse} from '../../models/graphResponseModels'
+import {ScienceIcon, TableRowsIcon, TuneIcon} from '../misc/icons'
 import {IncludedChip} from '../project/IncludedChip'
 import ControlledDataTable, {
   ColumnDef,
@@ -26,6 +30,10 @@ import {RowLink} from '../table/useRowNavigation'
 import ActionNorth from './ActionNorth'
 import ActionURL from './ActionURL'
 import {useSearchContext} from './SearchContext'
+import {NmrIsotopeSettingsDialog} from './nmr/NmrIsotopeSettingsDialog'
+import {NmrSitesTable, extractMatchedSites} from './nmr/NmrSitesTable'
+import {NmrIsotopeProvider, useNmrIsotopes} from './nmr/nmrIsotopes'
+import {NMR_SITES_PATH} from './nmr/nmrSiteMatcher'
 import {getSearchResultRowLink} from './searchResultNavigation'
 
 type ColumnDefinition = Column & {
@@ -76,6 +84,8 @@ type SearchContextType = {
     loading?: boolean
   }
   useApiQuery: () => Record<string, unknown>
+  useQuery?: () => Record<string, unknown>
+  filterData?: Record<string, unknown>
   useSearchError: () => string | undefined
 }
 
@@ -103,7 +113,7 @@ export type SearchResultsProps = {
 
 const defaultMRTOptions = getDefaultMRTOptions<EntryResponse>()
 
-export const SearchResults = React.memo<SearchResultsProps>(
+const SearchResultsInner = React.memo<SearchResultsProps>(
   ({
     noAction = false,
     onSelectedChanged,
@@ -117,13 +127,25 @@ export const SearchResults = React.memo<SearchResultsProps>(
   }) => {
     'use no memo'
 
-    const {columns, rows, useResults, useApiQuery, useSearchError} =
-      useSearchContext() as SearchContextType
+    const {
+      columns,
+      rows,
+      filterData,
+      useResults,
+      useApiQuery,
+      useQuery = () => undefined,
+      useSearchError,
+    } = useSearchContext() as SearchContextType
     const {data, pagination, setPagination, loading = false} = useResults()
     const {cancelEntryPrefetch, prefetchEntry} = useEntryServerLayoutPrefetch()
     const apiQuery = useApiQuery()
+    const guiQuery = useQuery()
     const searchError = useSearchError()
     const [selected, setSelected] = useState<Set<string> | 'all'>(new Set())
+    const [viewMode, setViewMode] = useState<'entries' | 'sites'>('entries')
+    const [isotopeDialogOpen, setIsotopeDialogOpen] = useState(false)
+    const {overrides: isotopeOverrides, getSelectedIsotope} = useNmrIsotopes()
+    const hasNmrSites = Boolean(filterData?.[NMR_SITES_PATH])
 
     const columnVisibility = useMemo(
       () =>
@@ -150,7 +172,7 @@ export const SearchResults = React.memo<SearchResultsProps>(
       if (selected === 'all') {
         return apiQuery
       }
-      return {entry_id: [...selected]}
+      return {'entry_id:any': [...selected]}
     }, [selected, apiQuery])
 
     const getRowLink = useCallback(
@@ -334,6 +356,16 @@ export const SearchResults = React.memo<SearchResultsProps>(
       }
     }, [query, noAction])
 
+    const matchedSitesInfo = useMemo(() => {
+      if (!hasNmrSites) return {rows: [], groupCount: 0, elements: []}
+      return extractMatchedSites(
+        data || [],
+        guiQuery?.[NMR_SITES_PATH],
+        getSelectedIsotope,
+        getRowLink,
+      )
+    }, [hasNmrSites, data, guiQuery, getSelectedIsotope, getRowLink])
+
     if (!columns || isEmpty(columns)) {
       return (
         <Alert severity='warning'>
@@ -374,43 +406,115 @@ export const SearchResults = React.memo<SearchResultsProps>(
 
     return (
       <Paper data-testid={testID} sx={{overflow: 'hidden'}} {...PaperProps}>
-        <ControlledDataTable<EntryResponse>
-          {...defaultMRTOptions}
-          columns={tableColumns}
-          data={data || []}
-          pagination={pagination}
-          paginationLoading={loading}
-          onPaginationChange={handlePaginationChange}
-          onSelectedChange={handleSelectionChange}
-          paginationType='page'
-          paginationAPIType='cursor'
-          getRowLink={getRowLink}
-          isDisabledRow={isDisabledRow}
-          getRowTooltip={getRowDisabledReason}
-          getRowLinkLabel={(row) => `Open entry ${row.entry_id}`}
-          onRowHover={(row) => prefetchEntry(row.entry_id as string)}
-          onRowHoverEnd={(row) => cancelEntryPrefetch(row.entry_id as string)}
-          onRowFocus={(row) => prefetchEntry(row.entry_id as string)}
-          onRowBlur={(row) => cancelEntryPrefetch(row.entry_id as string)}
-          getRowId={(row) => row.entry_id as string}
-          entityLabel={title || 'result'}
-          stackedToolbarContent={false}
-          enableColumnPinning={true}
-          toolbarSelectActions={
-            rows?.selection?.enabled ? toolbarSelectActions : undefined
-          }
-          initialState={{
-            density: 'compact',
-            columnVisibility,
-            columnPinning: {right: ['actions']},
-            sorting: pagination?.order_by
-              ? [{id: pagination.order_by, desc: pagination.order === 'desc'}]
-              : [],
-          }}
-        />
+        {hasNmrSites && (
+          <Box
+            sx={{
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              flexWrap: 'wrap',
+              gap: 1,
+              px: 2,
+              py: 1,
+              borderBottom: '1px solid',
+              borderColor: 'divider',
+              backgroundColor: 'background.default',
+            }}
+          >
+            <ToggleButtonGroup
+              size='small'
+              exclusive
+              value={viewMode}
+              onChange={(_, next) => {
+                if (next) setViewMode(next)
+              }}
+              aria-label='Search results view mode'
+            >
+              <ToggleButton value='entries'>
+                <TableRowsIcon fontSize='small' sx={{mr: 0.75}} />
+                Entries ({pagination?.total ?? (data?.length || 0)})
+              </ToggleButton>
+              <ToggleButton value='sites'>
+                <ScienceIcon fontSize='small' sx={{mr: 0.75}} />
+                Matched Sites ({matchedSitesInfo.rows.length})
+              </ToggleButton>
+            </ToggleButtonGroup>
+
+            <Button
+              size='small'
+              variant='outlined'
+              startIcon={<TuneIcon />}
+              onClick={() => setIsotopeDialogOpen(true)}
+            >
+              Isotopes
+              {Object.keys(isotopeOverrides).length > 0
+                ? ` (${Object.keys(isotopeOverrides).length})`
+                : ''}
+            </Button>
+          </Box>
+        )}
+
+        {hasNmrSites && viewMode === 'sites' ? (
+          <NmrSitesTable
+            rows={matchedSitesInfo.rows}
+            groupCount={matchedSitesInfo.groupCount}
+            onOpenIsotopeSettings={() => setIsotopeDialogOpen(true)}
+          />
+        ) : (
+          <ControlledDataTable<EntryResponse>
+            {...defaultMRTOptions}
+            columns={tableColumns}
+            data={data || []}
+            pagination={pagination}
+            paginationLoading={loading}
+            onPaginationChange={handlePaginationChange}
+            onSelectedChange={handleSelectionChange}
+            paginationType='page'
+            paginationAPIType='cursor'
+            getRowLink={getRowLink}
+            isDisabledRow={isDisabledRow}
+            getRowTooltip={getRowDisabledReason}
+            getRowLinkLabel={(row) => `Open entry ${row.entry_id}`}
+            onRowHover={(row) => prefetchEntry(row.entry_id as string)}
+            onRowHoverEnd={(row) => cancelEntryPrefetch(row.entry_id as string)}
+            onRowFocus={(row) => prefetchEntry(row.entry_id as string)}
+            onRowBlur={(row) => cancelEntryPrefetch(row.entry_id as string)}
+            getRowId={(row) => row.entry_id as string}
+            entityLabel={title || 'result'}
+            stackedToolbarContent={false}
+            enableColumnPinning={true}
+            toolbarSelectActions={
+              rows?.selection?.enabled ? toolbarSelectActions : undefined
+            }
+            initialState={{
+              density: 'compact',
+              columnVisibility,
+              columnPinning: {right: ['actions']},
+              sorting: pagination?.order_by
+                ? [{id: pagination.order_by, desc: pagination.order === 'desc'}]
+                : [],
+            }}
+          />
+        )}
+
+        {hasNmrSites && (
+          <NmrIsotopeSettingsDialog
+            open={isotopeDialogOpen}
+            onClose={() => setIsotopeDialogOpen(false)}
+            activeElements={matchedSitesInfo.elements}
+          />
+        )}
       </Paper>
     )
   },
 )
+
+SearchResultsInner.displayName = 'SearchResultsInner'
+
+export const SearchResults = React.memo<SearchResultsProps>((props) => (
+  <NmrIsotopeProvider>
+    <SearchResultsInner {...props} />
+  </NmrIsotopeProvider>
+))
 
 SearchResults.displayName = 'SearchResults'

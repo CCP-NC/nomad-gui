@@ -138,6 +138,7 @@ import MuiRemoveIcon from '@mui/icons-material/Remove'
 import ReplayIcon from '@mui/icons-material/Replay'
 import RocketLaunchIcon from '@mui/icons-material/RocketLaunch'
 import SaveIcon from '@mui/icons-material/Save'
+import ScienceIcon from '@mui/icons-material/Science'
 import SearchIcon from '@mui/icons-material/Search'
 import SendIcon from '@mui/icons-material/Send'
 import SettingsIcon from '@mui/icons-material/Settings'
@@ -386,6 +387,7 @@ export {
   ReplayIcon,
   RocketLaunchIcon,
   SaveIcon,
+  ScienceIcon,
   SchemaIcon,
   SearchIcon,
   SectionIcon,

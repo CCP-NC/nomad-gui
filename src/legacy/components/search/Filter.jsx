@@ -159,7 +159,7 @@ export class Filter {
     this.repeats_section = getRepeatsSection(def)
     this.scalar = isEmpty(def?.shape)
     this.global = params?.global === undefined ? false : params?.global
-    this.section = !isNil(def?.nested)
+    this.section = !isNil(def?.nested) || Boolean(this.nested)
     this.serializerExact = getSerializer(this.dtype, false)
     this.serializerPretty = getSerializer(this.dtype, true)
     this.deserializer = getDeserializer(this.dtype, this.dimension, this.unit)

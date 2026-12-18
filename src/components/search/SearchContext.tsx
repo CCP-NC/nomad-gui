@@ -314,10 +314,22 @@ export function mergeRequiredWithColumns(
     })
     .filter((quantity): quantity is string => !!quantity)
 
+  // Include nested NMR site records when the app exposes NMR site search so the
+  // Entries / Matched Sites view toggle can display matching sites without extra requests.
+  const extraQuantities = searchQuantities?.[
+    'results.properties.spectroscopic.nmr_sites'
+  ]
+    ? ['results.properties.spectroscopic.nmr_sites.*']
+    : []
+
   return {
     ...required,
     include: [
-      ...new Set([...(required?.include || ['entry_id']), ...columnQuantities]),
+      ...new Set([
+        ...(required?.include || ['entry_id']),
+        ...columnQuantities,
+        ...extraQuantities,
+      ]),
     ],
   }
 }
@@ -1241,6 +1253,7 @@ const SearchContextInner = React.memo(
         // inputSectionContext, we set the filter inside nested query.
         const sectionContext = useContext(inputSectionContext) as any
         const section = sectionContext?.section
+        const groupIndex: number = sectionContext?.groupIndex ?? 0
         const subname = useMemo(
           () => (section ? name.slice(section.length + 1) : undefined),
           [name, section],
@@ -1248,7 +1261,11 @@ const SearchContextInner = React.memo(
 
         const value = useRecoilValue(queryFamily(section || name)) as any
 
-        return section ? value?.[subname] : value
+        if (!section) return value
+        if (isArray(value)) {
+          return value[groupIndex]?.[subname]
+        }
+        return groupIndex === 0 ? value?.[subname] : undefined
       }
       /**
        * This hook will expose a function for setting a filter value. Use this hook if
@@ -1263,6 +1280,7 @@ const SearchContextInner = React.memo(
         // inputSectionContext, we set the filter inside nested query.
         const sectionContext = useContext(inputSectionContext) as any
         const section = sectionContext?.section
+        const groupIndex: number = sectionContext?.groupIndex ?? 0
         const subname = useMemo(
           () => (section ? name.slice(section.length + 1) : undefined),
           [name, section],
@@ -1278,6 +1296,34 @@ const SearchContextInner = React.memo(
             queryModeSetter(config?.queryMode)
             if (section) {
               setter((old: any) => {
+                // Multi-group nested section: store as array when >1 group is used
+                if (groupIndex > 0 || isArray(old)) {
+                  const arr: any[] = isArray(old)
+                    ? old.map((item: any) => (isNil(item) ? {} : {...item}))
+                    : isNil(old)
+                      ? [{}]
+                      : [{...old}]
+                  while (arr.length <= groupIndex) {
+                    arr.push({})
+                  }
+                  const groupObj = {...arr[groupIndex]}
+                  const nextVal = isFunction(value)
+                    ? value(groupObj[subname])
+                    : value
+                  if (isNil(clearEmpty(nextVal))) {
+                    delete groupObj[subname]
+                  } else {
+                    groupObj[subname] = nextVal
+                  }
+                  arr[groupIndex] = groupObj
+                  // Trim trailing empty groups
+                  while (arr.length > 0 && isNil(clearEmpty(arr[arr.length - 1]))) {
+                    arr.pop()
+                  }
+                  if (arr.length === 0) return undefined
+                  if (arr.length === 1) return clearEmpty(arr[0])
+                  return arr
+                }
                 const newValue = isNil(old) ? {} : {...old}
                 if (isFunction(value)) {
                   value = value(newValue[subname])
@@ -1293,7 +1339,7 @@ const SearchContextInner = React.memo(
               )
             }
           },
-          [name, queryModeSetter, section, setter, subname],
+          [groupIndex, name, queryModeSetter, section, setter, subname],
         )
       }
 
@@ -1483,7 +1529,18 @@ const SearchContextInner = React.memo(
         config: any = undefined,
         active: any = true,
       ) => {
-        const key = useMemo(() => `${name}:${id}`, [name, id])
+        const sectionContext = useContext(inputSectionContext) as any
+        const groupSuffix =
+          sectionContext?.section &&
+          typeof name === 'string' &&
+          name.startsWith(`${sectionContext.section}.`) &&
+          sectionContext?.groupIndex !== undefined
+            ? `__group_${sectionContext.groupIndex}`
+            : ''
+        const key = useMemo(
+          () => `${name}:${id}${groupSuffix}`,
+          [name, id, groupSuffix],
+        )
         const setAgg = useSetRecoilState(aggsFamily(key))
         const aggResponse = useRecoilValue(aggsResponseFamily(key))
         const filtersData = useRecoilValue(filtersDataState) as any
@@ -2683,6 +2740,18 @@ function parseQuery(
 ): any {
   let newValue: any
   const fullPath = path ? `${path}.${key}` : key
+  if (
+    isArray(value) &&
+    (filtersData[fullPath]?.section ||
+      filtersData[fullPath]?.nested ||
+      value.some(isPlainObject))
+  ) {
+    return value
+      .filter((item: any) => isPlainObject(item))
+      .map((item: any) =>
+        parseQuery(key, item, filtersData, units, path, multiple),
+      )
+  }
   if (isPlainObject(value)) {
     newValue = {}
     for (const [keyInner, valueInner] of Object.entries(value)) {
@@ -2773,7 +2842,12 @@ function convertQueryGUIToQS(
     const filterPath = opKeys.has(key) ? path : fullPath
     const filterData = filtersData[filterPath]
     let newValue: any
-    if (isPlainObject(value)) {
+    if (
+      isArray(value) &&
+      (filterData?.section || filterData?.nested || value.some(isPlainObject))
+    ) {
+      newValue = (value as any[]).map((item: any) => convert(key, item, path))
+    } else if (isPlainObject(value)) {
       newValue = {}
       for (const [keyInner, valueInner] of Object.entries(value)) {
         const valueConverted = convert(
@@ -2850,13 +2924,40 @@ function convertQueryGUIToAPI(
 
     // Sections need to be recursively handled. Notice that we can't directly
     // write to an recoil Atom and create a new object for storing the values.
-    const section = data?.section
+    const section = Boolean(
+      data?.section ||
+        data?.nested ||
+        (isArray(value) && value.some(isPlainObject)),
+    )
     if (section) {
-      const sectionData: any = {}
-      for (const [keyNested, valueNested] of Object.entries(value)) {
-        customize(`${key}.${keyNested}`, valueNested, sectionData, keyNested)
+      if (isArray(value)) {
+        const groups = value
+          .map((groupVal: any) => {
+            if (!isPlainObject(groupVal)) return undefined
+            const sectionData: any = {}
+            for (const [keyNested, valueNested] of Object.entries(groupVal)) {
+              customize(
+                `${key}.${keyNested}`,
+                valueNested,
+                sectionData,
+                keyNested,
+              )
+            }
+            return isEmpty(sectionData) ? undefined : sectionData
+          })
+          .filter((g: any) => !isNil(g))
+        if (groups.length === 1) {
+          parent[key] = groups[0]
+        } else if (groups.length > 1) {
+          parent[key] = groups
+        }
+      } else {
+        const sectionData: any = {}
+        for (const [keyNested, valueNested] of Object.entries(value)) {
+          customize(`${key}.${keyNested}`, valueNested, sectionData, keyNested)
+        }
+        parent[key] = sectionData
       }
-      parent[key] = sectionData
       // Regular values are set directly to the parent. A custom setter may be
       // used.
     } else {
@@ -2879,6 +2980,26 @@ function convertQueryGUIToAPI(
   for (const [k, v] of Object.entries(queryCustomized)) {
     const {quantity: filterName, op: queryMode} = parseOperator(k)
     let finalKey = filtersData[filterName]?.requestQuantity || filterName
+    // Multi-group repeatable nested section -> emit independent `and` clauses
+    if (
+      isArray(v) &&
+      (filtersData[filterName]?.section ||
+        filtersData[filterName]?.nested ||
+        v.some(isPlainObject))
+    ) {
+      const clauses = v
+        .map((groupObj: any) =>
+          convertQuerySingleGUIToAPI(groupObj, filterName, filtersData),
+        )
+        .filter((g: any) => !isNil(g) && !isEmpty(g))
+        .map((g: any) => ({[finalKey]: g}))
+      if (clauses.length === 1) {
+        queryNormalized[finalKey] = clauses[0][finalKey]
+      } else if (clauses.length > 1) {
+        queryNormalized.and = [...(queryNormalized.and || []), ...clauses]
+      }
+      continue
+    }
     const newValue = convertQuerySingleGUIToAPI(v, filterName, filtersData)
     let finalQueryMode = queryMode || queryModes?.[k]
     if (isNil(finalQueryMode) && isArray(newValue)) {

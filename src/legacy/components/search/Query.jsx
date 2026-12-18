@@ -365,20 +365,37 @@ const QueryChips = React.memo(({className, classes}) => {
     for (const quantity of keys) {
       const filterValue = query[quantity]
       // Each key in a section is mapped into a group
-      const isSection = filterData[quantity].section
+      const isSection = Boolean(
+        filterData[quantity]?.section ||
+          filterData[quantity]?.nested ||
+          (Array.isArray(filterValue) && filterValue.some(isPlainObject)),
+      )
       if (isSection) {
-        const addChipsForSection = (data) => {
+        const addChipsForSection = (data, groupIdx = null) => {
           const newChips = []
-          Object.entries(data).forEach(([key, value], index) => {
+          Object.entries(data || {}).forEach(([key, value]) => {
             // Empty filters are skipped
             if (isEmpty(value)) return
             const onDelete = (newValue) => {
               const newSection = {...data, [key]: newValue}
               if (newValue === undefined) delete newSection[key]
-              updateFilter([quantity, newSection])
+              if (groupIdx !== null && Array.isArray(filterValue)) {
+                const nextGroups = filterValue
+                  .map((g, i) => (i === groupIdx ? newSection : g))
+                  .filter((g) => g && Object.keys(g).length > 0)
+                if (nextGroups.length === 0) {
+                  updateFilter([quantity, undefined])
+                } else if (nextGroups.length === 1) {
+                  updateFilter([quantity, nextGroups[0]])
+                } else {
+                  updateFilter([quantity, nextGroups])
+                }
+              } else {
+                updateFilter([quantity, newSection])
+              }
             }
             newChips.push(
-              <React.Fragment key={`${quantity}.${key}`}>
+              <React.Fragment key={`${quantity}.${groupIdx ?? 0}.${key}`}>
                 {createChips(
                   `${quantity}.${key}`,
                   value,
@@ -393,11 +410,37 @@ const QueryChips = React.memo(({className, classes}) => {
           })
           return newChips
         }
-        const newChips = addChipsForSection(filterValue)
-        if (newChips.length) {
-          chips.push(<QueryCurlyBracketLeft variant='outside' />)
-          chips.push(newChips)
-          chips.push(<QueryCurlyBracketRight variant='outside' />)
+        if (Array.isArray(filterValue)) {
+          let renderedGroups = 0
+          filterValue.forEach((groupData, groupIdx) => {
+            const groupChips = addChipsForSection(groupData, groupIdx)
+            if (groupChips.length) {
+              if (renderedGroups > 0) {
+                chips.push(<QueryAnd key={`${quantity}.and.${groupIdx}`} />)
+              }
+              chips.push(
+                <QueryCurlyBracketLeft
+                  key={`${quantity}.l.${groupIdx}`}
+                  variant='outside'
+                />,
+              )
+              chips.push(groupChips)
+              chips.push(
+                <QueryCurlyBracketRight
+                  key={`${quantity}.r.${groupIdx}`}
+                  variant='outside'
+                />,
+              )
+              renderedGroups += 1
+            }
+          })
+        } else {
+          const newChips = addChipsForSection(filterValue)
+          if (newChips.length) {
+            chips.push(<QueryCurlyBracketLeft variant='outside' />)
+            chips.push(newChips)
+            chips.push(<QueryCurlyBracketRight variant='outside' />)
+          }
         }
         // Regular chips get their own group
       } else {
