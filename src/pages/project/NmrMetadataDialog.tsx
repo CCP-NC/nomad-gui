@@ -348,17 +348,44 @@ export const NmrMetadataDialog: React.FC<NmrMetadataDialogProps> = ({
     }
   }
 
-  const putMetadataFile = async (dir: string, fileName: string, content: string) => {
-    if (!api) return
-    const fd = new FormData()
-    fd.append('file', new File([content], fileName, {type: 'application/json'}))
+  const putBatchWithRetry = async (
+    dir: string,
+    files: Array<{fileName: string; content: string}>,
+    triggerProcessing: boolean,
+  ) => {
+    if (!api || files.length === 0) return
     const cleanDir = dir ? `${dir.replace(/^\/+|\/+$/g, '')}/` : ''
-    await api.put(
-      `uploads/${projectId}/raw/${cleanDir}?overwrite_if_exists=true&trigger_processing=false`,
-      fd,
-      {},
-      {overwrite_if_exists: true, trigger_processing: false},
-    )
+
+    for (let attempt = 0; attempt < 20; attempt++) {
+      await waitForUploadIdle()
+      const fd = new FormData()
+      for (const f of files) {
+        fd.append(
+          'file',
+          new File([f.content], f.fileName, {type: 'application/json'}),
+        )
+      }
+      try {
+        await api.put(
+          `uploads/${projectId}/raw/${cleanDir}`,
+          fd,
+          {},
+          {
+            overwrite_if_exists: true,
+            trigger_processing: triggerProcessing,
+          },
+        )
+        return
+      } catch (err) {
+        const msg = (err as Error)?.message || ''
+        if (msg.toLowerCase().includes('blocked') && attempt < 19) {
+          setSaveStatus('Waiting for upload lock to clear...')
+          await new Promise((resolve) => setTimeout(resolve, 1000))
+          continue
+        }
+        throw err
+      }
+    }
   }
 
   const handleSave = async () => {
@@ -366,32 +393,43 @@ export const NmrMetadataDialog: React.FC<NmrMetadataDialogProps> = ({
     setSaving(true)
     setSaveStatus('Checking upload status...')
     try {
-      await waitForUploadIdle()
-      setSaveStatus('Saving metadata files...')
       const allPaths = entries.map((e) => e.mainfile)
+      const filesByDir = new Map<
+        string,
+        Array<{fileName: string; content: string}>
+      >()
+      const addFile = (dir: string, fileName: string, content: string) => {
+        const list = filesByDir.get(dir) || []
+        list.push({fileName, content})
+        filesByDir.set(dir, list)
+      }
 
       if (sameForAll || entries.length === 1) {
         const jsonContent = buildElnJson(shared, entries[0], allPaths)
-        await putMetadataFile('', 'metadata.archive.json', jsonContent)
+        addFile('', 'metadata.archive.json', jsonContent)
       } else {
-        // Also update shared metadata.archive.json with shared fields so future
-        // reloads retain shared defaults, plus write each per-entry ELN.
         const sharedContent = buildElnJson(
           shared,
           emptyPerEntry(allPaths[0]),
           allPaths,
         )
-        await putMetadataFile('', 'metadata.archive.json', sharedContent)
+        addFile('', 'metadata.archive.json', sharedContent)
 
         for (const entry of entries) {
           const {dir, fileName} = stemMetadataPath(entry.mainfile)
           const perContent = buildElnJson(shared, entry, [entry.mainfile])
-          await putMetadataFile(dir, fileName, perContent)
+          addFile(dir, fileName, perContent)
         }
       }
 
-      setSaveStatus('Triggering reprocessing...')
-      await api.post(`/uploads/${projectId}/action/process`)
+      setSaveStatus('Saving metadata files...')
+      const dirBatches = Array.from(filesByDir.entries())
+      for (let i = 0; i < dirBatches.length; i++) {
+        const [dir, batchFiles] = dirBatches[i]
+        const isLast = i === dirBatches.length - 1
+        await putBatchWithRetry(dir, batchFiles, isLast)
+      }
+
       queryClient.invalidateQueries({
         queryKey: queryKeys.project.files(projectId),
       })
