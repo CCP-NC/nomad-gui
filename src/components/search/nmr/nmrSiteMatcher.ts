@@ -27,6 +27,7 @@ export type RawNmrSite = {
   atom_index?: number
   equivalent_atom_indices?: number[]
   multiplicity?: number
+  chemical_group?: string
   atom_types?: string[]
   magnetic_shielding_isotropy?: number
   magnetic_shielding_anisotropy?: number
@@ -142,4 +143,71 @@ export function matchSiteAgainstGroups(
     if (ok) matched.push(idx + 1)
   })
   return matched
+}
+
+/**
+ * Check whether `value` is currently selected for `field` (e.g. 'chemical_group'
+ * or 'atom_types') in any active NMR Site nested filter group.
+ */
+export function isNestedTermActive(
+  rawSectionQuery: unknown,
+  field: string,
+  value: string,
+): boolean {
+  const groups = normalizeSiteFilterGroups(rawSectionQuery)
+  for (const group of groups) {
+    const current = group[field]
+    if (current instanceof Set && current.has(value)) return true
+    if (Array.isArray(current) && current.includes(value)) return true
+    if (current === value) return true
+  }
+  return false
+}
+
+/**
+ * Toggle a term filter (`chemical_group` or `atom_types`) on the active NMR Site
+ * nested query without clobbering other active fields or additional site groups.
+ */
+export function toggleNestedTermFilter(
+  rawSectionQuery: unknown,
+  field: string,
+  value: string,
+): Record<string, unknown> | Array<Record<string, unknown>> | undefined {
+  const wasArray = Array.isArray(rawSectionQuery)
+  const rawGroups: Array<Record<string, unknown>> = wasArray
+    ? rawSectionQuery.filter(isPlainObject).map((g) => ({...g}))
+    : isPlainObject(rawSectionQuery)
+      ? [{...(rawSectionQuery as Record<string, unknown>)}]
+      : [{}]
+
+  const groups = rawGroups.length > 0 ? rawGroups : [{}]
+  const target = {...groups[0]}
+  const existing = target[field]
+  const nextSet = new Set<string>(
+    existing instanceof Set
+      ? Array.from(existing).map(String)
+      : Array.isArray(existing)
+        ? existing.map(String)
+        : existing != null
+          ? [String(existing)]
+          : [],
+  )
+
+  if (nextSet.has(value)) {
+    nextSet.delete(value)
+  } else {
+    nextSet.add(value)
+  }
+
+  if (nextSet.size > 0) {
+    target[field] = nextSet
+  } else {
+    delete target[field]
+  }
+  groups[0] = target
+
+  const nonEmpty = normalizeSiteFilterGroups(groups)
+  if (nonEmpty.length === 0) return undefined
+  if (wasArray && nonEmpty.length > 1) return nonEmpty
+  return nonEmpty[0]
 }

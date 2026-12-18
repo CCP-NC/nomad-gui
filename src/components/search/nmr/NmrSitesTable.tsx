@@ -37,11 +37,16 @@ import React, {useMemo, useState} from 'react'
 import {EntryResponse} from '../../../models/graphResponseModels'
 import {DownloadIcon} from '../../misc/icons'
 import {RowLink} from '../../table/useRowNavigation'
+import {useSearchContext} from '../SearchContext'
+import {describeAtomType, describeChemicalGroup} from './dlfGlossary'
 import {computeCqMHz, formatSpin, useNmrIsotopes} from './nmrIsotopes'
 import {
+  NMR_SITES_PATH,
   RawNmrSite,
+  isNestedTermActive,
   matchSiteAgainstGroups,
   normalizeSiteFilterGroups,
+  toggleNestedTermFilter,
 } from './nmrSiteMatcher'
 
 export type FlattenedNmrSiteRow = {
@@ -58,6 +63,7 @@ export type FlattenedNmrSiteRow = {
   multiplicity: number
   atomIndex?: number
   equivalentAtomIndices?: number[]
+  chemicalGroup: string
   atomTypes: string[]
   msIso?: number
   msAniso?: number
@@ -74,6 +80,7 @@ type SortKey =
   | 'siteLabel'
   | 'element'
   | 'multiplicity'
+  | 'chemicalGroup'
   | 'msIso'
   | 'msSpan'
   | 'msSkew'
@@ -144,6 +151,7 @@ export function extractMatchedSites(
         multiplicity: site.multiplicity ?? 1,
         atomIndex: site.atom_index,
         equivalentAtomIndices: site.equivalent_atom_indices,
+        chemicalGroup: site.chemical_group || '',
         atomTypes: site.atom_types || [],
         msIso: site.magnetic_shielding_isotropy,
         msAniso: site.magnetic_shielding_anisotropy,
@@ -175,6 +183,7 @@ function downloadCsv(rows: FlattenedNmrSiteRow[]): void {
     'multiplicity',
     'atom_index',
     'equivalent_atom_indices',
+    'chemical_group',
     'atom_types',
     'matched_groups',
     'ms_isotropy_ppm',
@@ -208,6 +217,7 @@ function downloadCsv(rows: FlattenedNmrSiteRow[]): void {
         esc(r.multiplicity),
         esc(r.atomIndex ?? ''),
         esc((r.equivalentAtomIndices || []).join(';')),
+        esc(r.chemicalGroup, true),
         esc(r.atomTypes.join(';'), true),
         esc(r.matchedGroups.filter((g) => g > 0).join(';')),
         esc(r.msIso ?? ''),
@@ -243,10 +253,19 @@ export const NmrSitesTable: React.FC<NmrSitesTableProps> = ({
 }) => {
   const router = useRouter()
   const navigate = useNavigate()
+  const {useFilterState} = useSearchContext()
+  const [nmrSitesFilter, setNmrSitesFilter] = useFilterState(NMR_SITES_PATH)
   const [sortKey, setSortKey] = useState<SortKey>('msIso')
   const [sortDir, setSortDir] = useState<'asc' | 'desc'>('asc')
   const [page, setPage] = useState(0)
   const [rowsPerPage, setRowsPerPage] = useState(50)
+
+  const handleToggleTagFilter = (
+    field: 'chemical_group' | 'atom_types',
+    value: string,
+  ) => {
+    setNmrSitesFilter(toggleNestedTermFilter(nmrSitesFilter, field, value))
+  }
 
   const handleSort = (key: SortKey) => {
     if (sortKey === key) {
@@ -353,6 +372,15 @@ export const NmrSitesTable: React.FC<NmrSitesTableProps> = ({
                   onClick={() => handleSort('multiplicity')}
                 >
                   Mult.
+                </TableSortLabel>
+              </TableCell>
+              <TableCell>
+                <TableSortLabel
+                  active={sortKey === 'chemicalGroup'}
+                  direction={sortKey === 'chemicalGroup' ? sortDir : 'asc'}
+                  onClick={() => handleSort('chemicalGroup')}
+                >
+                  Chemical Group
                 </TableSortLabel>
               </TableCell>
               <TableCell>Atom Types</TableCell>
@@ -498,11 +526,68 @@ export const NmrSitesTable: React.FC<NmrSitesTableProps> = ({
                   {row.multiplicity}×
                 </TableCell>
                 <TableCell>
+                  {row.chemicalGroup ? (
+                    (() => {
+                      const info = describeChemicalGroup(row.chemicalGroup)
+                      const active = isNestedTermActive(
+                        nmrSitesFilter,
+                        'chemical_group',
+                        row.chemicalGroup,
+                      )
+                      return (
+                        <Tooltip
+                          title={`${info.description} — ${active ? 'Click to remove filter' : 'Click to filter by this chemical group'}`}
+                        >
+                          <Chip
+                            size='small'
+                            label={info.label}
+                            color={active ? 'primary' : 'default'}
+                            variant={active ? 'filled' : 'outlined'}
+                            onClick={() =>
+                              handleToggleTagFilter(
+                                'chemical_group',
+                                row.chemicalGroup,
+                              )
+                            }
+                            sx={{cursor: 'pointer'}}
+                          />
+                        </Tooltip>
+                      )
+                    })()
+                  ) : (
+                    <Typography variant='caption' color='text.disabled'>
+                      —
+                    </Typography>
+                  )}
+                </TableCell>
+                <TableCell>
                   <Box sx={{display: 'flex', gap: 0.5, flexWrap: 'wrap'}}>
                     {row.atomTypes.length > 0 ? (
-                      row.atomTypes.map((tag) => (
-                        <Chip key={tag} size='small' label={tag} />
-                      ))
+                      row.atomTypes.map((tag) => {
+                        const info = describeAtomType(tag)
+                        const active = isNestedTermActive(
+                          nmrSitesFilter,
+                          'atom_types',
+                          tag,
+                        )
+                        return (
+                          <Tooltip
+                            key={tag}
+                            title={`${info.description} — ${active ? 'Click to remove filter' : 'Click to filter by this atom type'}`}
+                          >
+                            <Chip
+                              size='small'
+                              label={info.label}
+                              color={active ? 'primary' : 'default'}
+                              variant={active ? 'filled' : 'outlined'}
+                              onClick={() =>
+                                handleToggleTagFilter('atom_types', tag)
+                              }
+                              sx={{cursor: 'pointer'}}
+                            />
+                          </Tooltip>
+                        )
+                      })
                     ) : (
                       <Typography variant='caption' color='text.disabled'>
                         —
