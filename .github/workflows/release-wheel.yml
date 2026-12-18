@@ -1,0 +1,67 @@
+name: Build and release nomad-gui wheel
+
+on:
+  push:
+    tags:
+      - 'v*-ccpnc.*'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-and-release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: 'npm'
+
+      - name: Install frontend dependencies
+        run: npm ci
+
+      - name: Build deployed GUI bundle
+        run: |
+          echo '// will be replaced by backend' > public/config.js
+          ./scripts/build_deployed.sh
+
+      - uses: astral-sh/setup-uv@v5
+        with:
+          version: '0.9'
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Build Python wheel
+        working-directory: infra
+        run: |
+          uv build --wheel
+          ls -lh dist/
+
+      - name: Verify static assets in wheel
+        working-directory: infra
+        run: |
+          python3 - <<'PY'
+          import glob, zipfile
+          wheels = glob.glob('dist/nomad_gui-*.whl')
+          assert len(wheels) == 1, f'Expected 1 wheel, found {wheels}'
+          with zipfile.ZipFile(wheels[0]) as zf:
+              names = zf.namelist()
+          assert 'nomad_gui/apis/static/index.html' in names, 'index.html missing from wheel'
+          assets = [n for n in names if n.startswith('nomad_gui/apis/static/assets/')]
+          assert len(assets) > 0, 'static/assets missing from wheel'
+          print(f'Verified {wheels[0]}: {len(assets)} asset files')
+          PY
+
+      - name: Publish GitHub Release
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: infra/dist/nomad_gui-*.whl
+          generate_release_notes: true
